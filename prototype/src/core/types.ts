@@ -1,0 +1,51 @@
+// The contract between the game rules and everything around them.
+// Nothing in src/core may import the DOM, Rive or any renderer.
+
+export type InputEvent =
+  | { type: 'char'; char: string; code: string; at: number }
+  | { type: 'control'; action: 'pause' | 'confirm'; at: number }
+  | { type: 'focusLost'; at: number };
+
+export type GameEvent =
+  | 'activated' // the terminal wakes up
+  | 'phraseStarted'
+  | 'charAccepted'
+  | 'charRejected'
+  | 'stageChanged'
+  | 'succeeded'
+  | 'failed'
+  | 'paused'
+  | 'countdown' // a new second of the resume countdown
+  | 'resumed';
+
+export type Phase = 'ready' | 'boot' | 'active' | 'success' | 'failure';
+export type Stage = 'calm' | 'tense' | 'critical';
+
+export interface Beat {
+  phrase: string;
+  /** Match upper and lower case exactly. Off by default. */
+  exactCase?: boolean;
+  /** Time allowed for the phrase in ms. 0 means no deadline. */
+  timeMs: number;
+  /** Length of the terminal's start-up before the phrase can be typed. */
+  bootMs: number;
+}
+
+export interface Snapshot {
+  phase: Phase;
+  stage: Stage;
+  /** Characters typed so far. */
+  index: number;
+  paused: boolean;
+  /** Seconds left before play resumes, 0 when not counting down. */
+  countdown: number;
+  remainingMs: number;
+  /** 1 at the start, 0 when time is up. Stays 1 without a deadline. */
+  timeLeft: number;
+  accepted: number;
+  rejected: number;
+  streak: number;
+  /** The physical key of the last counted character. */
+  lastCode: string;
+  attempts: number;
+}

@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-30T09:00:34.028Z",
+ "secondsPerCase": 40,
+ "cases": [
+  {
+   "name": "MacBook 2x default",
+   "page": "1512x860",
+   "scale": 2,
+   "query": "",
+   "event": {
+    "n": 224,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 4816,
+    "median": 8.3,
+    "p95": 9.2,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 42,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 2x default",
+   "page": "1920x1080",
+   "scale": 2,
+   "query": "",
+   "event": {
+    "n": 224,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 4838,
+    "median": 8.3,
+    "p95": 10,
+    "p99": 10.3,
+    "max": 10.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 42,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 1x",
+   "page": "1920x1080",
+   "scale": 1,
+   "query": "",
+   "event": {
+    "n": 224,
+    "median": 24,
+    "p95": 32,
+    "p99": 40,
+    "max": 40
+   },
+   "frame": {
+    "n": 4843,
+    "median": 8.3,
+    "p95": 10.1,
+    "p99": 10.3,
+    "max": 10.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 42,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  }
+ ],
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+}
