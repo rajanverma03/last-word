@@ -20,7 +20,7 @@ You wake at a terminal on a station with no crew and little air. Typing is the o
 
 ## Play
 
-**Online: https://last-word-two.vercel.app**, in Google Chrome on a desktop computer.
+**Online: [itch.io](https://rajanverma03.itch.io/last-word) or [Vercel](https://last-word-two.vercel.app)**, in Google Chrome on a desktop computer.
 
 ### On your own computer
 

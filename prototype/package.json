@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:itch": "tsc --noEmit && vite build --base ./ --outDir dist-itch && cd dist-itch && rm -f ../../artifacts/last-word-itch.zip && zip -q -9 -r ../../artifacts/last-word-itch.zip . -x '*.DS_Store'",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "node --test 'tests/*.test.ts'",
     "test:browser": "node tools/browser/check.mjs",

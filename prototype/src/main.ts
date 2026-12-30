@@ -162,6 +162,7 @@ async function start(): Promise<void> {
     chapter.begin(performance.now(), events);
   }
   live = true;
+  if (window.parent !== window) window.focus(); // inside another page, such as itch.io, the keys must reach the game
 }
 
 function contextLost(): void {

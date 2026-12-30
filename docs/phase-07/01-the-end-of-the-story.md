@@ -111,6 +111,7 @@ In `artifacts/phase-07/video/` on the studio's Mac. A script plays in both.
 
 - The Rive splash screen at the start needs a paid Rive plan to go away.
 - The game is online at https://last-word-two.vercel.app since 31 December 2026. A push to GitHub does not update it. Run `vercel deploy --prod` in `prototype/`.
+- The game is public on https://rajanverma03.itch.io/last-word since 31 December 2026, free and without payments. `npm run build:itch` makes `artifacts/last-word-itch.zip`, which is uploaded by hand. That build uses relative paths, and the game takes the keyboard focus when it runs inside another page. The page says that the graphics, sound, text and code were made with generative AI, because itch.io asks for it.
 - No licence has been chosen for the code and art.
 
 Data: [length](data/duration.json), [sound](data/audio-check.json), [performance](data/performance.json).
