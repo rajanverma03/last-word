@@ -24,7 +24,7 @@ const SHOTS = [
   ['11-reveal', 'reveal', 5500], ['12-reveal-two', 'reveal', 10200], ['13-scan', 'scan', 600, 'SCAN DECK ', 900], ['14-scan-failed', 'scan', 16500], ['15-scanned', 'scanned', 2600], ['16-scanned-end', 'scanned', 7500],
   ['17-heat', 'heat', 2000], ['18-heat-line-two', 'heat', 2000, 'SEND HEAT TO ', 12500], ['19-heat-failed', 'heat', 23500], ['20-warming', 'warming', 3000], ['21-cold', 'warming', 12000],
   ['22-contact', 'contact', 600, 'WHO ARE', 6500], ['23-answer', 'answer', 5000], ['24-note', 'answer', 7600], ['25-line', 'line', 600, 'BOOST', 1200], ['26-line-two', 'line', 400, 'BOOST SIGNAL', 200, 'KEEP LI', 1800], ['27-line-failed', 'line', 21000],
-  ['28-ending-words', 'ending', 10800], ['29-ending-door', 'ending', 14000], ['30-ending-bolt', 'ending', 16500], ['31-end', 'end', 3000], ['32-menu', 'oxygen', 900, 'menu', 300], ['33-offer', 'oxygen', 'fail3', 1500],
+  ['28-ending-words', 'ending', 10800], ['29-ending-door', 'ending', 14000], ['30-ending-bolt', 'ending', 16500], ['31-end', 'end', 3000], ['60-land', 'oxygen', 600, 'RESTORE ', 40], ['61-chain', 'oxygen', 600, 'RESTORE OXYG', 70], ['62-wrong', 'oxygen', 600, 'RESTORE', 200, '!', 40], ['63-wrong-late', 'oxygen', 600, 'RESTORE', 200, '!', 120], ['64-done', 'pump', 500, 'PUSH', 40], ['65-done-late', 'pump', 500, 'PUSH', 140], ['66-done-steam', 'pump', 500, 'PUSH', 420], ['67-line-two', 'heat', 700, 'SEND HEAT TO DE', 50], ['32-menu', 'oxygen', 900, 'menu', 300], ['33-offer', 'oxygen', 'fail3', 1500],
 ].filter(([name]) => name.includes(FILTER));
 
 const lines = [`viewport ${SIZE}`];
@@ -38,7 +38,7 @@ for (const [name, from, ...acts] of SHOTS) {
     const view = { ...terminal.view(chapter.snapshot, settings, menu), keysA: masks[0], keysB: masks[1], keysC: masks[2] };
     for (const [k, v] of Object.entries(view)) if (last[k] !== v) { last[k] = v; lines.push(`data ${k}=${k === 'otherColor' ? (v >>> 0).toString(16).toUpperCase() : typeof v === 'string' ? v.replace(/ $/, '\u00a0') : v}`); }
   };
-  const wait = (ms) => { for (let t = 0; t < ms; t += 100) { now += 100; chapter.tick(now, events); write(); lines.push('advance 100ms'); } };
+  const wait = (ms) => { for (let t = 0; t < ms; t += 100) { const d = Math.min(100, ms - t); now += d; chapter.tick(now, events); write(); lines.push(`advance ${d}ms`); } };
   const type = (c, wrong) => { chapter.handle({ type: 'char', char: wrong ? '#' : c, code: `Key${wrong ? 'K' : c}`, at: now }, events); held.set(CHAR_PART[wrong ? 'K' : c], now + 90); write(); };
   lines.push('reload');
   chapter.begin(now, events); write(); lines.push('advance 100ms');
@@ -47,7 +47,7 @@ for (const [name, from, ...acts] of SHOTS) {
     else if (act === '!') type('', true);
     else if (act === 'menu') { chapter.handle({ type: 'focusLost', at: now }, events); menu.show(true); menu.press('down'); menu.press('down'); write(); }
     else if (act === 'fail3') for (let i = 0; i < 2; i++) { while (chapter.snapshot.game.phase !== 'failure') { now += 100; chapter.tick(now, events); } for (let k = 0; k < 6; k++) { now += 100; chapter.tick(now, events); } if (!i) chapter.handle({ type: 'control', action: 'confirm', at: now }, events); }
-    else for (const c of act) { type(c); wait(120); }
+    else for (const [i, c] of [...act].entries()) { if (i) wait(120); type(c); }
   }
   lines.push(`screenshot ${OUT}/${name}.png`);
 }

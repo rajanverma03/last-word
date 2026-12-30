@@ -46,11 +46,11 @@ The music is original and made from arithmetic in `tools/trailer/trailer.mjs`: D
 To make them again, with the preview running and Xcode's command line tools installed:
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype" && node tools/browser/record.mjs ../artifacts/phase-05/video/last-word-chapter-01-full-gameplay.mp4
+cd prototype && node tools/browser/record.mjs ../artifacts/phase-05/video/last-word-chapter-01-full-gameplay.mp4
 ```
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype" && node tools/trailer/take.mjs /tmp/takes && node tools/trailer/trailer.mjs /tmp/takes ../artifacts/phase-05/video/last-word-awakening-trailer.mp4
+cd prototype && node tools/trailer/take.mjs /tmp/takes && node tools/trailer/trailer.mjs /tmp/takes ../artifacts/phase-05/video/last-word-awakening-trailer.mp4
 ```
 
 ## Checked

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { hornEvery, levels, shots, stray, STREAK } from '../src/audio/mix.ts';
+import { hornEvery, keySound, levels, note, shots, stray, STREAK } from '../src/audio/mix.ts';
 import { AWAKENING, ENDING } from '../src/content/awakening.ts';
 import { lineAt, wrapCommand } from '../src/core/wrap.ts';
 import { atmosphere } from '../src/presenters/atmosphere.ts';
-import { HOLD_MS, NUDGE_MS, Terminal } from '../src/presenters/terminal.ts';
+import { CHAIN_HOT, CHAIN_SHOWN, HOLD_MS, NUDGE_MS, Terminal } from '../src/presenters/terminal.ts';
 import { Menu } from '../src/ui/menu.ts';
 import { loadSettings, saveSettings, type Settings } from '../src/ui/settings.ts';
 import { readFileSync } from 'node:fs';
@@ -203,4 +203,37 @@ describe('sound', () => {
     const { p } = screen('oxygen'), room = { fan: 1, frost: 0, cor1: 1, cor2: 1, cor3: 1, cor4: 1 };
     assert.equal(levels(p.s, room, false).tension, 0); p.wait(14_000); assert.ok(levels(p.s, room, false).tension > 0.4); assert.equal(levels(p.s, room, true).tension, 0);
   });
+});
+
+describe('answers to the player', () => {
+  const { p: first, view: firstView } = screen('oxygen');
+  test('a right letter jumps from its own place, and the chain is counted from four', () => {
+    first.char('r'); let v = firstView(); const x = v.popX as number, flip = v.okFlip;
+    assert.equal(v.popText, 'R'); assert.equal(v.chainShown, 0);
+    first.char('e'); v = firstView(); assert.equal(v.popText, 'E'); assert.notEqual(v.okFlip, flip); assert.ok(Math.abs((v.popX as number) - x - 79.5) < 0.01);
+    first.type('st'); v = firstView(); assert.equal(v.chain, String(CHAIN_SHOWN)); assert.equal(v.chainShown, 1); assert.equal(v.chainHot, 0);
+    first.type('ore ox'); assert.equal(firstView().chainHot, CHAIN_HOT <= 10 ? 1 : 0);
+  });
+  test('a wrong letter is shown where it was typed, ends the chain and changes no word', () => {
+    const before = firstView(); first.char('#'); const v = firstView();
+    assert.equal(v.badText, 'A'); assert.equal(v.chainShown, 0); assert.equal(v.done, before.done); assert.equal(v.next, before.next); assert.ok((v.popX as number) > (before.popX as number));
+  });
+  test('each finished command is answered once', () => {
+    const { p, view } = screen('pump'); assert.equal(view().dones, 0); p.type('push'); assert.equal(view().dones, 1); assert.equal(view().popText, '', 'the next command is already up');
+    p.type('push again'); assert.equal(view().dones, 2); p.solve(); assert.equal(view().dones, 3);
+  });
+  test('the keyboard glows more as the chain grows', () => { const { p, view } = screen('oxygen'); const low = view().back as number; p.type('restore ox'); assert.ok((view().back as number) > low + 0.2); });
+  test('reduced motion shows no jumping letters', () => { const { p, view } = screen('oxygen', { ...SETTINGS, calm: true }); p.type('r').char('#'); assert.deepEqual([view().popText, view().badText], ['', '']); });
+  test('the last card tells how the player typed, and a new run starts from nothing', () => {
+    const { p, view } = screen('title'); p.char('x');
+    for (const id of CHALLENGE_IDS) { p.until(id); if (id === 'scan') p.char('#'); p.solve(); } p.until('end');
+    const m = /^(\d+) WPM     (\d+)% RIGHT     BEST CHAIN (\d+)$/.exec(view().cardSub as string); assert.ok(m, String(view().cardSub));
+    assert.equal(m[2], '99'); assert.ok(Number(m[3]) >= 10); assert.ok(Number(m[1]) > 0);
+    assert.equal(screen('end').view().cardSub, '');
+  });
+  test('every key has a voice: takes change, space and enter are their own, sides follow the board', () => {
+    assert.match(keySound('Space', 1).name, /^space/); assert.equal(keySound('Enter', 1).name, 'enter'); assert.ok(keySound('KeyQ', 0).pan! < 0 && keySound('KeyP', 0).pan! > 0);
+    for (const code of ['KeyA', 'Digit4', 'Slash', 'ShiftLeft', 'Unknown']) { const { rate, pan } = keySound(code, 3); assert.ok(rate! > 0.9 && rate! < 1.12 && Math.abs(pan!) <= 0.3, code); }
+  });
+  test('the notes climb and never leave the scale', () => { for (let i = 1; i < 11; i++) assert.ok(note(i + 1) > note(i)); for (let i = 1; i < 90; i++) assert.ok(note(i) >= 1 && note(i) <= 4.01, String(i)); });
 });

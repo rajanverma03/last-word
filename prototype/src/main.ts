@@ -41,6 +41,7 @@ const log = player ? new SessionLog(player, performance.now()) : null;
 const events: ChapterEvent[] = [];
 let live = false;
 let begun = false;
+let idleKey = ''; // pressed, and not yet known to have typed anything
 let challenge = ''; // the last one played, for the playtest notes
 
 function publish(now: number): void {
@@ -51,6 +52,11 @@ function publish(now: number): void {
   const view = terminal.view(s, settings, menu);
   bridge.present(view, now);
   audio.update(events, s, view as unknown as RoomState, menu.open);
+  if (idleKey) {
+    const typed = events.some((e) => e === 'charAccepted' || e === 'charRejected' || e === 'activated');
+    if (!typed && !menu.open) audio.tap(idleKey);
+    idleKey = '';
+  }
   if (events.length === 0) return;
   if (s.kind === 'challenge') challenge = s.id;
   log?.observe(events.filter((e) => typeof e === 'string' && e !== 'stepStarted' && e !== 'skipArmed') as GameEvent[], s.game, now, challenge);
@@ -97,7 +103,7 @@ const keyboard = new KeyboardAdapter({
     pressMenu(direction, at);
     publish(at);
   },
-  key: (code, down) => { bridge.key(code, down); if (live && !down) audio.release(); },
+  key: (code, down) => { bridge.key(code, down); if (!live) return; if (down) idleKey = code; else audio.release(code); },
   releaseAll: () => bridge.releaseAll(),
 });
 

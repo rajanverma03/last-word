@@ -1,5 +1,5 @@
 // Bloom down and up samples, and the final grade.
-struct P { a: vec4f, b: vec4f }; // a: texel size xy, strength, time; b: vignette, chill, darkness, grain
+struct P { a: vec4f, b: vec4f, c: vec4f }; // a: texel size xy, strength, time; b: vignette, chill, darkness, grain; c: x how badly the picture tears
 @group(0) @binding(0) var<uniform> u: P;
 @group(0) @binding(1) var src: texture_2d<f32>;
 @group(0) @binding(2) var glow: texture_2d<f32>;
@@ -29,7 +29,11 @@ fn fs_up(i: O) -> @location(0) vec4f {
 fn tone(x: vec3f) -> vec3f { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0)); }
 @fragment
 fn fs_grade(i: O) -> @location(0) vec4f {
-    var c = open(s(i.uv)) + textureSampleLevel(glow, smp, i.uv, 0.0).rgb * u.a.z;
+    // A fault pulls the colours apart toward the edges for a few frames.
+    let pull = (i.uv - 0.5) * 0.010 * u.c.x;
+    var c = open(s(i.uv));
+    if (u.c.x > 0.02) { c = vec3f(open(s(i.uv + pull)).r, c.g, open(s(i.uv - pull)).b); }
+    c += textureSampleLevel(glow, smp, i.uv, 0.0).rgb * u.a.z;
     let q = i.uv * 2.0 - 1.0; let r = dot(q * vec2f(0.82, 0.92), q * vec2f(0.82, 0.92));
     c *= 1.0 - u.b.x * smoothstep(0.35, 1.7, r);
     c = tone(c * 0.86 * (1.0 - u.b.z) * (1.0 - u.b.z));

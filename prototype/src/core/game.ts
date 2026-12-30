@@ -28,7 +28,7 @@ export class Game {
     this.checkers = [beat.phrase, ...(beat.then ?? [])].map((p) => new PhraseChecker(p, beat.exactCase));
     this.snapshot = {
       phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, masked: false, hideFrom: beat.hideFrom ?? Infinity, idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
-      accepted: 0, rejected: 0, streak: 0, lastCode: '', attempts: 0,
+      accepted: 0, rejected: 0, streak: 0, typingMs: 0, lastCode: '', attempts: 0,
     };
   }
 
@@ -109,6 +109,7 @@ export class Game {
     if (s.phase === 'boot' && this.phaseMs >= this.beat.bootMs) return this.beginPhrase(out);
     if (s.phase !== 'active') return;
     s.idleMs += dt;
+    if (s.accepted > 0) s.typingMs += dt;
     if (s.masked && s.idleMs >= REVEAL_MS) s.masked = false;
     if (s.timed) {
       const left = s.remainingMs - dt;
@@ -168,7 +169,7 @@ export class Game {
     this.phaseMs = 0;
     s.phase = 'boot';
     s.stage = 'calm';
-    s.accepted = s.rejected = s.streak = 0;
+    s.accepted = s.rejected = s.streak = s.typingMs = 0;
     s.lastCode = '';
     s.remainingMs = this.timeMs;
     s.timeLeft = 1;

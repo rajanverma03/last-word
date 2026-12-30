@@ -8,7 +8,7 @@ Updates the [Phase 03 plan](../../phase-03/02-player-test-plan.md) for the finis
 2. Start the release build:
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype" && npm install && npm run build && npm run preview
+cd prototype && npm install && npm run build && npm run preview
 ```
 
 3. In Google Chrome, open http://localhost:4173/playtest.html. Press **Delete all notes** once, before player 1 only.

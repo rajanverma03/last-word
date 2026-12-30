@@ -466,6 +466,8 @@ as += v3('LAMP_P', inF(-31, [WIN.x, 1.985, -2.33])) + v3('BEACON_P', [0.60, 1.74
 as += v3('COR_P', inF(COR.yaw, [0, 1.95, -2.4 - 0.12 - 0.5 * COR.len])) + v3('COR_DIR', dirF(COR.yaw, [0, 0, -1]), COR.len);
 as += v3('DIAL_A', X.pt(dial(-1), [0, 0, 0])) + v3('DIAL_B', X.pt(dial(1), [0, 0, 0])) + v3('DIAL_N', X.dir(dial(1), [0, 0, 1]));
 as += v3('FAN_P', [FAN.x, FAN.y, FAN.z]) + v3('KEY_N', [0, Math.cos(KB.tilt), Math.sin(KB.tilt)]);
+// The middle of each key's top, three numbers for each part number, from 0
+as += `export const KEY_POS: StaticArray<f32> = [0, 0, 0, ${KEYS.flatMap((k) => X.pt(X.mul(X.move(KB.x, KB.y, KB.z), X.rotX(KB.tilt)), [k.x, 0.036, k.z])).map((v) => v.toFixed(5)).join(', ')}];\n`;
 as += `export const KEY_COUNT: i32 = ${KEYS.length};\nexport const LEGENDS: string[] = [${KEYS.map((k) => JSON.stringify(k.label)).join(', ')}];\n`;
 const { LABELS } = await import('./lib/keyboard-layout.mjs');
 as += `export const STRIP_TEXT: string[] = [${Object.values(LABELS).map((l) => JSON.stringify(l)).join(', ')}];\nexport const STRIP_WIDE: bool[] = [${Object.keys(LABELS).map((k) => k !== 'reserve').join(', ')}];\n`;

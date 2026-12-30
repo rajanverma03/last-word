@@ -42,6 +42,7 @@
 | Failure | Enter restarts the same challenge. After two failures it gives 1.5 times the time, then twice; Space keeps the old time. *Added in Phase 04* |
 | Long commands | Up to 14 characters on one line. Longer ones break between words and are typed line by line at the same letter size. The space that ends a line is typed. *Added in Phase 04* |
 | Hidden characters | A command can ask for something the player has to know. Hidden characters show as ?, and appear after two wrong keys or 14 s without a key. *Added in Phase 05* |
+| Keys when nothing can be typed | They click, and change nothing. *Added in Phase 06* |
 | Sound permission | The first key or click starts the sound. A hidden tab is silent. *Changed in Phase 05: a click now counts too* |
 | Fast typing | Each event is processed in order when it arrives, never once per frame |
 

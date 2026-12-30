@@ -20,9 +20,15 @@ export const HOLD_MS = 400;
 export const NUDGE_MS = 8000;
 const FADE_MS = 260;
 const TEAL = 0xff4fae9f, GREY = 0xff8a938f;
+/** Width of one letter of Martian Mono, as a share of its size. */
+const LETTER = 0.75;
+/** A run this long is worth showing, and one this long is worth celebrating. */
+export const CHAIN_SHOWN = 4, CHAIN_HOT = 10;
 const MENU_ROW = 58, MENU_TOP = 108;
 
 const seen = (c: string) => (c === ' ' ? '\u00b7' : c); // a required space needs a visible mark
+/** The letter printed on a key, for showing a wrong one. */
+const printed = (code: string) => /^(?:Key|Digit)(.)$/.exec(code)?.[1] ?? (code === 'Space' ? '\u00b7' : '');
 const part = (char: string) => CHAR_PART[char.toUpperCase()] ?? 0;
 
 export class Terminal {
@@ -35,18 +41,40 @@ export class Terminal {
   private shakeFlip = false;
   private hint = '';
   private readonly lineAt = [0, 0, 0];
+  private dones = 0;
+  /** The letter that just landed or was refused, and where. */
+  private popText = '';
+  private badText = '';
+  private popX = 640;
+  private popY = 446;
+  /** Totals of the commands finished in this run, for the last card. */
+  private tally = { right: 0, wrong: 0, ms: 0, best: 0 };
 
   /** Notes what happened. Returns the key a ghost pressed, or 0. */
   observe(events: readonly ChapterEvent[], s: ChapterSnapshot, calm = false): number {
     let ghost = 0;
     for (const e of events) {
-      if (e === 'charAccepted') { this.correct++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0; this.hint = ''; }
+      if (e === 'charAccepted') {
+        this.correct++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0; this.hint = '';
+        this.tally.right++; this.tally.best = Math.max(this.tally.best, s.game.streak);
+        // After the last letter of one of several commands, the next one is already up.
+        const next = s.game.index === 0 || events.includes('commandDone');
+        this.popText = next ? '' : seen(Array.from(s.game.phrase)[s.game.index - 1] ?? '');
+        if (!next) this.place(s.game.phrase, s.game.index - 1);
+      }
       else if (e === 'charRejected') {
         this.errors++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0;
+        this.tally.wrong++;
+        this.badText = printed(s.game.lastCode);
+        this.place(s.game.phrase, s.game.index);
         if (!calm) this.shakeFlip = !this.shakeFlip;
         const want = Array.from(s.game.phrase)[s.game.index] ?? '';
         this.hint = s.game.masked ? (CHALLENGES[s.id]?.clue ?? 'WRONG KEY') : `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
-      } else if (e === 'phraseStarted' || e === 'stepStarted') this.hint = '';
+      } else if (e === 'phraseStarted' || e === 'stepStarted') {
+        this.hint = '';
+        if (s.id === 'opening') this.tally = { right: 0, wrong: 0, ms: 0, best: 0 };
+      } else if (e === 'commandDone') this.dones++;
+      else if (e === 'succeeded') { this.dones++; this.tally.ms += s.game.typingMs; }
       else if (e === 'failed') this.knocks += s.id === 'scan' || s.id === 'contact' ? 1 : 0;
       else if (typeof e === 'object') {
         if (e.do === 'line') this.lineAt[e.slot] = e.at;
@@ -55,6 +83,21 @@ export class Terminal {
       }
     }
     return ghost;
+  }
+
+  /** Puts the jumping letter over character `i` of the command. */
+  private place(phrase: string, i: number): void {
+    const lines = wrapCommand(phrase), two = lines.length > 1, at = two ? Math.min(lineAt(lines, i), lines.length - 1) : 0, line = lines[at]!;
+    const wide = LETTER * (two ? 104 : 106), column = i - line.start + 0.5;
+    this.popX = two ? 56 + column * wide : 640 + (column - Array.from(line.text).length / 2) * wide;
+    this.popY = two ? (at === 0 ? 355 : 440) : 446;
+  }
+
+  /** How the player typed, in one line. Empty when nothing was typed. */
+  private get result(): string {
+    const { right, wrong, ms, best } = this.tally;
+    if (!right || !ms) return '';
+    return `${Math.round(right / 5 / (ms / 60_000))} WPM     ${Math.floor(100 * right / (right + wrong))}% RIGHT     BEST CHAIN ${best}`;
   }
 
   view(s: ChapterSnapshot, settings: Settings, menu: Menu): View {
@@ -72,6 +115,11 @@ export class Terminal {
     out.paused = s.paused && !menu.open;
     out.pauseText = g.countdown > 0 ? `RESUMING IN ${g.countdown}` : 'PRESS ANY KEY TO CONTINUE';
     Object.assign(out, { correct: this.correct, errors: this.errors, errorFlip: this.errors % 2 === 1, shakeFlip: this.shakeFlip, ghosts: this.ghosts, knocks: this.knocks, lastKey: this.lastKey, hint: this.hint });
+    const streak = typing || held ? g.streak : 0;
+    Object.assign(out, { dones: this.dones, streak, okFlip: this.correct % 2 === 1, doneFlip: this.dones % 2 === 1, popText: settings.calm ? '' : this.popText, badText: settings.calm ? '' : this.badText, popX: this.popX, popY: this.popY });
+    Object.assign(out, { chain: String(streak), chainShown: streak >= CHAIN_SHOWN ? 1 : 0, chainHot: streak >= CHAIN_HOT ? 1 : 0 });
+    // The keyboard's own light grows with an unbroken run.
+    out.back = (out.back as number) + 0.55 * Math.min(1, streak / 20);
 
     this.command(out, s, id, held, typing);
     this.words(out, s, screen, settings, menu);
@@ -152,7 +200,7 @@ export class Terminal {
 
   private cards(out: View, s: ChapterSnapshot): void {
     if (s.kind === 'title') Object.assign(out, { cardTop: 'VAYU STUDIO', cardTitle: 'LAST WORD', cardSub: 'CHAPTER 01   THE AWAKENING', cardA: 'PRESS ANY KEY TO BEGIN', cardB: '', cardFoot: 'ESC  SETTINGS          BEST WITH SOUND' });
-    else if (s.kind === 'end') Object.assign(out, { cardTop: 'CHAPTER 01 COMPLETE', cardTitle: 'THE AWAKENING', cardSub: '', cardA: 'THE NOTE SAYS DON\'T OPEN IT. THE VOICE SAYS DON\'T LEAVE.', cardB: 'WHICH ONE IS TELLING THE TRUTH?', cardFoot: 'CHAPTER 02 IS NOT READY YET          ENTER  PLAY AGAIN' });
+    else if (s.kind === 'end') Object.assign(out, { cardTop: 'CHAPTER 01 COMPLETE', cardTitle: 'THE AWAKENING', cardSub: this.result, cardA: 'THE NOTE SAYS DON\'T OPEN IT. THE VOICE SAYS DON\'T LEAVE.', cardB: 'WHICH ONE IS TELLING THE TRUTH?', cardFoot: 'CHAPTER 02 IS NOT READY YET          ENTER  PLAY AGAIN' });
   }
 
   /** The challenge that was just finished, for the moment its command stays up. */

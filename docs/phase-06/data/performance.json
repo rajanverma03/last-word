@@ -1,0 +1,335 @@
+{
+ "date": "2026-12-30T15:41:30.707Z",
+ "runs": [
+  {
+   "size": "1920x1080",
+   "scale": 1,
+   "wpm": 40,
+   "slowestSecond": 8.35,
+   "frame": {
+    "n": 23074,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 9.8,
+    "p99": 10.2,
+    "max": 10.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.16,
+   "mainThreadPerFrame": 1.427,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.58,
+    "median": 6.6,
+    "p95": 10.6,
+    "p99": 11.4,
+    "max": 11.5
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.2
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.09,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  },
+  {
+   "size": "1920x1080",
+   "scale": 1,
+   "wpm": 80,
+   "slowestSecond": 8.34,
+   "frame": {
+    "n": 20023,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 10.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 0.992,
+   "mainThreadPerFrame": 1.231,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.03,
+    "median": 6.1,
+    "p95": 10.3,
+    "p99": 11.1,
+    "max": 11.2
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.04,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.4
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.75,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  },
+  {
+   "size": "1920x1080",
+   "scale": 1,
+   "wpm": 120,
+   "slowestSecond": 8.34,
+   "frame": {
+    "n": 19006,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.115,
+   "mainThreadPerFrame": 1.372,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.1,
+    "median": 6.4,
+    "p95": 10,
+    "p99": 10.7,
+    "max": 10.8
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.2
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.7,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  },
+  {
+   "size": "1440x900",
+   "scale": 1,
+   "wpm": 80,
+   "slowestSecond": 8.35,
+   "frame": {
+    "n": 20028,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 10.1,
+    "p99": 10.3,
+    "max": 10.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.125,
+   "mainThreadPerFrame": 1.386,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.36,
+    "median": 6.4,
+    "p95": 10.5,
+    "p99": 12.3,
+    "max": 12.4
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.2
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.53,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  },
+  {
+   "size": "1366x768",
+   "scale": 1,
+   "wpm": 80,
+   "slowestSecond": 8.35,
+   "frame": {
+    "n": 20030,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 10.1,
+    "p99": 10.3,
+    "max": 10.5
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.062,
+   "mainThreadPerFrame": 1.311,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.3,
+    "median": 6.2,
+    "p95": 10.6,
+    "p99": 11.6,
+    "max": 11.7
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.4
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.18,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  },
+  {
+   "size": "1920x1080",
+   "scale": 2,
+   "wpm": 80,
+   "slowestSecond": 8.35,
+   "frame": {
+    "n": 20042,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 10.1,
+    "p99": 10.3,
+    "max": 10.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.231,
+   "mainThreadPerFrame": 1.493,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.53,
+    "median": 6.9,
+    "p95": 10.5,
+    "p99": 11.2,
+    "max": 11.3
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.3
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 24.35,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  }
+ ],
+ "load": [
+  {
+   "mbps": 50,
+   "playableMs": 3383,
+   "bytes": 6931615,
+   "console": 0
+  },
+  {
+   "mbps": 50,
+   "playableMs": 3376,
+   "bytes": 6931615,
+   "console": 0
+  },
+  {
+   "mbps": 50,
+   "playableMs": 3377,
+   "bytes": 6931615,
+   "console": 0
+  },
+  {
+   "mbps": "localhost",
+   "playableMs": 2584,
+   "bytes": 6931615,
+   "console": 0
+  }
+ ],
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+ "memory": [
+  {
+   "replay": 0,
+   "jsHeapMB": 3.8,
+   "wasmMB": 13.7
+  },
+  {
+   "replay": 1,
+   "jsHeapMB": 4.12,
+   "wasmMB": 13.7
+  },
+  {
+   "replay": 2,
+   "jsHeapMB": 4.19,
+   "wasmMB": 13.7
+  },
+  {
+   "replay": 3,
+   "jsHeapMB": 4.21,
+   "wasmMB": 13.7
+  },
+  {
+   "replay": 4,
+   "jsHeapMB": 4.24,
+   "wasmMB": 13.7
+  },
+  {
+   "replay": 5,
+   "jsHeapMB": 4.26,
+   "wasmMB": 13.7
+  }
+ ]
+}

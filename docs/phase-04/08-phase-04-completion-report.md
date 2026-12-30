@@ -11,7 +11,7 @@
 Needs Node 22.18 or newer and Google Chrome on a desktop computer.
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype" && npm install && npm run build && npm run preview
+cd prototype && npm install && npm run build && npm run preview
 ```
 
 Open http://localhost:4173.

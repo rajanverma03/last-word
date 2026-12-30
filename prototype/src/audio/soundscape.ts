@@ -4,7 +4,7 @@
 import type { ChapterEvent, ChapterSnapshot } from '../core/chapter.ts';
 import type { MenuResult } from '../ui/menu.ts';
 import type { Settings } from '../ui/settings.ts';
-import { hornEvery, levels, LOOP_NAMES, shots, stray, type LoopName, type Place, type RoomState, type Shot } from './mix.ts';
+import { hornEvery, keySound, levels, LOOP_NAMES, shots, stray, type LoopName, type Place, type RoomState, type Shot } from './mix.ts';
 
 type Index = { loops: Record<string, [number, number]>; hits: Record<string, [number, number]> };
 const LOOP_PAN: Record<LoopName, number> = { drone: 0, vent: 0.05, wind: -0.45, line: 0.1, tension: 0, hum: 0.3, pad: 0, dread: 0 };
@@ -123,9 +123,15 @@ export class Soundscape {
     }
   }
 
+  /** A key that types nothing right now still clicks. */
+  tap(code: string): void {
+    this.play({ ...keySound(code, this.count++), gain: 0.7 });
+  }
+
   /** A key came back up. */
-  release(): void {
-    this.play({ name: `up${this.count++ % 4}`, rate: 0.95 + Math.random() * 0.1 });
+  release(code: string): void {
+    const { pan = 0, rate = 1 } = keySound(code, 0);
+    this.play({ name: `up${this.count++ % 6}`, pan, rate: (code === 'Space' || code === 'Enter' ? 0.72 : rate) * (0.96 + Math.random() * 0.08) });
   }
 
   menu(result: MenuResult): void {

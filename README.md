@@ -4,11 +4,18 @@ A first-person typing survival game for desktop browsers, by Vayu Studio.
 
 You wake at a terminal on a station with no crew and little air. Typing is the only thing that works. Then the terminal says someone else is using the air.
 
+![The pump challenge, with the chain counter and the keyboard answering a finished command](docs/phase-06/images/pump.jpg)
+
 ## Status
 
-**Phase 05: Chapter 01, THE AWAKENING, is ready for release review.** It plays from the title to the end card with twelve typed challenges and complete sound. A clean scripted run lasts 3 min 10 s at 40 words a minute. The five player sessions are still pending, and Chapter 02 has not been started.
+**Chapter 01, THE AWAKENING, is ready for review.** It plays from the title to the end card with twelve typed challenges and complete sound. Phase 06 rebuilt the sounds as real materials and gave every key press a stronger answer. The five player sessions are still pending, and Chapter 02 has not been started.
 
-See the [completion report](docs/phase-05/08-phase-05-completion-report.md).
+| Phase | Result | Release tag |
+|---|---|---|
+| 01 to 03 | Research, prototype and chapter plan | `v0.3.0` |
+| 04 | Chapter 01 complete | `v0.4.0` |
+| 05 | [Release version](docs/phase-05/08-phase-05-completion-report.md), sound, tests and videos | `v0.5.0` |
+| 06 | [Sound of real materials, stronger feedback](docs/phase-06/01-sound-and-feedback.md) | `v0.6.0` |
 
 ## Play
 
@@ -24,7 +31,7 @@ To run a player session, open http://localhost:4173/playtest.html and follow the
 
 ## Videos
 
-The trailer and a full gameplay video are in `artifacts/phase-05/video/` on the studio's Mac. They are too large for git. [How they were made](docs/phase-05/04-video-production-and-editing.md).
+The trailer and a full gameplay video are in `artifacts/phase-06/video/` on the studio's Mac. They are too large for git. [How they were made](docs/phase-05/04-video-production-and-editing.md).
 
 ## Read this
 
@@ -32,6 +39,7 @@ The trailer and a full gameplay video are in `artifacts/phase-05/video/` on the 
 |---|---|
 | What the chapter contains | [Story and gameplay](docs/phase-04/02-chapter-01-story-and-gameplay.md) |
 | How it is built | [Implementation](docs/phase-04/01-implementation-summary.md), [Rive and renderer](docs/phase-04/03-rive-and-renderer-integration.md), [sound and interface](docs/phase-04/04-audio-and-ui-implementation.md) |
+| What changed in the sound and feedback | [Phase 06](docs/phase-06/01-sound-and-feedback.md) |
 | How it sounds | [Audio design](docs/phase-05/01-audio-design-and-implementation.md) |
 | How long it is, and why | [Length and pacing](docs/phase-05/02-gameplay-duration-and-pacing.md) |
 | How it was tested | [Chrome QA and performance](docs/phase-05/06-chrome-qa-and-performance.md) |
@@ -54,3 +62,5 @@ The trailer and a full gameplay video are in `artifacts/phase-05/video/` on the 
 [Project overview](docs/research/01-project-overview.md) explains the goals and evidence labels. Contributors and coding agents should read [CLAUDE.md](CLAUDE.md).
 
 HOT KEYS is the work of Guido Rosso. It is studied here as a quality benchmark, and none of its assets are included.
+
+The fonts keep their own Open Font License. No licence has been chosen for the rest, so all rights stay with Vayu Studio.

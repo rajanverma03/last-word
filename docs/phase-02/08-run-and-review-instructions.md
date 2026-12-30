@@ -5,7 +5,7 @@
 You need Node 22.18 or newer and a current desktop browser. The signed Rive file is included, so you do not need a Rive account to play.
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype"
+cd prototype
 ```
 
 ```bash

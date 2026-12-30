@@ -13,16 +13,17 @@ const NUMBERS = {
   screen: 0, stage: 0, barWidth: 1160, barShown: 1, one: 1, two: 0, lineY: 446, otherY: 460, textDim: 1,
   line1: 1, line2: 1, line3: 1, head: 1, menuY: 170,
   // keyboard
-  nextKey: 0, nudge: 0, keysA: 0, keysB: 0, keysC: 0, lastKey: 0, correct: 0, errors: 0, ghosts: 0,
+  nextKey: 0, nudge: 0, keysA: 0, keysB: 0, keysC: 0, lastKey: 0, correct: 0, errors: 0, ghosts: 0, dones: 0, streak: 0, popX: 640, popY: 446, chainShown: 0, chainHot: 0,
   // room: light, machines and camera. 0 to about 1.5 unless room.as says otherwise
   emergency: 0.42, beacon: 0, over: 0.05, warmth: 0, screenLight: 0.55, fan: 0.35, fanLight: 0.35, level: 1, frost: 0.1, glass: 0, chill: 0.15,
   door: 0.05, back: 0.25, health: 0, danger: 0, alarm: 0, lost: 0, cor1: 0.55, cor2: 0.8, cor3: 0.8, cor4: 0.8,
   yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, knocks: 0, fade: 1, card: 0, pixelBudget: 3700000,
 };
-const BOOLEANS = { paused: false, menu: false, errorFlip: false, shakeFlip: false, calm: false, ready: false };
+const BOOLEANS = { paused: false, menu: false, errorFlip: false, shakeFlip: false, okFlip: false, doneFlip: false, calm: false, ready: false };
 const STRINGS = {
   title: 'LIFE SUPPORT FAILURE', subtitle: 'MANUAL OVERRIDE REQUIRED', instruction: 'TYPE COMMAND', done: 'REST', next: 'O', rest: 'RE OXYGEN', other: '', lineOf: '',
   left: 'RESERVE LEFT', timeText: '18.0', timeUnit: ' s', hint: '', message: '', cursor: '', text1: '', text2: '', text3: '', fail1: 'LIFE SUPPORT LOST', fail2: 'COMMAND NOT COMPLETED',
+  popText: '', badText: '', chain: '',
   again: 'PRESS ENTER TO TRY AGAIN', refuse: '', pauseText: '', foot: '', headRight: '',
   menuTitle: 'PAUSED', menuLabel: 'CONTINUE', menuValue: '', ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [[`row${i}`, ''], [`val${i}`, '']])),
   cardTop: '', cardTitle: '', cardSub: '', cardA: '', cardB: '', cardFoot: '',
@@ -36,7 +37,7 @@ const VM = '0:100', INSTANCE = '0:101', SAIRA = '0:90', MONO = '0:91';
 const prop = {};
 { let n = 102; for (const k of [...Object.keys(NUMBERS), ...Object.keys(BOOLEANS), ...Object.keys(STRINGS), ...Object.keys(COLORS)]) { prop[k] = `0:${n === 180 ? (n = 200) : n}`; n++; } }
 const bind = (name, key) => { if (!prop[name]) throw new Error(`no property ${name}`); return `<DataBindContext sourcePathIds="${VM}-${prop[name]}" propertyKey="${key}"/>`; };
-const KEY = { x: 13, y: 14, opacity: 18, width: 20, color: 37, text: 268, number: 636, boolean: 634 };
+const KEY = { x: 13, y: 14, scaleX: 16, scaleY: 17, opacity: 18, width: 20, color: 37, text: 268, number: 636, boolean: 634 };
 
 // ---- palette. The ship speaks in Saira, people in Martian Mono ----------------------
 const C = { white: 'FFE9EFE6', teal: 'FF6FC9BE', done: 'FF5FD8C4', bright: 'FF8CF0D8', amber: 'FFFF9E1C', ink: 'FF120900', grey: 'FF9FB8B2', dim: 'FF6F8C87', red: 'FFFF4A33', rule: 'FF23403D', glass: 'FF061113' };
@@ -61,7 +62,7 @@ function box(x, y, w, h, r, color, { align = 0, y0 = '', width = '', stroke = 0,
 }
 const node = (nid, name, children, { opacity = 1, of = '' } = {}) => `<Node x="0" y="0" opacity="${opacity}" name="${name}" id="${nid}">${of ? bind(of, KEY.opacity) : ''}\n${children.join('')}</Node>\n`;
 
-const N = Object.fromEntries(['menu', 'paused', 'alarm', 'rows', 'active', 'story', 'failure', 'failButton', 'jolt', 'jolt2', 'hint', 'cursor'].map((k) => [k, id()]));
+const N = Object.fromEntries(['menu', 'paused', 'alarm', 'rows', 'active', 'story', 'failure', 'failButton', 'jolt', 'jolt2', 'hint', 'cursor', 'pop', 'drop', 'chain', 'accept'].map((k) => [k, id()]));
 const COLOR = { bar: id(), title: id(), title2: id() };
 const phrase = (size) => [{ color: C.done, of: 'done' }, { color: C.ink, of: 'next', block: C.amber }, { color: C.white, of: 'rest' }].map((r) => ({ ...r, size }));
 
@@ -81,6 +82,14 @@ const terminal = [
     box(640, 355.5, 1280, 711, 0, 'F2050C0E', { align: 0.5 }),
   ], { opacity: 0 }),
   node(N.alarm, 'Alarm frame', [box(640, 355.5, 1256, 687, 16, C.red, { align: 0.5, stroke: 10 })], { opacity: 0 }),
+  // Feedback: the letter that just landed jumps off the glass, a wrong one falls
+  // away, and the unbroken run is counted between the time and the hint.
+  `<Node x="640" y="446" name="Letter" id="${id()}">${bind('popX', KEY.x)}${bind('popY', KEY.y)}
+<Node name="Landed" opacity="0" id="${N.pop}">${text(0, 0, 106, [{ color: 'FFD8FFF4', of: 'popText' }], { align: 0.5, font: MONO, spacing: 0, name: 'Landed letter' })}</Node>
+<Node name="Refused" opacity="0" id="${N.drop}">${text(0, 0, 106, [{ color: C.red, of: 'badText' }], { align: 0.5, font: MONO, spacing: 0, name: 'Refused letter' })}</Node>
+</Node>\n`,
+  `<Node x="620" y="650" opacity="0" name="Chain place" id="${id()}">${bind('chainShown', KEY.opacity)}<Node name="Chain" id="${N.chain}">${node(id(), 'Hot', [text(0, 0, 54, [{ color: C.amber, text: 'CHAIN  ' }, { color: C.amber, of: 'chain' }], { align: 0.5, name: 'Chain hot' })], { of: 'chainHot', opacity: 0 })}${text(0, 0, 54, [{ color: C.grey, text: 'CHAIN  ' }, { color: C.bright, of: 'chain' }], { align: 0.5, name: 'Chain count' })}</Node></Node>\n`,
+  node(N.accept, 'Accepted', [box(640, 355.5, 1280, 711, 0, 'FF7FE8D2', { align: 0.5 })], { opacity: 0 }),
   // words left by a person: the opening, the reply and the ending share one place
   text(56, 196, 92, [{ color: C.white, of: 'message' }, { color: C.amber, of: 'cursor' }], { font: MONO, spacing: 0, name: 'Message' }),
   node(N.rows, 'Start-up', [
@@ -144,6 +153,14 @@ const hint = track(N.hint, KEY.opacity, [[0, 1], [50, 1], [70, 0]]);
 const errors = [animation('No error', 1, [track(N.hint, KEY.opacity, [[0, 0]])]), animation('Error A', 70, [hint]), animation('Error B', 70, [hint])];
 // The shake is a layer of its own, so that reduced motion can leave it out and keep the words.
 const shakes = [animation('Still', 1, still), animation('Shake A', 9, shake), animation('Shake B', 9, shake)];
+// Every right letter: the letter grows and fades, and the count bumps.
+const both = (n, frames) => [track(n, KEY.scaleX, frames), track(n, KEY.scaleY, frames)];
+const landed = [track(N.pop, KEY.opacity, [[0, 0.95], [5, 0.7], [16, 0]]), ...both(N.pop, [[0, 1.05], [5, 1.35], [16, 1.5]]), track(N.pop, KEY.y, [[0, 0], [5, -26], [16, -74]]), ...both(N.chain, [[0, 1.32], [5, 1.08], [11, 1]])];
+const lands = [animation('Nothing landed', 1, [track(N.pop, KEY.opacity, [[0, 0]]), ...both(N.chain, [[0, 1]])]), animation('Landed A', 16, landed), animation('Landed B', 16, landed)];
+const refused = [track(N.drop, KEY.opacity, [[0, 1], [8, 0.9], [22, 0]]), ...both(N.drop, [[0, 1], [5, 0.85], [22, 0.7]]), track(N.drop, KEY.y, [[0, 52], [6, 70], [22, 150]]), track(N.drop, KEY.x, [[0, 0], [3, 10], [6, -8], [22, 22]])];
+const refuses = [animation('Nothing refused', 1, [track(N.drop, KEY.opacity, [[0, 0]])]), animation('Refused A', 22, refused), animation('Refused B', 22, refused)];
+const accepted = [track(N.accept, KEY.opacity, [[0, 0.18], [4, 0.13], [20, 0]])];
+const accepts = [animation('Nothing accepted', 1, [track(N.accept, KEY.opacity, [[0, 0]])]), animation('Accepted A', 20, accepted), animation('Accepted B', 20, accepted)];
 const tone = (bar, title, frame) => [track(COLOR.bar, KEY.color, bar, 'Color'), track(COLOR.title, KEY.color, title, 'Color'), track(COLOR.title2, KEY.color, title, 'Color'), track(N.alarm, KEY.opacity, frame)];
 const stages = [
   animation('Calm', 1, tone([[0, C.teal]], [[0, C.white]], [[0, 0]])),
@@ -164,6 +181,9 @@ const machine = [
   layer('Menu', menu, [[0, 1, 60, 'menu', true], [1, 0, 80, 'menu', false]]),
   layer('Error', errors, [[0, 1, 0, 'errorFlip', true], [1, 2, 0, 'errorFlip', false], [2, 1, 0, 'errorFlip', true]]),
   layer('Shake', shakes, [[0, 1, 0, 'shakeFlip', true], [1, 2, 0, 'shakeFlip', false], [2, 1, 0, 'shakeFlip', true]]),
+  layer('Landed', lands, [[0, 1, 0, 'okFlip', true], [1, 2, 0, 'okFlip', false], [2, 1, 0, 'okFlip', true]]),
+  layer('Refused', refuses, [[0, 1, 0, 'errorFlip', true], [1, 2, 0, 'errorFlip', false], [2, 1, 0, 'errorFlip', true]]),
+  layer('Accepted', accepts, [[0, 1, 0, 'doneFlip', true], [1, 2, 0, 'doneFlip', false], [2, 1, 0, 'doneFlip', true]]),
   layer('Alarm', stages, each(3, [200, 200, 200], 'stage')),
 ];
 

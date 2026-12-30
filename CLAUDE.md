@@ -2,9 +2,9 @@
 
 First-person narrative typing survival game for desktop browsers, by Vayu Studio.
 
-**Current state:** Phase 05, Chapter 01 release and presentation, is ready for review. The game is in `prototype/`. Start with the [completion report](docs/phase-05/08-phase-05-completion-report.md). Do not start Chapter 02 until the studio approves it. No results from player sessions have been received yet.
+**Current state:** Phase 06, [sound and feedback](docs/phase-06/01-sound-and-feedback.md), is ready for review. It builds on the [Phase 05 release](docs/phase-05/08-phase-05-completion-report.md). The game is in `prototype/`. Do not start Chapter 02 until the studio approves it. No results from player sessions have been received yet.
 
-Git is local to this Mac: `main` holds the Phase 03 state, `phase-04` the chapter, `phase-05` the release version. Finished videos are in `artifacts/`, which git ignores. Do not add a remote or push without being asked.
+Git: `origin` is the public repository `rajanverma03/last-word`. `main` is the newest finished phase, and phases 04 to 06 have a branch, and every phase has a tag from `v0.3.0` to `v0.6.0`. Everything pushed is public, so keep personal data, player results and reference videos out, and commit with the GitHub noreply address. Finished videos are in `artifacts/`, which git ignores.
 
 ## Locked direction
 

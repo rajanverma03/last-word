@@ -20,7 +20,7 @@ If anyone is under 18, get a parent's permission first.
 2. Start the prototype:
 
 ```bash
-cd "/Users/vayustudio/Desktop/LAST WORD/prototype"
+cd prototype
 ```
 
 ```bash

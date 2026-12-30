@@ -31,6 +31,8 @@ const TERM_H: u32 = 711;
 const ATLAS: u32 = 2048; // the layout below is in units of 1024
 const DUST: i32 = 260;
 const LEVELS: i32 = 4;
+const SPARKS: i32 = 512;
+const WAVES: i32 = 6;
 const ROOM_FLOATS: i32 = 16 + 28 * 4 + 48 * 4;
 
 // Everything in the room that eases toward a target the page sets, with its
@@ -120,6 +122,8 @@ export class Room extends Layout {
     nudge: PropertyNumber? = null;
     ghosts: PropertyNumber? = null;
     knocks: PropertyNumber? = null;
+    dones: PropertyNumber? = null;
+    streak: PropertyNumber? = null;
     cardText: Array<PropertyString?> = [];
     cardSeen: Array<string> = [];
     cardDrawn: Array<Text?> = [];
@@ -163,6 +167,10 @@ export class Room extends Layout {
     dvbuf: GPUBuffer? = null;
     dibuf: GPUBuffer? = null;
     dustBuf: GPUBuffer? = null;
+    spark: GPUPipeline? = null;
+    sparkBuf: GPUBuffer? = null;
+    sparkUbo: GPUBuffer? = null;
+    sparkGroup: GPUBindGroup? = null;
     indexCount: u32 = 0;
     decalCount: u32 = 0;
     roomUbo: GPUBuffer? = null;
@@ -176,7 +184,12 @@ export class Room extends Layout {
 
     roomData: Floats = new Floats(ROOM_FLOATS);
     dustData: Floats = new Floats(16 + 7 * 4);
-    postData: Floats = new Floats(8);
+    postData: Floats = new Floats(12);
+    sparkData: Floats = new Floats(16 + 4 * 4);
+    sparks: Floats = new Floats(SPARKS * 8);
+    sparkAt: i32 = 0;
+    sparkSeed: u32 = 77;
+    sparksNew: bool = true;
 
     width: f32 = 1920;
     height: f32 = 1080;
@@ -193,6 +206,22 @@ export class Room extends Layout {
     seenErrors: f64 = 0;
     seenGhosts: f64 = 0;
     seenKnocks: f64 = 0;
+    seenDones: f64 = 0;
+    // Feedback: a touch of the camera, a flash of the screen, and the wave that
+    // runs through the keys from the one that was hit.
+    lift: StaticArray<f32> = new StaticArray<f32>(64);
+    kick: f32 = 0;
+    kickV: f32 = 0;
+    jar: f32 = 0;
+    punch: f32 = 0;
+    flash: f32 = 0;
+    tear: f32 = 0;
+    red: f32 = 0;
+    redAt: f32 = -1;
+    waveKey: StaticArray<i32> = new StaticArray<i32>(WAVES);
+    waveAt: StaticArray<f32> = new StaticArray<f32>(WAVES);
+    waveSize: StaticArray<f32> = new StaticArray<f32>(WAVES);
+    waveNext: i32 = 0;
     dip: f32 = 0;
     jolt: f32 = 0;
     ghostTint: f32 = 0;
@@ -200,6 +229,7 @@ export class Room extends Layout {
     press: StaticArray<f32> = new StaticArray<f32>(64);
     good: StaticArray<f32> = new StaticArray<f32>(64);
     bad: StaticArray<f32> = new StaticArray<f32>(64);
+    swells: StaticArray<f32> = new StaticArray<f32>(64);
     eGlow: Ease = new Ease(0, 14);
     vp: Mat4 = Mat4.identity();
 
@@ -213,6 +243,8 @@ export class Room extends Layout {
             this.nudge = vm.getNumber("nudge");
             this.ghosts = vm.getNumber("ghosts");
             this.knocks = vm.getNumber("knocks");
+            this.dones = vm.getNumber("dones");
+            this.streak = vm.getNumber("streak");
             this.nextKey = vm.getNumber("nextKey");
             this.lastKey = vm.getNumber("lastKey");
             this.correct = vm.getNumber("correct");
@@ -270,7 +302,8 @@ export class Room extends Layout {
         let sRoom = context.shader("shaders/room");
         let sDust = context.shader("shaders/dust");
         let sPost = context.shader("shaders/post");
-        if (sRoom == null || sDust == null || sPost == null) {
+        let sSpark = context.shader("shaders/spark");
+        if (sRoom == null || sDust == null || sPost == null || sSpark == null) {
             context.log("shaders missing");
             return false;
         }
@@ -292,6 +325,14 @@ export class Room extends Layout {
         dl.attributes = [new GPUVertexAttribute(VertexFormat.float4, 0, 0)];
         this.dust = this.scenePipeline(sDust, "fs", dl, false, true);
 
+        let sl = new GPUVertexBufferLayout();
+        sl.stride = 32;
+        sl.stepMode = VertexStepMode.instance;
+        sl.attributes = [new GPUVertexAttribute(VertexFormat.float4, 0, 0), new GPUVertexAttribute(VertexFormat.float4, 1, 16)];
+        this.spark = this.scenePipeline(sSpark, "fs", sl, false, true);
+        this.sparkBuf = new GPUBuffer(BufferUsage.vertex, <u32>SPARKS * 32, this.sparks.data);
+        this.sparkUbo = new GPUBuffer(BufferUsage.uniform, 128);
+
         let seeds = new Floats(DUST * 4);
         let s: u32 = 4211;
         for (let i = 0; i < DUST; i++) {
@@ -308,7 +349,7 @@ export class Room extends Layout {
 
         this.roomUbo = new GPUBuffer(BufferUsage.uniform, <u32>ROOM_FLOATS * 4);
         this.dustUbo = new GPUBuffer(BufferUsage.uniform, 176);
-        for (let i = 0; i < LEVELS * 2; i++) { this.postUbos.push(new GPUBuffer(BufferUsage.uniform, 32)); }
+        for (let i = 0; i < LEVELS * 2; i++) { this.postUbos.push(new GPUBuffer(BufferUsage.uniform, 48)); }
         return true;
     }
 
@@ -461,7 +502,7 @@ export class Room extends Layout {
         let calm = this.calm != null && this.calm!.value;
         let screen = this.screen;
         if (screen != null) { screen.advance(seconds); }
-        this.keys(dt);
+        this.keys(dt, calm);
         if (!paused) { this.time += dt; }
         let live: f32 = paused ? 0 : dt;
         let look = this.num(this.lookRate, 1), v = this.v;
@@ -473,6 +514,16 @@ export class Room extends Layout {
         this.started = true;
         this.dip *= Mathf.exp(-9 * dt);
         this.jolt *= Mathf.exp(-7 * live);
+        this.flash *= Mathf.exp(-9 * dt);
+        this.tear *= Mathf.exp(-11 * dt);
+        this.red *= Mathf.exp(-6 * dt);
+        this.jar *= Mathf.exp(-10 * dt);
+        this.punch *= Mathf.exp(-6.5 * dt);
+        for (let i = 0; i < 4; i++) { // a stiff spring, in small steps so that slow frames stay calm
+            let h = Mathf.min(dt, 0.04) / 4;
+            this.kickV += (-900 * this.kick - 34 * this.kickV) * h;
+            this.kick += this.kickV * h;
+        }
         this.ghostTint *= Mathf.exp(-1.6 * dt);
         this.eGlow.to(this.num(this.nextKey, 0) > 0 && !paused ? 1 : 0, dt);
         // Lamps breathe slowly. The rate stays under one cycle a second, and the
@@ -485,13 +536,83 @@ export class Room extends Layout {
         return true;
     }
 
-    private keys(dt: f32): void {
+    private rnd(): f32 { this.sparkSeed = this.sparkSeed * 1664525 + 1013904223; return <f32>(this.sparkSeed >> 8) / 16777215.0; }
+
+    // Throws `n` particles from a place. `kind`: 0 sparks, 1 sparks of a fault, 2 steam, 3 embers.
+    private toss(n: i32, kind: i32, x: f32, y: f32, z: f32, vx: f32, vy: f32, vz: f32, spread: f32, wide: f32): void {
+        for (let i = 0; i < n; i++) {
+            this.sparks.at = this.sparkAt * 8;
+            this.sparks.put(x + (this.rnd() - 0.5) * wide, y, z + (this.rnd() - 0.5) * wide * 0.4, this.time);
+            let force: f32 = 0.45 + 0.55 * this.rnd();
+            this.sparks.put((vx + (this.rnd() * 2 - 1) * spread) * force, (vy + this.rnd() * spread * 0.6) * force, (vz + (this.rnd() * 2 - 1) * spread) * force, <f32>kind + this.rnd() * 0.98);
+            this.sparkAt = (this.sparkAt + 1) % SPARKS;
+        }
+        this.sparksNew = true;
+    }
+
+    private wave(key: i32, size: f32): void {
+        this.waveKey[this.waveNext] = key; this.waveAt[this.waveNext] = this.time; this.waveSize[this.waveNext] = size;
+        this.waveNext = (this.waveNext + 1) % WAVES;
+    }
+
+    // How strongly the waves lift key `i` now. They cross the keyboard in about a quarter of a second.
+    private swell(i: i32): f32 {
+        let sum: f32 = 0;
+        for (let w = 0; w < WAVES; w++) {
+            let from = this.waveKey[w], size = this.waveSize[w];
+            if (size <= 0 || from <= 0 || from > D.KEY_COUNT) { continue; }
+            let dx = D.KEY_POS[i * 3] - D.KEY_POS[from * 3], dz = D.KEY_POS[i * 3 + 2] - D.KEY_POS[from * 3 + 2];
+            let far = Mathf.sqrt(dx * dx + dz * dz), reach: f32 = size >= 1 ? 9 : 0.075;
+            let late = (this.time - this.waveAt[w] - far / 1.9) / 0.040;
+            if (far < 0.01 || late * late > 9) { continue; }
+            sum += size * Mathf.exp(-late * late) * Mathf.exp(-far / reach);
+        }
+        return sum;
+    }
+
+    // Everything that answers the player at once. None of it decides anything.
+    private answer(hit: bool, miss: bool, done: bool, last: i32, calm: bool): void {
+        if (last <= 0 || last > D.KEY_COUNT) { last = 56; }
+        let x = D.KEY_POS[last * 3], y = D.KEY_POS[last * 3 + 1], z = D.KEY_POS[last * 3 + 2];
+        let chain = <f32>Math.min(24, this.streak != null ? this.streak!.value : 0);
+        if (hit) {
+            this.wave(last, 0.34);
+            if (!calm) {
+                this.kickV -= 0.075;
+                this.toss(11 + <i32>(chain * 0.5), 0, x, y, z, 0, 0.95, -0.12, 0.75, 0.030);
+                if (chain >= 10) { this.toss(2 + <i32>((chain - 8) / 3), 3, x, y, z, 0, 0.30, 0, 0.18, 0.03); }
+            }
+        }
+        if (miss) {
+            this.tear = calm ? 0 : 1;
+            // Never more than two red pulses in a second, however fast the mistakes come.
+            if (this.time - this.redAt > 0.5) { this.red = 1; this.redAt = this.time; }
+            if (!calm) { this.jar = 1; this.kickV -= 0.14; this.toss(26, 1, x, y, z, 0, 0.75, 0.05, 1.1, 0.03); }
+        }
+        if (done) {
+            this.wave(last, 1);
+            this.flash = calm ? 0.35 : 1;
+            if (!calm) {
+                this.punch = 1; this.tear = Mathf.max(this.tear, 0.35);
+                for (let s: f32 = -1; s <= 1; s += 2) {
+                    this.toss(24, 0, D.SCREEN_C[0] + s * 0.38, 0.875, -1.045, s * 0.45, 1.5, 0.30, 0.7, 0.05);
+                    this.toss(16, 2, D.SCREEN_C[0] + s * 0.40, 0.90, -1.05, s * 1.15, 0.45, 0.20, 0.30, 0.02);
+                }
+                this.toss(14, 3, x, y, z, 0, 0.35, -0.05, 0.35, 0.10);
+            }
+        }
+    }
+
+    private keys(dt: f32, calm: bool): void {
         let a = <i32>this.num(this.keysA, 0), b = <i32>this.num(this.keysB, 0), c = <i32>this.num(this.keysC, 0);
         let last = <i32>this.num(this.lastKey, 0) & 63;
         let correct = this.correct != null ? this.correct!.value : 0;
         let errors = this.errors != null ? this.errors!.value : 0;
         if (correct > this.seenCorrect) { this.good[last] = 1; }
         if (errors > this.seenErrors) { this.bad[last] = 1; this.dip = 1; }
+        let dones = this.dones != null ? this.dones!.value : 0;
+        if (this.started) { this.answer(correct > this.seenCorrect, errors > this.seenErrors, dones > this.seenDones, last, calm); }
+        this.seenDones = dones;
         let ghosts = this.num(this.ghosts, 0), knocks = this.num(this.knocks, 0);
         if (ghosts > this.seenGhosts) { this.good[last] = 1.6; this.ghostTint = 1; }
         else if (correct > this.seenCorrect) { this.ghostTint = 0; }
@@ -504,9 +625,17 @@ export class Room extends Layout {
             let k = i - 1;
             let bits = k < 20 ? a : k < 40 ? b : c;
             let down: f32 = ((bits >> (k % 20)) & 1) != 0 ? 1 : 0;
-            // down within a frame, back up over about a tenth of a second
-            this.press[i] = down > 0 ? mix(this.press[i], 1, 1 - Mathf.exp(-140 * dt)) : this.press[i] * Mathf.exp(-26 * dt);
-            this.good[i] *= Mathf.exp(-<f32>(this.ghostTint > 0.05 ? 4 : 13) * dt);
+            // Down within a frame. Back up on a spring that overshoots a little.
+            if (down > 0) { this.press[i] = mix(this.press[i], 1, 1 - Mathf.exp(-140 * dt)); this.lift[i] = 0; }
+            else if (this.press[i] != 0) {
+                for (let n = 0; n < 4; n++) {
+                    let h = Mathf.min(dt, 0.04) / 4;
+                    this.lift[i] += (-4200 * this.press[i] - 52 * this.lift[i]) * h;
+                    this.press[i] += this.lift[i] * h;
+                }
+                if (Mathf.abs(this.press[i]) < 0.002 && Mathf.abs(this.lift[i]) < 0.2) { this.press[i] = 0; this.lift[i] = 0; }
+            }
+            this.good[i] *= Mathf.exp(-<f32>(this.ghostTint > 0.05 ? 4 : 6.5) * dt);
             this.bad[i] *= Mathf.exp(-8 * dt);
         }
     }
@@ -517,19 +646,20 @@ export class Room extends Layout {
         // Keep the keyboard and terminal in view on narrow windows.
         let half: f32 = Mathf.tan(0.4887);
         if (aspect < 1.5) { half *= 1.5 / aspect; }
-        half /= Mathf.max(0.5, v[L.zoom]);
+        half /= Mathf.max(0.5, v[L.zoom] * (1 + 0.022 * this.punch));
         let br: f32 = calm ? 0 : 1, jolt = this.jolt;
         let ex = Mathf.sin(t * 0.43) * 0.0016 * br, ey = 1.27 + Mathf.sin(t * 0.9) * 0.0022 * br, ez: f32 = 0.06;
-        let yaw = v[L.yaw], pitch: f32 = -0.158 + v[L.pitch] + jolt * jolt * Mathf.sin(t * 46) * 0.0022 * br;
+        let yaw = v[L.yaw], pitch: f32 = -0.158 + v[L.pitch] + jolt * jolt * Mathf.sin(t * 46) * 0.0022 * br + this.kick;
+        yaw += this.jar * this.jar * Mathf.sin(t * 71) * 0.0042 * br;
         let proj = Mat4.perspective(2 * Mathf.atan(half), aspect, 0.08, 30);
         let view = Mat4.lookAt(ex, ey, ez, ex + Mathf.sin(yaw), ey + Mathf.tan(pitch), ez - Mathf.cos(yaw), 0, 1, 0);
         Mat4.multiply(this.vp, proj, view);
 
-        let g = v[L.health], sc = v[L.screenLight] * (1 - this.dip * 0.25), lost = v[L.lost];
+        let g = v[L.health], sc = v[L.screenLight] * (1 - this.dip * 0.25) * (1 + 0.85 * this.flash), lost = v[L.lost];
         let danger = v[L.danger], critical = v[L.alarm], warm = v[L.warmth], shock = 1 - 0.45 * jolt * br;
         let em = v[L.emergency] * (0.62 + 0.38 * pulse);
-        let bc = v[L.beacon] * (0.35 + 0.65 * pulse);
-        let ov = v[L.over] * (1 - this.dip * 0.35), fl = v[L.fanLight], dr = v[L.door] * (1 + 1.1 * jolt * br);
+        let bc = v[L.beacon] * (0.35 + 0.65 * pulse) + (calm ? 0 : 0.70 * this.red);
+        let ov = v[L.over] * (1 - this.dip * 0.35) + 0.45 * this.flash, fl = v[L.fanLight], dr = v[L.door] * (1 + 1.1 * jolt * br);
         u.begin();
         u.mat(this.vp);
         u.put(ex, ey, ez, t);
@@ -555,9 +685,17 @@ export class Room extends Layout {
         u.arr(D.LAMP_P);
         u.put(D.BEACON_P[0], D.BEACON_P[1], D.BEACON_P[2], this.ghostTint); u.put(D.OVER_P[0], D.OVER_P[1], D.OVER_P[2], v[L.glass]); u.arr(D.COR_P);
         u.arr(D.DIAL_A); u.arr(D.DIAL_B); u.arr(D.DIAL_N); u.arr(D.FAN_P); u.arr(D.KEY_N);
-        for (let i = 0; i < 64; i += 4) { u.put(this.press[i], this.press[i + 1], this.press[i + 2], this.press[i + 3]); }
-        for (let i = 0; i < 64; i += 4) { u.put(this.good[i], this.good[i + 1], this.good[i + 2], this.good[i + 3]); }
+        for (let i = 0; i < 64; i += 4) { u.put(this.press[i] + this.dent(i), this.press[i + 1] + this.dent(i + 1), this.press[i + 2] + this.dent(i + 2), this.press[i + 3] + this.dent(i + 3)); }
+        for (let i = 0; i < 64; i += 4) { u.put(this.good[i] + this.swells[i], this.good[i + 1] + this.swells[i + 1], this.good[i + 2] + this.swells[i + 2], this.good[i + 3] + this.swells[i + 3]); }
         for (let i = 0; i < 64; i += 4) { u.put(this.bad[i], this.bad[i + 1], this.bad[i + 2], this.bad[i + 3]); }
+
+        let p = this.sparkData;
+        p.begin();
+        p.mat(this.vp);
+        p.put(ex, ey, ez, t);
+        p.put(Mathf.cos(yaw), 0, Mathf.sin(yaw), 0);
+        p.put(0, 1, 0, 0);
+        p.arr(D.SCREEN_C);
 
         let d = this.dustData;
         d.begin();
@@ -568,6 +706,13 @@ export class Room extends Layout {
         d.put(em * 0.7 + ov * 0.25, em * 0.25 + ov * 0.25, em * 0.08 + ov * 0.25, 0);
         d.put(sc * 0.4, sc * 0.8, sc * 0.8, 0);
         d.arr(D.LAMP_P); d.arr(D.SCREEN_C);
+    }
+
+    // A passing wave lights a key and pushes it down a little.
+    private dent(i: i32): f32 {
+        let s: f32 = i > 0 && i <= D.KEY_COUNT ? this.swell(i) : 0;
+        this.swells[i] = s * 0.8;
+        return s * 0.42;
     }
 
     // One corridor lamp. A lamp that is failing flickers slowly, never fully.
@@ -616,9 +761,9 @@ export class Room extends Layout {
         renderer.restore();
     }
 
-    private post(i: i32, x: f32, y: f32, z: f32, w: f32, b0: f32 = 0, b1: f32 = 0, b2: f32 = 0, b3: f32 = 0): void {
+    private post(i: i32, x: f32, y: f32, z: f32, w: f32, b0: f32 = 0, b1: f32 = 0, b2: f32 = 0, b3: f32 = 0, c0: f32 = 0): void {
         let p = this.postData;
-        p.begin(); p.put(x, y, z, w); p.put(b0, b1, b2, b3);
+        p.begin(); p.put(x, y, z, w); p.put(b0, b1, b2, b3); p.put(c0, 0, 0, 0);
         this.postUbos[i].update(0, p.data);
     }
 
@@ -657,10 +802,13 @@ export class Room extends Layout {
             if (a == null || b == null || n == null) { return; }
             this.roomGroup = this.sceneGroup(a, b, n);
             this.dustGroup = new GPUBindGroup(this.dust!.getBindGroupLayout(0), [new GPUBindGroupUBO(0, this.dustUbo!)]);
+            this.sparkGroup = new GPUBindGroup(this.spark!.getBindGroupLayout(0), [new GPUBindGroupUBO(0, this.sparkUbo!)]);
             if (this.readyFlag != null) { this.readyFlag!.value = true; }
         }
         this.roomUbo!.update(0, this.roomData.data);
         this.dustUbo!.update(0, this.dustData.data);
+        this.sparkUbo!.update(0, this.sparkData.data);
+        if (this.sparksNew) { this.sparkBuf!.update(0, this.sparks.data); this.sparksNew = false; }
 
         let d = new GPUPassDesc();
         let c = new GPUColorAttachment();
@@ -681,6 +829,10 @@ export class Room extends Layout {
         pass.setBindGroup(0, this.dustGroup!);
         pass.setVertexBuffer(0, this.dustBuf!);
         pass.draw(6, <u32>DUST);
+        pass.setPipeline(this.spark!);
+        pass.setBindGroup(0, this.sparkGroup!);
+        pass.setVertexBuffer(0, this.sparkBuf!);
+        pass.draw(6, <u32>SPARKS);
         pass.finish();
 
         for (let i = 0; i < LEVELS; i++) {
@@ -694,7 +846,7 @@ export class Room extends Layout {
             this.fullscreen(this.mipViews[LEVELS - 2 - i], this.up!, this.groups[LEVELS + i], true, "bloom up");
         }
         let last = LEVELS * 2 - 1;
-        this.post(last, 1 / <f32>this.pxW, 1 / <f32>this.pxH, 0.055, this.time, 0.55, this.v[L.chill], 1 - clamp01(this.v[L.fade]), 0.022);
+        this.post(last, 1 / <f32>this.pxW, 1 / <f32>this.pxH, 0.055, this.time, 0.55, this.v[L.chill], 1 - clamp01(this.v[L.fade]), 0.022, this.tear);
         this.fullscreen(out.colorView(), this.grade!, this.groups[last], false, "grade");
 
         renderer.save();

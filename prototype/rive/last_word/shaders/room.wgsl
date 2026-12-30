@@ -262,7 +262,7 @@ fn shade(i: VOut) -> vec4f {
         // Dark letter on a lit cap, the same mark the terminal uses.
         col += amber * isNext * (0.85 * top + rim * 0.6 + 0.05);
         col = mix(col, vec3f(0.0), leg * smoothstep(0.0, 0.5, isNext)); // solid at every point of the pulse
-        col += mix(vec3f(0.50, 0.95, 0.85), vec3f(0.95, 0.97, 1.0), u.beaconP.w) * i.key.y * (0.22 * top + rim * 0.55 + leg * 1.4);
+        col += mix(vec3f(0.50, 0.95, 0.85), vec3f(0.95, 0.97, 1.0), u.beaconP.w) * i.key.y * (0.55 * top + rim * 0.55 + leg * 1.4);
         col += vec3f(1.0, 0.10, 0.05) * i.key.z * (0.40 * top + rim * 1.2 + leg * 2.0);
     } else if (em == 2u) {
         col += u.cCorridor.rgb * u.corridor[i.par.w] * 2.6;

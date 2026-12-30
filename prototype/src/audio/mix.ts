@@ -1,5 +1,6 @@
 // Decides what should be heard at each moment. Pure, like atmosphere.ts: the
 // player in soundscape.ts only carries it out.
+import { KEY_PART } from '../generated/keys.ts';
 import type { ChapterEvent, ChapterSnapshot } from '../core/chapter.ts';
 
 /** The room's own values, so sound follows the same machines and lamps. */
@@ -15,6 +16,23 @@ export interface Shot { name: string; gain?: number; rate?: number; pan?: number
 
 /** Right letters in a row that earn a small answer. */
 export const STREAK = 10;
+
+/** A minor scale of five notes, as semitones. Any two of them sound right together. */
+const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
+/** The note for the n-th right letter in a row: up the scale, then around its top. */
+export const note = (streak: number): number => {
+  const i = Math.max(0, streak - 1), top = SCALE.length - 1;
+  return 2 ** (SCALE[i <= top ? i : top - [1, 3, 2, 0][(i - top - 1) % 4]!]! / 12);
+};
+
+/** The sound of a physical key: its place on the board gives side and pitch, so
+ *  each key has its own voice. `n` picks the take. */
+export function keySound(code: string, n: number): Shot {
+  if (code === 'Space') return { name: `space${n % 3}` };
+  if (code === 'Enter') return { name: 'enter', pan: 0.22 };
+  const part = KEY_PART[code] ?? 0, row = part < 15 ? 0 : part < 29 ? 1 : part < 42 ? 2 : 3, column = part - [1, 15, 29, 42][row]!;
+  return { name: `key${n % 10}`, pan: part ? clamp(column / 13) * 0.6 - 0.3 : 0, rate: 1.05 - row * 0.025 + (((part * 7) % 5) - 2) * 0.012 };
+}
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -79,17 +97,16 @@ export function shots(e: ChapterEvent, s: ChapterSnapshot, n: number): Shot[] {
   }
   switch (e) {
     case 'charAccepted': {
-      const pan = -0.12 + 0.24 * ((g.index * 7) % 5) / 4;
       // The tone climbs with an unbroken run, then stays: a streak you can hear.
-      return [{ name: `key${n % 8}`, pan }, { name: 'good', rate: 2 ** (Math.min(g.streak, 12) / 24) },
+      return [keySound(g.lastCode, n), { name: 'good', rate: note(g.streak), gain: Math.min(1.25, 0.8 + g.streak * 0.03) },
         ...(s.id === 'pump' ? [{ name: 'stroke', rate: 0.8 + 0.4 * (g.command + g.index / 12) / 3, gain: 0.8, place: 'room' as const }] : []),
         ...(s.id === 'hold' ? [{ name: 'hold', rate: 0.75 + 0.5 * g.timeLeft, place: 'room' as const }] : []),
-        ...(Array.from(g.phrase)[g.index - 1] === ' ' ? [{ name: 'word', gain: 0.55 }] : []),
-        ...(g.streak === STREAK ? [{ name: 'streak', delay: 0.06 }] : [])];
+        ...(Array.from(g.phrase)[g.index - 1] === ' ' ? [{ name: 'word', gain: 0.8, delay: 0.03 }] : []),
+        ...(g.streak > 0 && g.streak % STREAK === 0 ? [{ name: 'streak', delay: 0.06, rate: 2 ** (Math.min(4, g.streak / STREAK - 1) / 12) }] : [])];
     }
-    case 'charRejected': return [{ name: `key${n % 8}`, gain: 0.8, rate: 0.85 }, { name: 'bad' }];
+    case 'charRejected': return [{ ...keySound(g.lastCode, n), gain: 0.8 }, { name: 'bad' }];
     case 'commandDone': return [{ name: 'done' }];
-    case 'activated': return s.id === 'wake' ? [] : g.attempts > 1 ? [{ name: 'retry' }, { name: 'boot', gain: 0.5, delay: 0.5 }] : [{ name: 'boot', gain: 0.8 }];
+    case 'activated': return s.id === 'wake' ? [] : g.attempts > 1 ? [{ name: 'enter' }, { name: 'retry' }, { name: 'boot', gain: 0.5, delay: 0.5 }] : [{ name: 'boot', gain: 0.8 }];
     case 'stageChanged': return g.stage === 'calm' ? [] : [{ name: g.stage }];
     case 'failed': return [{ name: 'fail' }, ...(s.id === 'scan' ? [{ name: 'knock1', delay: 1.5, place: 'corridor' as const, gain: 0.8 }] : s.id === 'contact' ? [0, 1, 2].map((k) => ({ name: `knock${k}`, delay: 1.4 + k * 0.62, place: 'corridor' as const, gain: 0.8 })) : s.id === 'hold' || s.id === 'line' ? [{ name: 'static', delay: 0.1 }] : [])];
     case 'succeeded': return SUCCESS[s.id] ?? [{ name: 'done' }];

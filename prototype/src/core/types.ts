@@ -64,6 +64,8 @@ export interface Snapshot {
   accepted: number;
   rejected: number;
   streak: number;
+  /** Time spent typing, from the first right letter. */
+  typingMs: number;
   /** The physical key of the last counted character. */
   lastCode: string;
   attempts: number;
