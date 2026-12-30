@@ -20,6 +20,10 @@ You wake at a terminal on a station with no crew and little air. Typing is the o
 
 ## Play
 
+**Online: https://last-word-two.vercel.app**, in Google Chrome on a desktop computer.
+
+### On your own computer
+
 Needs Node 22.18 or newer and **Google Chrome on a desktop computer**. No other browser is supported.
 
 ```bash

@@ -110,7 +110,7 @@ In `artifacts/phase-07/video/` on the studio's Mac. A script plays in both.
 ## Open
 
 - The Rive splash screen at the start needs a paid Rive plan to go away.
-- The game runs from this folder or any web server. It has not been put on a public address.
+- The game is online at https://last-word-two.vercel.app since 31 December 2026. A push to GitHub does not update it. Run `vercel deploy --prod` in `prototype/`.
 - No licence has been chosen for the code and art.
 
 Data: [length](data/duration.json), [sound](data/audio-check.json), [performance](data/performance.json).
