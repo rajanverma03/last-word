@@ -12,18 +12,35 @@ export const RESULT_GUARD_MS = 400;
 export class Game {
   readonly snapshot: Snapshot;
   private readonly beat: Beat;
-  private readonly checker: PhraseChecker;
+  private readonly checkers: readonly PhraseChecker[];
+  private timeMs: number;
   private readonly clock = new Clock();
   private phaseMs = 0;
   private resumeMs = 0;
 
   constructor(beat: Beat) {
     this.beat = beat;
-    this.checker = new PhraseChecker(beat.phrase, beat.exactCase);
+    this.timeMs = beat.timeMs;
+    this.checkers = [beat.phrase, ...(beat.then ?? [])].map((p) => new PhraseChecker(p, beat.exactCase));
     this.snapshot = {
-      phase: 'ready', stage: 'calm', index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
+      phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
       accepted: 0, rejected: 0, streak: 0, lastCode: '', attempts: 0,
     };
+  }
+
+  /** True once a result screen accepts the confirm key. */
+  get resultReady(): boolean {
+    return (this.snapshot.phase === 'success' || this.snapshot.phase === 'failure') && this.phaseMs >= RESULT_GUARD_MS;
+  }
+
+  /** Turns the deadline off or back on. The time already used is kept. */
+  setDeadline(on: boolean): void {
+    this.snapshot.timed = on && this.beat.timeMs > 0;
+  }
+
+  /** Time allowed from the next start, as a multiple of the planned time. */
+  setTimeScale(scale: number): void {
+    this.timeMs = this.beat.timeMs * scale;
   }
 
   /** Applies one input event. What happened is appended to `out`. */
@@ -48,7 +65,7 @@ export class Game {
     const confirm = event.type === 'control';
     switch (s.phase) {
       case 'ready':
-        return this.activate(event.at, out);
+        return this.start(event.at, out);
       case 'boot':
         if (confirm) this.beginPhrase(out);
         return;
@@ -56,7 +73,7 @@ export class Game {
         if (event.type === 'char') this.type(event.char, event.code, out);
         return;
       default:
-        if (confirm && this.phaseMs >= RESULT_GUARD_MS) this.activate(event.at, out);
+        if (confirm && this.phaseMs >= RESULT_GUARD_MS) this.start(event.at, out);
     }
   }
 
@@ -85,11 +102,13 @@ export class Game {
       return;
     }
     this.phaseMs += dt;
-    if (s.phase === 'boot' && this.phaseMs >= this.beat.bootMs) this.beginPhrase(out);
-    else if (s.phase === 'active' && this.beat.timeMs > 0) {
+    if (s.phase === 'boot' && this.phaseMs >= this.beat.bootMs) return this.beginPhrase(out);
+    if (s.phase !== 'active') return;
+    s.idleMs += dt;
+    if (s.timed) {
       const left = s.remainingMs - dt;
       s.remainingMs = Math.max(0, left);
-      s.timeLeft = s.remainingMs / this.beat.timeMs;
+      s.timeLeft = s.remainingMs / this.timeMs;
       if (left < 0 || (left === 0 && expireOnTie)) {
         this.finish('failure');
         out.push('failed');
@@ -105,8 +124,10 @@ export class Game {
 
   private type(char: string, code: string, out: GameEvent[]): void {
     const s = this.snapshot;
+    const checker = this.checkers[s.command]!;
     s.lastCode = code;
-    if (!this.checker.type(char)) {
+    s.idleMs = 0;
+    if (!checker.type(char)) {
       s.rejected++;
       s.streak = 0;
       out.push('charRejected');
@@ -114,32 +135,47 @@ export class Game {
     }
     s.accepted++;
     s.streak++;
-    s.index = this.checker.index;
+    s.index = checker.index;
     out.push('charAccepted');
-    if (this.checker.complete) {
+    if (!checker.complete) return;
+    if (s.command + 1 < s.commands) {
+      this.select(s.command + 1);
+      out.push('commandDone');
+    } else {
       this.finish('success');
       out.push('succeeded');
     }
   }
 
   /** Starts, or starts again, from a clean state. */
-  private activate(at: number, out: GameEvent[]): void {
+  start(at: number, out: GameEvent[]): void {
     const s = this.snapshot;
-    this.checker.reset();
+    for (const c of this.checkers) c.reset();
+    this.select(0);
     this.clock.start(at);
     this.phaseMs = 0;
     s.phase = 'boot';
     s.stage = 'calm';
-    s.index = s.accepted = s.rejected = s.streak = 0;
+    s.accepted = s.rejected = s.streak = 0;
     s.lastCode = '';
-    s.remainingMs = this.beat.timeMs;
+    s.remainingMs = this.timeMs;
     s.timeLeft = 1;
     s.attempts++;
     out.push('activated');
+    if (this.beat.bootMs === 0) this.beginPhrase(out);
+  }
+
+  private select(command: number): void {
+    const s = this.snapshot;
+    s.command = command;
+    s.phrase = command === 0 ? this.beat.phrase : this.beat.then![command - 1]!;
+    s.index = 0;
+    s.idleMs = 0;
   }
 
   private beginPhrase(out: GameEvent[]): void {
     this.snapshot.phase = 'active';
+    this.snapshot.idleMs = 0;
     this.phaseMs = 0;
     out.push('phraseStarted');
   }

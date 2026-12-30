@@ -1,9 +1,9 @@
 // The 3D scene. Loads the room model, draws it with the shaders in shaders/,
-// and turns the values in the Room view model into light, motion and sound cues.
-// It never decides anything about the game: it only reads the view model.
+// and eases the lights, machines and camera toward the targets in the Room view
+// model. It never decides anything about the game: it only reads the view model.
 import { Layout, Context } from "rive/host";
 import { Artboard } from "rive/artboard";
-import { PropertyNumber, PropertyBoolean } from "rive/data";
+import { PropertyNumber, PropertyBoolean, PropertyString } from "rive/data";
 import { Renderer } from "rive/renderer";
 import { Canvas } from "rive/canvas";
 import { Image, ImageSampler } from "rive/image";
@@ -28,10 +28,21 @@ import * as D from "./room_data";
 
 const TERM_W: u32 = 1280;
 const TERM_H: u32 = 711;
-const ATLAS: u32 = 1024;
+const ATLAS: u32 = 2048; // the layout below is in units of 1024
 const DUST: i32 = 260;
 const LEVELS: i32 = 4;
 const ROOM_FLOATS: i32 = 16 + 28 * 4 + 48 * 4;
+
+// Everything in the room that eases toward a target the page sets, with its
+// speed. 95% of a change takes about 3 divided by the speed, in seconds.
+const enum L {
+    emergency, beacon, over, warmth, screenLight, fan, fanLight, level, frost, glass, chill, door, back, health, danger, alarm, lost,
+    cor1, cor2, cor3, cor4, yaw, pitch, zoom, bolt1, bolt2, fade, card, count
+}
+const NAMES: string[] = ["emergency", "beacon", "over", "warmth", "screenLight", "fan", "fanLight", "level", "frost", "glass", "chill", "door", "back", "health", "danger", "alarm", "lost",
+    "cor1", "cor2", "cor3", "cor4", "yaw", "pitch", "zoom", "bolt1", "bolt2", "fade", "card"];
+const RATES: StaticArray<f32> = [3, 5, 2.2, 1.4, 9, 1.6, 2.2, 14, 1.2, 1.2, 1.4, 1.8, 3, 2.5, 14, 6, 8, 12, 12, 12, 12, 0, 0, 0, 5, 5, 6, 5];
+const CARD: string[] = ["cardTop", "cardTitle", "cardSub", "cardA", "cardB", "cardFoot"];
 
 class Floats {
     data: ArrayBuffer;
@@ -103,9 +114,15 @@ export class Room extends Layout {
     context: Context? = null;
 
     // view model
-    phase: PropertyNumber? = null;
-    danger: PropertyNumber? = null;
-    timeLeft: PropertyNumber? = null;
+    targets: Array<PropertyNumber?> = [];
+    v: StaticArray<f32> = new StaticArray<f32>(L.count);
+    lookRate: PropertyNumber? = null;
+    nudge: PropertyNumber? = null;
+    ghosts: PropertyNumber? = null;
+    knocks: PropertyNumber? = null;
+    cardText: Array<PropertyString?> = [];
+    cardSeen: Array<string> = [];
+    cardDrawn: Array<Text?> = [];
     nextKey: PropertyNumber? = null;
     lastKey: PropertyNumber? = null;
     correct: PropertyNumber? = null;
@@ -170,39 +187,32 @@ export class Room extends Layout {
 
     // live state
     time: f32 = 0;
-    phaseTime: f32 = 0;
-    lastPhase: i32 = -1;
+    pulseAt: f32 = 0;
+    started: bool = false;
     seenCorrect: f64 = 0;
     seenErrors: f64 = 0;
+    seenGhosts: f64 = 0;
+    seenKnocks: f64 = 0;
     dip: f32 = 0;
+    jolt: f32 = 0;
+    ghostTint: f32 = 0;
     fanAngle: f32 = 0;
     press: StaticArray<f32> = new StaticArray<f32>(64);
     good: StaticArray<f32> = new StaticArray<f32>(64);
     bad: StaticArray<f32> = new StaticArray<f32>(64);
-    cor: StaticArray<f32> = new StaticArray<f32>(4);
-    eEmergency: Ease = new Ease(0.25, 3);
-    eOver: Ease = new Ease(0, 2.2);
-    eScreen: Ease = new Ease(0.1, 9);
-    eFan: Ease = new Ease(0.15, 1.6);
-    eFanLight: Ease = new Ease(0.1, 2.2);
-    eLevel: Ease = new Ease(1, 14);
-    eFrost: Ease = new Ease(0.12, 1.2);
     eGlow: Ease = new Ease(0, 14);
-    eDoor: Ease = new Ease(0.02, 1.6);
-    eGood: Ease = new Ease(0, 2.5);
-    eBeacon: Ease = new Ease(0, 5);
-    eChill: Ease = new Ease(0.2, 1.4);
-    eBack: Ease = new Ease(0.1, 3);
-    eTurn: Ease = new Ease(0, 0.9);
     vp: Mat4 = Mat4.identity();
 
     override init(context: Context): bool {
         this.context = context;
         let vm = context.viewModel();
         if (vm != null) {
-            this.phase = vm.getNumber("phase");
-            this.danger = vm.getNumber("danger");
-            this.timeLeft = vm.getNumber("timeLeft");
+            for (let i = 0; i < NAMES.length; i++) { this.targets.push(vm.getNumber(NAMES[i])); }
+            for (let i = 0; i < CARD.length; i++) { this.cardText.push(vm.getString(CARD[i])); this.cardSeen.push(""); this.cardDrawn.push(null); }
+            this.lookRate = vm.getNumber("lookRate");
+            this.nudge = vm.getNumber("nudge");
+            this.ghosts = vm.getNumber("ghosts");
+            this.knocks = vm.getNumber("knocks");
             this.nextKey = vm.getNumber("nextKey");
             this.lastKey = vm.getNumber("lastKey");
             this.correct = vm.getNumber("correct");
@@ -402,6 +412,8 @@ export class Room extends Layout {
         if (atlas == null || font == null) { return; }
         let frame = atlas.beginFrame(0x00000000);
         if (frame == null) { return; }
+        frame.save();
+        frame.transform(Mat2D(2, 0, 0, 2, 0, 0));
         let white = new Paint(); white.style = PaintStyle.fill; white.color = 0xFFFFFFFF;
         for (let i = 0; i < D.KEY_COUNT; i++) {
             let label = D.LEGENDS[i];
@@ -419,8 +431,9 @@ export class Room extends Layout {
         }
         this.label(frame, font, "DECK 04", 150, 768, 832, true);
         // the note on the clipboard
-        const note: string[] = ["shift 213  ok", "shift 214", "heard it again", "below deck 3", "DON'T OPEN 04"];
+        const note: string[] = ["shift 213   ok", "shift 214", "heard it again", "below deck 3", "DON'T OPEN 04"];
         for (let i = 0; i < note.length; i++) { this.label(frame, font, note[i], i == 4 ? 42 : 38, 14, 796 + <f32>i * 48, false); }
+        frame.restore();
         atlas.endFrame();
         this.atlasDrawn = true;
     }
@@ -451,45 +464,24 @@ export class Room extends Layout {
         this.keys(dt);
         if (!paused) { this.time += dt; }
         let live: f32 = paused ? 0 : dt;
-        let phase = <i32>this.num(this.phase, 0);
-        if (phase != this.lastPhase) { this.lastPhase = phase; this.phaseTime = 0; }
-        this.phaseTime += live;
-        let pt = this.phaseTime, t = this.time;
-        let danger: f32 = phase == 2 ? clamp01(this.num(this.danger, 0)) : phase == 4 ? 1 : 0;
-        let active = phase == 2, won = phase == 3, lost = phase == 4;
-        let tense = smooth(0.40, 0.62, danger), critical = smooth(0.72, 0.86, danger);
-
+        let look = this.num(this.lookRate, 1), v = this.v;
+        for (let i = 0; i < L.count; i++) {
+            let target = this.num(this.targets[i], 0);
+            let rate: f32 = i == L.yaw || i == L.pitch || i == L.zoom ? look : RATES[i];
+            v[i] = this.started ? v[i] + (target - v[i]) * (1 - Mathf.exp(-rate * live)) : target;
+        }
+        this.started = true;
         this.dip *= Mathf.exp(-9 * dt);
+        this.jolt *= Mathf.exp(-7 * live);
+        this.ghostTint *= Mathf.exp(-1.6 * dt);
+        this.eGlow.to(this.num(this.nextKey, 0) > 0 && !paused ? 1 : 0, dt);
         // Lamps breathe slowly. The rate stays under one cycle a second, and the
         // light never drops to black, so nothing here flashes.
-        let rate = 0.35 + 0.35 * tense + 0.25 * critical;
-        let pulse: f32 = calm ? 0.75 : 0.5 + 0.5 * Mathf.sin(t * 6.2832 * rate);
-        this.eEmergency.to(won ? 0.05 : lost ? 0.16 : active ? 0.55 + 0.40 * tense + 0.10 * critical : 0.42, live);
-        this.eBeacon.to(lost ? 0.34 : active ? critical * 0.75 : 0, live);
-        this.eOver.to(won ? smooth(0.5, 1.6, pt) * 1.1 : lost ? 0 : active ? 0.42 - 0.26 * tense - 0.13 * critical : 0.05, live);
-        this.eScreen.to(<f32>(phase == 0 ? 0.55 : lost ? 0.85 : 1), live);
-        this.eFan.to(won ? 1.5 : lost ? 0 : active ? 0.75 - 0.72 * smooth(0.1, 0.95, danger) : 0.35, live);
-        this.eFanLight.to(won ? 1.3 : lost ? 0.02 : active ? 0.85 - 0.70 * danger : 0.35, live);
-        this.eLevel.to(won ? smooth(0.2, 2.6, pt) : clamp01(phase == 0 || phase == 1 ? 1 : this.num(this.timeLeft, 1)), live);
-        this.eFrost.to(won ? 0.04 : lost ? 1 : active ? 0.10 + 0.75 * danger : 0.10, live);
-        this.eDoor.to(won ? smooth(1.9, 2.9, pt) * 1.7 : 0.05, live);
-        this.eGood.to(won ? 1 : 0, live);
-        this.eGlow.to(active && !paused ? 1 : 0, dt);
-        this.eChill.to(won ? 0 : lost ? 0.9 : 0.15 + 0.35 * danger, live);
-        this.eBack.to(phase == 0 ? 0.25 : lost ? 0.08 : 0.5, live);
-        this.eTurn.to(won && !calm && pt > 1.5 ? 1 : 0, live);
-        this.fanAngle -= this.eFan.v * live * 7;
+        this.pulseAt += live * 6.2832 * (0.35 + 0.35 * smooth(0.40, 0.62, v[L.danger]) + 0.25 * v[L.alarm]);
+        if (this.pulseAt > 6.2831853) { this.pulseAt -= 6.2831853; }
+        this.fanAngle -= v[L.fan] * live * 7;
         if (this.fanAngle < -6.2831853) { this.fanAngle += 6.2831853; }
-
-        // The corridor dies from the far door toward the player, one light at a time.
-        for (let i = 0; i < 4; i++) {
-            let dies = 0.80 - <f32>i * 0.2;
-            let on: f32 = active ? 1 - smooth(dies - 0.05, dies + 0.03, danger) : won ? smooth(0.9 + <f32>i * 0.4, 1.3 + <f32>i * 0.4, pt) * 1.25 : <f32>(lost ? 0 : i == 0 ? 0.55 : 0.8);
-            let near: f32 = active ? smooth(dies - 0.16, dies - 0.04, danger) : <f32>(i == 2 ? 0.3 : 0);
-            let wob: f32 = calm ? <f32>1 : 1 - near * 0.35 * clamp01(Mathf.sin(t * 5.1 + <f32>i * 2) * Mathf.sin(t * 7.7 + <f32>i * 4) * 2);
-            this.cor[i] += (on * wob - this.cor[i]) * (1 - Mathf.exp(-12 * live));
-        }
-        this.fill(pulse, danger, critical, calm);
+        this.fill(calm ? 0.75 : 0.5 + 0.5 * Mathf.sin(this.pulseAt), calm);
         return true;
     }
 
@@ -500,6 +492,12 @@ export class Room extends Layout {
         let errors = this.errors != null ? this.errors!.value : 0;
         if (correct > this.seenCorrect) { this.good[last] = 1; }
         if (errors > this.seenErrors) { this.bad[last] = 1; this.dip = 1; }
+        let ghosts = this.num(this.ghosts, 0), knocks = this.num(this.knocks, 0);
+        if (ghosts > this.seenGhosts) { this.good[last] = 1.6; this.ghostTint = 1; }
+        else if (correct > this.seenCorrect) { this.ghostTint = 0; }
+        if (knocks > this.seenKnocks) { this.jolt = 1; }
+        this.seenGhosts = ghosts;
+        this.seenKnocks = knocks;
         this.seenCorrect = correct;
         this.seenErrors = errors;
         for (let i = 1; i < 64; i++) {
@@ -508,50 +506,54 @@ export class Room extends Layout {
             let down: f32 = ((bits >> (k % 20)) & 1) != 0 ? 1 : 0;
             // down within a frame, back up over about a tenth of a second
             this.press[i] = down > 0 ? mix(this.press[i], 1, 1 - Mathf.exp(-140 * dt)) : this.press[i] * Mathf.exp(-26 * dt);
-            this.good[i] *= Mathf.exp(-13 * dt);
+            this.good[i] *= Mathf.exp(-<f32>(this.ghostTint > 0.05 ? 4 : 13) * dt);
             this.bad[i] *= Mathf.exp(-8 * dt);
         }
     }
 
-    private fill(pulse: f32, danger: f32, critical: f32, calm: bool): void {
-        let t = this.time, u = this.roomData;
+    private fill(pulse: f32, calm: bool): void {
+        let t = this.time, u = this.roomData, v = this.v;
         let aspect = this.width / Mathf.max(1, this.height);
         // Keep the keyboard and terminal in view on narrow windows.
         let half: f32 = Mathf.tan(0.4887);
         if (aspect < 1.5) { half *= 1.5 / aspect; }
-        let br: f32 = calm ? 0 : 1;
+        half /= Mathf.max(0.5, v[L.zoom]);
+        let br: f32 = calm ? 0 : 1, jolt = this.jolt;
         let ex = Mathf.sin(t * 0.43) * 0.0016 * br, ey = 1.27 + Mathf.sin(t * 0.9) * 0.0022 * br, ez: f32 = 0.06;
-        let yaw = this.eTurn.v * 0.10, pitch: f32 = -0.158 + this.eTurn.v * 0.035;
+        let yaw = v[L.yaw], pitch: f32 = -0.158 + v[L.pitch] + jolt * jolt * Mathf.sin(t * 46) * 0.0022 * br;
         let proj = Mat4.perspective(2 * Mathf.atan(half), aspect, 0.08, 30);
         let view = Mat4.lookAt(ex, ey, ez, ex + Mathf.sin(yaw), ey + Mathf.tan(pitch), ez - Mathf.cos(yaw), 0, 1, 0);
         Mat4.multiply(this.vp, proj, view);
 
-        let g = this.eGood.v, sc = this.eScreen.v * (1 - this.dip * 0.25), lost = this.lastPhase == 4;
-        let em = this.eEmergency.v * (0.62 + 0.38 * pulse);
-        let bc = this.eBeacon.v * (0.35 + 0.65 * pulse);
-        let ov = this.eOver.v * (1 - this.dip * 0.35), fl = this.eFanLight.v, dr = this.eDoor.v;
+        let g = v[L.health], sc = v[L.screenLight] * (1 - this.dip * 0.25), lost = v[L.lost];
+        let danger = v[L.danger], critical = v[L.alarm], warm = v[L.warmth], shock = 1 - 0.45 * jolt;
+        let em = v[L.emergency] * (0.62 + 0.38 * pulse);
+        let bc = v[L.beacon] * (0.35 + 0.65 * pulse);
+        let ov = v[L.over] * (1 - this.dip * 0.35), fl = v[L.fanLight], dr = v[L.door] * (1 + 1.1 * jolt);
         u.begin();
         u.mat(this.vp);
         u.put(ex, ey, ez, t);
         // Amber lamps, turning red only near the end.
         u.put(em * 5.2, em * mix(1.75, 0.55, critical), em * mix(0.42, 0.20, critical), 0);
         u.put(0.34, 0.66, 0.78, 0);
-        if (lost) { u.put(sc * 0.95, sc * 0.26, sc * 0.18, 0); } else { u.put(sc * mix(0.46, 0.62, critical), sc * mix(0.95, 0.62, critical), sc * mix(0.92, 0.55, critical), 0); }
-        u.put(ov * mix(2.3, 3.6, g), ov * mix(2.9, 3.3, g), ov * mix(3.0, 2.7, g), 0);
+        u.put(sc * mix(mix(0.46, 0.62, critical), 0.95, lost), sc * mix(mix(0.95, 0.62, critical), 0.26, lost), sc * mix(mix(0.92, 0.55, critical), 0.18, lost), 0);
+        u.put(ov * mix(mix(2.3, 3.6, g), 4.3, warm), ov * mix(mix(2.9, 3.3, g), 2.9, warm), ov * mix(mix(3.0, 2.7, g), 1.55, warm), 0);
         u.put(bc * 6, bc * 0.42, bc * 0.18, 0);
         u.put(dr * 2.6, dr * 1.5, dr * 0.5, 0);
         u.put(mix(0.62, 1.7, g), mix(0.98, 1.6, g), mix(1.0, 1.3, g), 0.15);
-        u.put(this.cor[0], this.cor[1], this.cor[2], this.cor[3]);
+        u.put(this.lamp(0, shock, calm), this.lamp(1, shock, calm), this.lamp(2, shock, calm), this.lamp(3, shock, calm));
         u.put(fl * mix(0.75, 1.1, g), fl * mix(1.9, 2.2, g), fl * mix(1.95, 1.9, g), this.fanAngle);
-        u.put(this.eLevel.v, danger, pulse * (0.3 + danger), this.eFrost.v);
-        u.put(this.num(this.nextKey, 0), this.eGlow.v * (calm ? 1 : 0.86 + 0.14 * Mathf.sin(t * 5)), this.eBack.v, g);
+        u.put(v[L.level], danger, pulse * (0.3 + danger), v[L.frost]);
+        let nudge = this.num(this.nudge, 0);
+        u.put(this.num(this.nextKey, 0), this.eGlow.v * (calm ? 1 + 0.4 * nudge : 0.86 + 0.14 * Mathf.sin(t * 5) + nudge * (0.35 + 0.45 * Mathf.sin(t * 5))), v[L.back], g);
         let shake: f32 = calm ? 0 : Mathf.sin(t * 17) * 0.012 * danger;
-        u.put(mix(1.9, -1.7, this.eLevel.v) + shake, mix(-1.7, 1.5, this.eFrost.v) - shake, 0, 0);
+        u.put(mix(1.9, -1.7, v[L.level]) + shake, mix(-1.7, 1.5, v[L.frost]) - shake, v[L.bolt1] * 0.34, v[L.bolt2] * 0.34 + jolt * v[L.bolt2] * 0.02);
         u.arr(D.SCREEN_C);
         u.put(D.SCREEN_U[0], D.SCREEN_U[1], D.SCREEN_U[2], sc * 1.45);
         u.arr(D.SCREEN_V);
         u.arr(D.WIN_C); u.arr(D.WIN_U); u.arr(D.WIN_V);
-        u.arr(D.LAMP_P); u.arr(D.BEACON_P); u.arr(D.OVER_P); u.arr(D.COR_P);
+        u.arr(D.LAMP_P);
+        u.put(D.BEACON_P[0], D.BEACON_P[1], D.BEACON_P[2], this.ghostTint); u.put(D.OVER_P[0], D.OVER_P[1], D.OVER_P[2], v[L.glass]); u.arr(D.COR_P);
         u.arr(D.DIAL_A); u.arr(D.DIAL_B); u.arr(D.DIAL_N); u.arr(D.FAN_P); u.arr(D.KEY_N);
         for (let i = 0; i < 64; i += 4) { u.put(this.press[i], this.press[i + 1], this.press[i + 2], this.press[i + 3]); }
         for (let i = 0; i < 64; i += 4) { u.put(this.good[i], this.good[i + 1], this.good[i + 2], this.good[i + 3]); }
@@ -566,6 +568,52 @@ export class Room extends Layout {
         d.put(em * 0.7 + ov * 0.25, em * 0.25 + ov * 0.25, em * 0.08 + ov * 0.25, 0);
         d.put(sc * 0.4, sc * 0.8, sc * 0.8, 0);
         d.arr(D.LAMP_P); d.arr(D.SCREEN_C);
+    }
+
+    // One corridor lamp. A lamp that is failing flickers slowly, never fully.
+    private lamp(i: i32, shock: f32, calm: bool): f32 {
+        let on = this.v[L.cor1 + i], t = this.time;
+        let failing: f32 = calm ? 0 : 1 - Mathf.abs(on * 2 - 1);
+        if (on > 1 || on < 0.02) { failing = 0; }
+        return on * shock * (1 - failing * 0.35 * clamp01(Mathf.sin(t * 5.1 + <f32>i * 2) * Mathf.sin(t * 7.7 + <f32>i * 4) * 2));
+    }
+
+    // The title and end cards, over the scene. Sizes are for a page 1080 high.
+    private drawCard(renderer: Renderer, context: Context): void {
+        let shown = this.v[L.card];
+        if (shown < 0.004) { return; }
+        let font = context.font("SairaCondensed");
+        if (font == null) { return; }
+        const sizes: StaticArray<f32> = [40, 230, 58, 46, 46, 44];
+        const spacing: StaticArray<f32> = [10, 20, 14, 3, 3, 5];
+        const ys: StaticArray<f32> = [268, 420, 572, 690, 748, 900];
+        const inks: StaticArray<u32> = [0xFF9FB8B2, 0xFFE9EFE6, 0xFFFF9E1C, 0xFFE9EFE6, 0xFFE9EFE6, 0xFF9FB8B2];
+        let k = Mathf.min(this.width / 1920, this.height / 1080);
+        renderer.save();
+        renderer.modulateOpacity(clamp01(shown));
+        renderer.transform(Mat2D(k, 0, 0, k, this.width / 2, this.height / 2 - 540 * k));
+        for (let i = 0; i < CARD.length; i++) {
+            let p = this.cardText[i];
+            let words = p != null ? p.value : "";
+            if (words != this.cardSeen[i]) {
+                this.cardSeen[i] = words;
+                let style = new TextRunStyle(font);
+                style.size = i == 1 && words.length > 10 ? 170 : sizes[i]; style.letterSpacing = spacing[i];
+                let ink = new Paint(); ink.style = PaintStyle.fill; ink.color = inks[i];
+                style.paint = ink;
+                let made = new Text();
+                made.append(words, style);
+                this.cardDrawn[i] = made;
+            }
+            let text = this.cardDrawn[i];
+            if (words.length == 0 || text == null) { continue; }
+            let b = text.bounds();
+            renderer.save();
+            renderer.transform(Mat2D(1, 0, 0, 1, -(b.v0.x + b.v1.x - spacing[i]) / 2, ys[i] - (b.v0.y + b.v1.y) / 2));
+            text.draw(renderer);
+            renderer.restore();
+        }
+        renderer.restore();
     }
 
     private post(i: i32, x: f32, y: f32, z: f32, w: f32, b0: f32 = 0, b1: f32 = 0, b2: f32 = 0, b3: f32 = 0): void {
@@ -646,12 +694,13 @@ export class Room extends Layout {
             this.fullscreen(this.mipViews[LEVELS - 2 - i], this.up!, this.groups[LEVELS + i], true, "bloom up");
         }
         let last = LEVELS * 2 - 1;
-        this.post(last, 1 / <f32>this.pxW, 1 / <f32>this.pxH, 0.055, this.time, 0.55, this.eChill.v, 0, 0.022);
+        this.post(last, 1 / <f32>this.pxW, 1 / <f32>this.pxH, 0.055, this.time, 0.55, this.v[L.chill], 1 - clamp01(this.v[L.fade]), 0.022);
         this.fullscreen(out.colorView(), this.grade!, this.groups[last], false, "grade");
 
         renderer.save();
         renderer.transform(Mat2D(this.width / <f32>this.pxW, 0, 0, this.height / <f32>this.pxH, 0, 0));
         renderer.drawImage(out.image, ImageSampler(), BlendMode.srcOver, 1);
         renderer.restore();
+        this.drawCard(renderer, context);
     }
 }

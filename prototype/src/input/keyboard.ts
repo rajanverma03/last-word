@@ -7,6 +7,8 @@ export interface KeyboardHandlers {
   key(code: string, down: boolean): void;
   /** Every key came up at once, after focus was lost. */
   releaseAll(): void;
+  /** An arrow key. Only the settings screen uses these. */
+  arrow?(direction: 'up' | 'down' | 'left' | 'right', at: number): void;
 }
 
 /** The parts of KeyboardEvent the adapter reads, so tests need no browser. */
@@ -15,6 +17,7 @@ export type KeyLike = Pick<KeyboardEvent, 'key' | 'code' | 'repeat' | 'ctrlKey' 
   getModifierState?(key: string): boolean;
 };
 
+const ARROWS: Record<string, 'up' | 'down' | 'left' | 'right'> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 const USED = new Set([' ', 'Backspace', "'", '/', 'Enter', 'Escape']);
 
 export class KeyboardAdapter {
@@ -38,7 +41,8 @@ export class KeyboardAdapter {
     if (e.key === 'Escape') this.on.input({ type: 'control', action: 'pause', at });
     else if (e.key === 'Enter') this.on.input({ type: 'control', action: 'confirm', at });
     else if (Array.from(e.key).length === 1) this.on.input({ type: 'char', char: e.key, code: e.code, at });
-    // Everything else (Shift, Backspace, arrows, F keys) does nothing.
+    else if (ARROWS[e.key]) this.on.arrow?.(ARROWS[e.key]!, at);
+    // Everything else (Shift, Backspace, F keys) does nothing.
   }
 
   keyup(e: Pick<KeyLike, 'code' | 'key'>): void {

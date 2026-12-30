@@ -17,5 +17,5 @@ export const FAN_P: StaticArray<f32> = [0.00000, 1.66000, -2.16000, 0.00000];
 export const KEY_N: StaticArray<f32> = [0.00000, 0.99027, 0.13917, 0.00000];
 export const KEY_COUNT: i32 = 58;
 export const LEGENDS: string[] = ["ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "DEL", "TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\", "CAPS", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "ENTER", "SHIFT", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "SHIFT", "CTRL", "ALT", "", "ALT", "CTRL"];
-export const STRIP_TEXT: string[] = ["DECK 03  AFT CORRIDOR", "BULKHEAD CONTROL", "", "VIEWPORT 2  SHUTTER JAM", "DO NOT LEAN ON SEAL", "LIFE SUPPORT  CIRCULATION", "EMERGENCY OPERATING STATION", "O2 RESERVE", "CABIN PRESSURE   CO2"];
-export const STRIP_WIDE: bool[] = [true, true, true, true, true, true, true, false, true];
+export const STRIP_TEXT: string[] = ["DECK 03  AFT CORRIDOR", "BULKHEAD CONTROL", "", "VIEWPORT 2  SHUTTER JAM", "DO NOT LEAN ON SEAL", "LIFE SUPPORT  CIRCULATION", "EMERGENCY OPERATING STATION", "O2 RESERVE", "CABIN PRESSURE   CO2", "SHIFT 214"];
+export const STRIP_WIDE: bool[] = [true, true, true, true, true, true, true, false, true, true];

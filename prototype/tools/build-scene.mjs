@@ -1,0 +1,207 @@
+// Writes rive/last_word/scene.rml: the page artboard, the terminal screen, its
+// state machine and the "Room" view model. Edit this file, not scene.rml.
+// Run: npm run build:scene       Check: ~/.rive/bin/rive rive/last_word --verify
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const OUT = fileURLToPath(new URL('../rive/last_word/scene.rml', import.meta.url));
+
+// ---- view model: everything the page tells the scene ---------------------------
+// The page writes targets; room.as and the state machine below decide the motion.
+const NUMBERS = {
+  // terminal
+  screen: 0, stage: 0, barWidth: 1160, barShown: 1, one: 1, two: 0, lineY: 446, otherY: 460, textDim: 1,
+  line1: 1, line2: 1, line3: 1, head: 1, menuY: 170,
+  // keyboard
+  nextKey: 0, nudge: 0, keysA: 0, keysB: 0, keysC: 0, lastKey: 0, correct: 0, errors: 0, ghosts: 0,
+  // room: light, machines and camera. 0 to about 1.5 unless room.as says otherwise
+  emergency: 0.42, beacon: 0, over: 0.05, warmth: 0, screenLight: 0.55, fan: 0.35, fanLight: 0.35, level: 1, frost: 0.1, glass: 0, chill: 0.15,
+  door: 0.05, back: 0.25, health: 0, danger: 0, alarm: 0, lost: 0, cor1: 0.55, cor2: 0.8, cor3: 0.8, cor4: 0.8,
+  yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, knocks: 0, fade: 1, card: 0, pixelBudget: 3700000,
+};
+const BOOLEANS = { paused: false, menu: false, errorFlip: false, calm: false, ready: false };
+const STRINGS = {
+  title: 'LIFE SUPPORT FAILURE', subtitle: 'MANUAL OVERRIDE REQUIRED', instruction: 'TYPE COMMAND', done: 'REST', next: 'O', rest: 'RE OXYGEN', other: '', lineOf: '',
+  left: 'RESERVE LEFT', timeText: '18.0', timeUnit: ' s', hint: '', message: '', cursor: '', text1: '', text2: '', text3: '', fail1: 'LIFE SUPPORT LOST', fail2: 'COMMAND NOT COMPLETED',
+  again: 'PRESS ENTER TO TRY AGAIN', refuse: '', pauseText: '', foot: '', headRight: '',
+  menuTitle: 'PAUSED', menuLabel: 'CONTINUE', menuValue: '', ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].flatMap((i) => [[`row${i}`, ''], [`val${i}`, '']])),
+  cardTop: '', cardTitle: '', cardSub: '', cardA: '', cardB: '', cardFoot: '',
+};
+const COLORS = { otherColor: 'FF8A938F' };
+
+// ---- ids -------------------------------------------------------------------------
+let serial = 400;
+const id = () => `0:${serial++}`;
+const VM = '0:100', INSTANCE = '0:101', SAIRA = '0:90', MONO = '0:91';
+const prop = {};
+{ let n = 102; for (const k of [...Object.keys(NUMBERS), ...Object.keys(BOOLEANS), ...Object.keys(STRINGS), ...Object.keys(COLORS)]) { prop[k] = `0:${n === 180 ? (n = 200) : n}`; n++; } }
+const bind = (name, key) => { if (!prop[name]) throw new Error(`no property ${name}`); return `<DataBindContext sourcePathIds="${VM}-${prop[name]}" propertyKey="${key}"/>`; };
+const KEY = { x: 13, y: 14, opacity: 18, width: 20, color: 37, text: 268, number: 636, boolean: 634 };
+
+// ---- palette. The ship speaks in Saira, people in Martian Mono ----------------------
+const C = { white: 'FFE9EFE6', teal: 'FF6FC9BE', done: 'FF5FD8C4', bright: 'FF8CF0D8', amber: 'FFFF9E1C', ink: 'FF120900', grey: 'FF9FB8B2', dim: 'FF6F8C87', red: 'FFFF4A33', rule: 'FF23403D', glass: 'FF061113' };
+const xml = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+// ---- elements. The first one in a list is drawn on top ------------------------------
+function text(x, y, size, runs, { align = 0, font = SAIRA, spacing = 2, y0 = '', name = 'Text' } = {}) {
+  let styles = '', body = '';
+  for (const r of runs) {
+    const s = id();
+    const block = r.block ? `<TextStyleBackground cornerRadius="8" name="Block"><Fill name="BF"><SolidColor colorValue="${r.block}" name="C"/></Fill></TextStyleBackground>` : '';
+    const axis = font === MONO ? `<TextStyleAxis tag="2003265652" axisValue="${r.weight ?? 640}" name="Weight"/>` : '';
+    styles += `<TextStylePaint fontSize="${size}" letterSpacing="${spacing}" fontAssetId="${font}" name="Style" id="${s}"><Fill name="Fill"><SolidColor colorValue="${r.color}" name="C" id="${r.id ?? id()}">${r.colorOf ? bind(r.colorOf, KEY.color) : ''}</SolidColor></Fill>${axis}${block}</TextStylePaint>`;
+    body += `<TextValueRun styleId="${s}" text="${xml(r.text ?? STRINGS[r.of] ?? '')}" name="Run">${r.of ? bind(r.of, KEY.text) : ''}</TextValueRun>`;
+  }
+  return `<Text x="${x}" y="${y}" originX="${align}" originY="0.5" name="${name}" id="${id()}">${y0 ? bind(y0, KEY.y) : ''}${styles}${body}</Text>\n`;
+}
+const label = (x, y, size, color, of, o = {}) => text(x, y, size, [{ color, ...(o.fixed ? { text: o.fixed } : { of }) }], o);
+function box(x, y, w, h, r, color, { align = 0, y0 = '', width = '', stroke = 0, colorId = id() } = {}) {
+  const paint = `<SolidColor colorValue="${color}" name="C" id="${colorId}"/>`;
+  return `<Shape x="${x}" y="${y}" name="Box" id="${id()}">${y0 ? bind(y0, KEY.y) : ''}<Rectangle originX="${align}" originY="0.5" width="${w}" height="${h}" cornerRadiusTL="${r}" cornerRadiusTR="${r}" cornerRadiusBL="${r}" cornerRadiusBR="${r}" name="Path" id="${id()}">${width ? bind(width, KEY.width) : ''}</Rectangle>${stroke ? `<Stroke thickness="${stroke}" name="Stroke">${paint}</Stroke>` : `<Fill name="Fill">${paint}</Fill>`}</Shape>\n`;
+}
+const node = (nid, name, children, { opacity = 1, of = '' } = {}) => `<Node x="0" y="0" opacity="${opacity}" name="${name}" id="${nid}">${of ? bind(of, KEY.opacity) : ''}\n${children.join('')}</Node>\n`;
+
+const N = Object.fromEntries(['menu', 'paused', 'alarm', 'rows', 'active', 'story', 'failure', 'failButton', 'jolt', 'jolt2', 'hint', 'cursor'].map((k) => [k, id()]));
+const COLOR = { bar: id(), title: id(), title2: id() };
+const phrase = (size) => [{ color: C.done, of: 'done' }, { color: C.ink, of: 'next', block: C.amber }, { color: C.white, of: 'rest' }].map((r) => ({ ...r, size }));
+
+const terminal = [
+  node(N.menu, 'Menu', [
+    label(1190, 0, 48, C.ink, 'menuValue', { align: 1, y0: 'menuY' }),
+    label(90, 0, 48, C.ink, 'menuLabel', { y0: 'menuY' }),
+    box(60, 0, 1160, 62, 8, C.amber, { y0: 'menuY' }),
+    ...[1, 2, 3, 4, 5, 6, 7].flatMap((i) => [label(90, 106 + i * 64, 48, C.white, `row${i}`), label(1190, 106 + i * 64, 48, C.teal, `val${i}`, { align: 1 })]),
+    label(60, 84, 66, C.white, 'menuTitle', { spacing: 4 }),
+    label(1220, 650, 32, C.grey, '', { fixed: 'ARROWS  CHOOSE AND CHANGE      ENTER  SELECT      ESC  BACK', align: 1 }),
+    box(640, 355.5, 1280, 711, 0, 'FF050C0E', { align: 0.5 }),
+  ], { opacity: 0 }),
+  node(N.paused, 'Paused', [
+    label(640, 300, 130, C.white, '', { fixed: 'PAUSED', align: 0.5, spacing: 12 }),
+    label(640, 420, 50, C.amber, 'pauseText', { align: 0.5 }),
+    box(640, 355.5, 1280, 711, 0, 'F2050C0E', { align: 0.5 }),
+  ], { opacity: 0 }),
+  node(N.alarm, 'Alarm frame', [box(640, 355.5, 1256, 687, 16, C.red, { align: 0.5, stroke: 10 })], { opacity: 0 }),
+  // words left by a person: the opening, the reply and the ending share one place
+  text(56, 196, 92, [{ color: C.white, of: 'message' }, { color: C.amber, of: 'cursor' }], { font: MONO, spacing: 0, name: 'Message' }),
+  node(N.rows, 'Start-up', [
+    node(id(), 'Row 1', [label(60, 210, 48, C.teal, 'text1')], { of: 'line1' }),
+    node(id(), 'Row 2', [label(60, 290, 48, C.teal, 'text2')], { of: 'line2' }),
+    node(id(), 'Row 3', [label(60, 370, 48, C.amber, 'text3')], { of: 'line3' }),
+  ], { opacity: 0 }),
+  node(N.active, 'Active', [
+    node(id(), 'One line', [
+      text(56, 152, 96, [{ color: C.white, of: 'title', id: COLOR.title }], { name: 'Title' }),
+      label(60, 238, 50, C.grey, 'subtitle'),
+      label(60, 340, 38, C.teal, 'instruction', { spacing: 3 }),
+      node(N.jolt, 'Phrase', [node(id(), 'Dim', [text(640, 446, 106, phrase(), { align: 0.5, font: MONO, spacing: 0, name: 'Phrase text' })], { of: 'textDim' })]),
+    ], { of: 'one' }),
+    node(id(), 'Two lines', [
+      text(57, 132, 78, [{ color: C.white, of: 'title', id: COLOR.title2 }], { name: 'Title' }),
+      label(60, 202, 44, C.grey, 'subtitle'),
+      label(60, 268, 38, C.teal, 'instruction', { spacing: 3 }),
+      label(1220, 268, 38, C.grey, 'lineOf', { align: 1 }),
+      node(N.jolt2, 'Phrase', [text(56, 0, 104, phrase(), { font: MONO, spacing: 0, y0: 'lineY', name: 'Active line' })]),
+      text(58, 0, 64, [{ color: 'FF8A938F', of: 'other', colorOf: 'otherColor' }], { font: MONO, spacing: 0, y0: 'otherY', name: 'Other line' }),
+    ], { of: 'two', opacity: 0 }),
+    node(id(), 'Time', [
+      box(60, 590, 1160, 34, 6, C.teal, { width: 'barWidth', colorId: COLOR.bar }),
+      box(60, 590, 1160, 34, 6, 'FF14282A'),
+      text(60, 650, 38, [{ color: C.grey, of: 'left' }, { color: C.white, text: '     ' }, { color: C.white, of: 'timeText' }, { color: C.white, of: 'timeUnit' }], { name: 'Time' }),
+    ], { of: 'barShown' }),
+    node(N.hint, 'Hint', [label(1220, 650, 40, C.red, 'hint', { align: 1 })], { opacity: 0 }),
+  ], { opacity: 0 }),
+  node(N.story, 'Story', [
+    node(id(), 'Line 1', [label(640, 215, 120, C.bright, 'text1', { align: 0.5, spacing: 3 }), box(60, 315, 1160, 3, 0, 'FF2C6A62')], { of: 'line1' }),
+    node(id(), 'Line 2', [label(640, 392, 70, C.amber, 'text2', { align: 0.5, spacing: 3 })], { of: 'line2' }),
+    node(id(), 'Line 3', [label(640, 492, 70, C.white, 'text3', { align: 0.5, spacing: 3 })], { of: 'line3' }),
+  ], { opacity: 0 }),
+  node(N.failure, 'Failure', [
+    label(640, 235, 124, C.red, 'fail1', { align: 0.5, spacing: 3 }),
+    label(640, 340, 50, C.grey, 'fail2', { align: 0.5 }),
+    node(N.failButton, 'Button', [
+      label(640, 490, 50, C.ink, 'again', { align: 0.5 }), box(640, 490, 760, 92, 10, C.amber, { align: 0.5 }),
+      label(640, 588, 42, C.grey, 'refuse', { align: 0.5 }),
+    ], { opacity: 0 }),
+  ], { opacity: 0 }),
+  label(640, 672, 34, C.grey, 'foot', { align: 0.5 }),
+  node(id(), 'Header', [
+    label(60, 48, 30, C.dim, '', { fixed: 'STATION 03' }), label(1220, 48, 30, C.dim, 'headRight', { align: 1 }), box(60, 82, 1160, 3, 0, C.rule),
+  ], { of: 'head' }),
+];
+
+// ---- animations ---------------------------------------------------------------------
+const SCREENS = [['Message', null], ['Start-up', N.rows], ['Active', N.active], ['Story', N.story], ['Failure', N.failure]];
+let animations = '';
+const track = (object, key, frames, kind = 'Double') => `<KeyedObject objectId="${object}"><KeyedProperty propertyKey="${key}">${frames.map(([f, v]) => `<KeyFrame${kind} value="${kind === 'Double' ? v.toFixed(2) : v}" frame="${f}" interpolationType="linear"/>`).join('')}</KeyedProperty></KeyedObject>`;
+function animation(name, duration, tracks, loop = false) { const a = id(); animations += `<LinearAnimation fps="60" duration="${duration}"${loop ? ' loopValue="loop"' : ''} name="${name}" id="${a}">\n  ${tracks.join('\n  ')}\n</LinearAnimation>\n`; return a; }
+const show = (on) => SCREENS.filter(([, n]) => n).map(([, n]) => track(n, KEY.opacity, [[0, n === on ? 1 : 0]]));
+const screens = SCREENS.map(([name, n]) => animation(name, 90, [...show(n), ...(n === N.failure ? [track(N.failButton, KEY.opacity, [[0, 0], [30, 0], [40, 1]])] : [])]));
+const flag = (n, name) => [0, 1].map((v) => animation(`${name} ${v ? 'on' : 'off'}`, 1, [track(n, KEY.opacity, [[0, v]])]));
+const paused = flag(N.paused, 'Paused'), menu = flag(N.menu, 'Menu');
+const still = [N.jolt, N.jolt2].map((n) => track(n, KEY.x, [[0, 0]]));
+const shake = [N.jolt, N.jolt2].map((n) => track(n, KEY.x, [[0, -15], [2, 13], [4, -9], [6, 5], [9, 0]]));
+const hint = track(N.hint, KEY.opacity, [[0, 1], [50, 1], [70, 0]]);
+const errors = [animation('No error', 1, [...still, track(N.hint, KEY.opacity, [[0, 0]])]), animation('Error A', 70, [...shake, hint]), animation('Error B', 70, [...shake, hint])];
+const tone = (bar, title, frame) => [track(COLOR.bar, KEY.color, bar, 'Color'), track(COLOR.title, KEY.color, title, 'Color'), track(COLOR.title2, KEY.color, title, 'Color'), track(N.alarm, KEY.opacity, frame)];
+const stages = [
+  animation('Calm', 1, tone([[0, C.teal]], [[0, C.white]], [[0, 0]])),
+  animation('Tense', 1, tone([[0, C.amber]], [[0, 'FFFFC98A']], [[0, 0]])),
+  animation('Critical', 50, tone([[0, C.red], [25, 'FFFF8A6E'], [50, C.red]], [[0, C.red], [25, 'FFFF9C86'], [50, C.red]], [[0, 0.85], [25, 0.3], [50, 0.85]]), true),
+];
+
+// ---- state machine: one layer for each independent thing --------------------------------
+const when = (name, value) => { const b = typeof value === 'boolean'; const T = b ? 'Boolean' : 'Number'; return `<TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindableProperty${T}>${bind(name, b ? KEY.boolean : KEY.number)}</BindableProperty${T}></TransitionPropertyViewModelComparator><TransitionValue${T}Comparator value="${value}"/></TransitionViewModelCondition>`; };
+function layer(name, list, edges) { // edges: [from, to, ms, property, value]
+  const states = list.map(() => id());
+  return `<StateMachineLayer name="${name}" id="${id()}">\n<ExitState x="400" y="-120"/>\n<AnyState x="200" y="-120"/>\n<EntryState x="0" y="0"><StateTransition stateToId="${states[0]}"/></EntryState>\n${list.map((a, i) => `<AnimationState x="${160 + i * 200}" y="0" animationId="${a}" id="${states[i]}">${edges.filter((e) => e[0] === i).map(([, to, ms, p, v]) => `<StateTransition stateToId="${states[to]}" duration="${ms}">${when(p, v)}</StateTransition>`).join('')}</AnimationState>`).join('\n')}\n</StateMachineLayer>\n`;
+}
+const each = (n, ms, p) => Array.from({ length: n * n }, (_, k) => [Math.floor(k / n), k % n]).filter(([a, b]) => a !== b).map(([a, b]) => [a, b, ms[b], p, b]);
+const machine = [
+  layer('Screen', screens, each(5, [120, 120, 100, 160, 120], 'screen')),
+  layer('Pause', paused, [[0, 1, 60, 'paused', true], [1, 0, 120, 'paused', false]]),
+  layer('Menu', menu, [[0, 1, 60, 'menu', true], [1, 0, 80, 'menu', false]]),
+  layer('Error', errors, [[0, 1, 0, 'errorFlip', true], [1, 2, 0, 'errorFlip', false], [2, 1, 0, 'errorFlip', true]]),
+  layer('Alarm', stages, each(3, [200, 200, 200], 'stage')),
+];
+
+// ---- file ------------------------------------------------------------------------------------
+const kinds = [['Number', NUMBERS], ['Boolean', BOOLEANS], ['String', STRINGS], ['Color', COLORS]];
+writeFileSync(OUT, `<Rive version="1" kind="fragment">
+<!-- Generated by tools/build-scene.mjs. Do not edit.
+     "Room" is the page: one scripted layout (room.as) that draws the 3D scene.
+     "Terminal" is the in-world screen, driven only by the Room view model. The
+     script draws it into a canvas, and the 3D screen samples that canvas. -->
+<Artboard defaultStateMachineId="0:7" viewModelId="${VM}" viewModelInstanceId="${INSTANCE}" clip="true" width="1920" height="1080" styleId="0:5" name="Room" id="0:2">
+  <Fill name="Background"><SolidColor colorValue="FF020405" name="Color"/></Fill>
+  <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+  <LayoutComponent width="1920" height="1080" styleId="0:11" name="Root" id="0:10">
+    <LayoutComponentStyle layoutWidthScaleType="1" layoutHeightScaleType="1" widthUnitsValue="3" heightUnitsValue="3" name="Layout Style" id="0:11"/>
+    <ScriptedLayout scriptAssetId="0:80" name="Scene" id="0:12">
+      <ScriptInputArtboard artboardId="0:30" name="terminal" id="0:13"/>
+    </ScriptedLayout>
+  </LayoutComponent>
+  <StateMachine name="Main" id="0:7"><StateMachineLayer name="Layer" id="0:8"><AnyState x="200" y="-120"/><ExitState x="400" y="-120"/><EntryState/></StateMachineLayer></StateMachine>
+</Artboard>
+
+<Artboard defaultStateMachineId="0:37" viewModelId="${VM}" viewModelInstanceId="${INSTANCE}" x="2100" width="1280" height="711" styleId="0:35" name="Terminal" id="0:30">
+<Fill name="Glass"><SolidColor colorValue="${C.glass}" name="Color"/></Fill>
+<LayoutComponentStyle name="Terminal Style" id="0:35"/>
+${terminal.join('')}
+${animations}<StateMachine name="Terminal" id="0:37">
+${machine.join('')}</StateMachine>
+</Artboard>
+
+<ViewModel defaultInstanceId="${INSTANCE}" name="Room" id="${VM}">
+${kinds.flatMap(([T, all]) => Object.keys(all).map((k) => `  <ViewModelProperty${T} name="${k}" id="${prop[k]}"/>`)).join('\n')}
+  <ViewModelInstance exports="true" name="Default" id="${INSTANCE}">
+${kinds.flatMap(([T, all]) => Object.entries(all).map(([k, v]) => `    <ViewModelInstance${T} propertyValue="${xml(String(v))}" viewModelPropertyId="${prop[k]}"/>`)).join('\n')}
+  </ViewModelInstance>
+</ViewModel>
+
+<ScriptAsset file="room.as" name="room" id="0:80"/>
+<BlobAsset file="assets/room.glb" exportFlags="1" name="room" id="0:85"/>
+<FontAsset file="fonts/SairaCondensed-SemiBold.ttf" exportFlags="1" name="SairaCondensed" id="0:90"/>
+<FontAsset file="fonts/MartianMono.ttf" exportFlags="1" name="MartianMono" id="0:91"/>
+</Rive>
+`);
+console.log(`scene.rml: ${Object.values(prop).length} view model properties`);

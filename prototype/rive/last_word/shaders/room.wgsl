@@ -10,10 +10,13 @@ struct U {
     cFan: vec4f,       // rgb, w = fan angle
     gauge: vec4f,      // x level, y danger, z alarm pulse, w frost
     keys: vec4f,       // x next key, y next glow, z backlight, w success
-    needles: vec4f,    // x, y dial angles
+    needles: vec4f,    // x, y dial angles, z, w how far each door bolt has moved (m)
     scrC: vec4f, scrU: vec4f, scrV: vec4f,
     winC: vec4f, winU: vec4f, winV: vec4f,
-    lampP: vec4f, beaconP: vec4f, overP: vec4f, corP: vec4f,
+    lampP: vec4f,
+    beaconP: vec4f,    // w = 1 while the keys press themselves
+    overP: vec4f,      // w = breath on the screen glass
+    corP: vec4f,
     dialA: vec4f, dialB: vec4f, dialN: vec4f, fanP: vec4f, keyN: vec4f,
     press: array<vec4f, 16>, // how far each key is down, 0 to 1
     good: array<vec4f, 16>,  // fading light on a key typed correctly
@@ -73,6 +76,8 @@ fn vs(i: VIn) -> VOut {
         p = u.dialA.xyz + turn(p - u.dialA.xyz, u.dialN.xyz, u.needles.x);
     } else if (part == 102u) {
         p = u.dialB.xyz + turn(p - u.dialB.xyz, u.dialN.xyz, u.needles.y);
+    } else if (part == 103u) { p += vec3f(0.8660254, 0.0, 0.5) * u.needles.z;
+    } else if (part == 104u) { p += vec3f(0.8660254, 0.0, 0.5) * u.needles.w;
     }
     o.clip = u.vp * vec4f(p, 1.0);
     o.wp = p; o.op = i.pos; o.nrm = vec4f(n, i.nrm.w);
@@ -141,11 +146,38 @@ fn space(rd: vec3f, uv: vec2f) -> vec3f {
     }
     let lit = smoothstep(-0.4, 0.9, dot(normalize(vec3f(e, 0.0)), sun));
     col += vec3f(0.16, 0.50, 0.62) * exp(-max(r - 1.0, 0.0) * 26.0) * step(1.0, r) * lit * 1.1;
-    // ice closes in from the frame as the cabin cools
-    let w = uv * 2.0 - 1.0; let edge = max(abs(w.x), abs(w.y));
-    let nz = textureSampleLevel(noiseTex, repeatSmp, uv * vec2f(2.4, 1.7), 0.0).xy;
-    let ice = smoothstep(0.0, 0.34, edge + (nz.x - 0.5) * 0.7 + (nz.y - 0.5) * 0.35 - (1.12 - u.gauge.w * 0.80));
-    return mix(col, vec3f(0.20, 0.29, 0.32) * (0.4 + nz.y * 0.9) * (0.5 + u.cWindow.x), ice * 0.85);
+    return ice(col, uv);
+}
+
+// Frost on the window: feathered needles that grow in from the frame. Each cell
+// of a loose grid is one crystal with its own direction.
+fn crystals(p: vec2f) -> vec2f {
+    let cell = floor(p); let f = fract(p);
+    var d1 = 9.0; var d2 = 9.0; var own = vec2f(0.0); var off = vec2f(0.0);
+    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
+        let g = vec2f(f32(x), f32(y)); let h = hash2(cell + g);
+        let r = g + h - f; let d = dot(r, r);
+        if (d < d1) { d2 = d1; d1 = d; own = h; off = r; } else if (d < d2) { d2 = d; }
+    } }
+    let a = own.x * 6.2832; let q = vec2f(off.x * cos(a) - off.y * sin(a), off.x * sin(a) + off.y * cos(a));
+    // a spine, with barbs leaving it at sixty degrees
+    let barb = abs(fract(abs(q.x) * 9.0 - abs(q.y) * 5.2) - 0.5) * 2.0;
+    let needle = smoothstep(0.55, 1.0, barb) * smoothstep(0.75, 0.0, abs(q.x)) + smoothstep(0.045, 0.0, abs(q.x)) * 0.9;
+    return vec2f(needle, sqrt(d2) - sqrt(d1));
+}
+fn ice(col: vec3f, uv: vec2f) -> vec3f {
+    let w = uv * 2.0 - 1.0; let k = u.gauge.w;
+    let edge = 1.0 - (1.0 - abs(w.x)) * (1.0 - abs(w.y)) * 1.25;
+    let wander = textureSampleLevel(noiseTex, repeatSmp, uv * vec2f(1.1, 0.8), 1.0).xy - 0.5;
+    let big = crystals(uv * vec2f(9.0, 6.5) + wander * 1.4);
+    let small = crystals(uv * vec2f(23.0, 16.6) + wander * 2.0 + 7.0);
+    let reach = edge + wander.x * 0.45 + (big.x - 0.35) * 0.16 + (small.x - 0.35) * 0.06 - (1.10 - k * 1.28);
+    let film = smoothstep(0.0, 0.50, reach);
+    let rimLine = smoothstep(0.0, 0.03, reach) * smoothstep(0.10, 0.03, reach);
+    let grain = big.x * 0.55 + small.x * 0.40 + smoothstep(0.10, 0.0, big.y) * 0.35;
+    let light = vec3f(0.17, 0.25, 0.29) * (0.35 + u.cWindow.x) + u.cEmergency.rgb * 0.018 + u.cOverhead.rgb * 0.016;
+    let cover = clamp(film * (0.50 + grain * 0.75) + rimLine * 0.35, 0.0, 0.96);
+    return mix(col, light * (0.55 + grain * 1.55), cover);
 }
 
 fn shade(i: VOut) -> vec4f {
@@ -168,8 +200,9 @@ fn shade(i: VOut) -> vec4f {
     let b0 = i.b0 * i.b0 * 2.0; let b1 = i.b1 * i.b1 * 2.0; let b2 = i.b2 * i.b2 * 2.0;
     let ao = i.b0.x;
     var alb = i.alb.rgb * i.alb.rgb; var rough = i.alb.w; var metal = f32(i.par.x) / 255.0;
+    let cloth = em == 14u;
     let solid = select(0.0, 1.0, em == 0u);
-    let wear = smoothstep(0.50, 0.95, i.nrm.w + (nB.x - 0.5) * 1.1 + (nA.y - 0.5) * 0.7) * solid;
+    let wear = smoothstep(0.50, 0.95, i.nrm.w + (nB.x - 0.5) * 1.1 + (nA.y - 0.5) * 0.7) * solid * smoothstep(0.84, 0.70, i.alb.w); // rubber does not chip to metal
     alb = mix(alb, vec3f(0.42, 0.42, 0.41), wear * 0.55);
     metal = mix(metal, 0.7, wear * 0.6);
     let grime = smoothstep(0.15, 0.95, ao + (nA.x - 0.5) * 0.9 + (nB.y - 0.5) * 0.25);
@@ -177,6 +210,18 @@ fn shade(i: VOut) -> vec4f {
     alb *= 0.86 + nB.z * 0.28;
     rough = clamp(rough + (nB.x - 0.5) * 0.30 + (nC - 0.5) * 0.18 - wear * 0.12 + (1.0 - grime) * 0.15, 0.10, 1.0);
     n = normalize(n + vec3f(nB.x - 0.5, nB.y - 0.5, nB.z - 0.5) * 0.055 * solid);
+
+    if (cloth) {
+        // Woven threads up close, fading out before they could shimmer.
+        let th = i.op.xy * 520.0; let far = smoothstep(1.2, 0.35, max(length(gx), length(gy)) * 520.0);
+        alb *= 1.0 + (sin(th.x + th.y) * sin(th.x - th.y) * 0.35 + (nB.x - 0.5) * 0.5) * (0.25 + 0.75 * far);
+        rough = 1.0; metal = 0.0;
+        n = normalize(n + (nB - 0.5) * 0.14);
+    }
+    // Rime settles on whatever faces up once the station is really cold.
+    let rime = smoothstep(0.55, 1.0, u.gauge.w) * smoothstep(0.15, 0.85, i.nrm.y * 0.7 + (nB.y - 0.5) * 1.5 + (nA.z - 0.5) * 0.8 + i.nrm.w * 0.25) * smoothstep(0.75, 1.35, dist);
+    let rimed = rime * (solid + select(0.0, 1.0, cloth)) * 0.75;
+    alb = mix(alb, vec3f(0.62, 0.72, 0.76), rimed); metal *= 1.0 - rimed; rough = mix(rough, 0.75, rimed);
 
     let lCor = (b1.w * u.corridor.x + b2.x * u.corridor.y + b2.y * u.corridor.z + b2.z * u.corridor.w) * u.cCorridor.rgb;
     let light = b0.y * u.cEmergency.rgb + b0.z * u.cWindow.rgb + b0.w * u.cScreen.rgb + b1.x * u.cOverhead.rgb
@@ -191,6 +236,8 @@ fn shade(i: VOut) -> vec4f {
     spec += u.cOverhead.rgb * pointSpec(i.wp, n, v, u.overP.xyz, max(rough, 0.35)) * smoothstep(0.0, 0.03, b1.x) * 0.35;
     spec += u.cBeacon.rgb * pointSpec(i.wp, n, v, u.beaconP.xyz, rough) * smoothstep(0.0, 0.01, b1.y) * 0.25;
     var col = alb * (1.0 - metal) * light + fr * (spec + light * (0.35 + 0.45 * metal) * ao);
+
+    if (cloth) { col += light * alb * pow(1.0 - nv, 3.0) * 0.9; } // soft edge of the nap
 
     // ---- glowing parts -------------------------------------------------------
     let amber = vec3f(1.0, 0.44, 0.06);
@@ -209,7 +256,7 @@ fn shade(i: VOut) -> vec4f {
         // Dark letter on a lit cap, the same mark the terminal uses.
         col += amber * isNext * (0.85 * top + rim * 0.6 + 0.05);
         col = mix(col, vec3f(0.0), leg * smoothstep(0.0, 0.5, isNext)); // solid at every point of the pulse
-        col += vec3f(0.50, 0.95, 0.85) * i.key.y * (0.22 * top + rim * 0.55 + leg * 1.4);
+        col += mix(vec3f(0.50, 0.95, 0.85), vec3f(0.95, 0.97, 1.0), u.beaconP.w) * i.key.y * (0.22 * top + rim * 0.55 + leg * 1.4);
         col += vec3f(1.0, 0.10, 0.05) * i.key.z * (0.40 * top + rim * 1.2 + leg * 2.0);
     } else if (em == 2u) {
         col += u.cCorridor.rgb * u.corridor[i.par.w] * 2.6;
@@ -244,6 +291,9 @@ fn shade(i: VOut) -> vec4f {
         let fall = 1.0 - 0.22 * dot(c2 * c2, c2 * c2);
         let scan = 0.95 + 0.05 * sin(uv.y * 711.0 * 1.5708);
         col = col * 0.12 + t * inside * fall * scan * u.scrU.w;
+        // Breath mists the corners of the glass, never the middle where the words are.
+        let mist = smoothstep(0.42, 0.95, abs(c2.x) * abs(c2.y) + (nB.x - 0.5) * 0.10) * u.overP.w;
+        col = mix(col, vec3f(0.10, 0.135, 0.14) * (0.6 + u.cOverhead.x * 0.3), mist * 0.6);
         let gl = 0.04 + 0.5 * pow(1.0 - nv, 5.0);
         col += u.cOverhead.rgb * gl * smoothstep(0.35, 0.0, abs(r.y - 0.62)) * smoothstep(0.5, 0.1, abs(r.x)) * 0.10;
     } else if (em == 9u) { col = space(rd, i.uv);
@@ -252,6 +302,10 @@ fn shade(i: VOut) -> vec4f {
         let g = 0.75 + 0.25 * textureSampleLevel(noiseTex, repeatSmp, q * 1.4, 1.0).x;
         col = u.cFan.rgb * (1.0 - 0.55 * rr * rr) * g * 1.3;
     } else if (em == 11u) { col += u.cBeacon.rgb * 1.3 + vec3f(0.05, 0.006, 0.003);
+    } else if (em == 15u) {
+        // bolt lamps: red while locked, white once the bolt has moved
+        let gone = select(u.needles.z, u.needles.w, i.par.w == 1u) / 0.34;
+        col += mix(vec3f(1.0, 0.07, 0.03) * 1.5, vec3f(0.85, 1.0, 0.92) * 3.2, smoothstep(0.55, 0.95, gone)) * (0.25 + min(u.cDoor.x, 1.2));
     } else if (em == 12u) { col = vec3f(1.0, 0.24, 0.07) * (0.25 + light * 0.8);
     }
 

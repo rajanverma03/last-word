@@ -11,6 +11,7 @@ export type GameEvent =
   | 'phraseStarted'
   | 'charAccepted'
   | 'charRejected'
+  | 'commandDone' // one of several commands on the same clock is finished
   | 'stageChanged'
   | 'succeeded'
   | 'failed'
@@ -23,6 +24,8 @@ export type Stage = 'calm' | 'tense' | 'critical';
 
 export interface Beat {
   phrase: string;
+  /** More commands on the same clock. Each appears as soon as the last is done. */
+  then?: readonly string[];
   /** Match upper and lower case exactly. Off by default. */
   exactCase?: boolean;
   /** Time allowed for the phrase in ms. 0 means no deadline. */
@@ -34,7 +37,11 @@ export interface Beat {
 export interface Snapshot {
   phase: Phase;
   stage: Stage;
-  /** Characters typed so far. */
+  /** The command being typed, and its place among those on the same clock. */
+  phrase: string;
+  command: number;
+  commands: number;
+  /** Characters of that command typed so far. */
   index: number;
   paused: boolean;
   /** Seconds left before play resumes, 0 when not counting down. */
@@ -42,6 +49,10 @@ export interface Snapshot {
   remainingMs: number;
   /** 1 at the start, 0 when time is up. Stays 1 without a deadline. */
   timeLeft: number;
+  /** False when nothing can run out. */
+  timed: boolean;
+  /** Time since the last typed character, or since the command appeared. */
+  idleMs: number;
   accepted: number;
   rejected: number;
   streak: number;

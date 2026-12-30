@@ -1,5 +1,5 @@
 // Bloom down and up samples, and the final grade.
-struct P { a: vec4f, b: vec4f }; // a: texel size xy, strength, time; b: vignette, chill, danger, grain
+struct P { a: vec4f, b: vec4f }; // a: texel size xy, strength, time; b: vignette, chill, darkness, grain
 @group(0) @binding(0) var<uniform> u: P;
 @group(0) @binding(1) var src: texture_2d<f32>;
 @group(0) @binding(2) var glow: texture_2d<f32>;
@@ -32,7 +32,7 @@ fn fs_grade(i: O) -> @location(0) vec4f {
     var c = open(s(i.uv)) + textureSampleLevel(glow, smp, i.uv, 0.0).rgb * u.a.z;
     let q = i.uv * 2.0 - 1.0; let r = dot(q * vec2f(0.82, 0.92), q * vec2f(0.82, 0.92));
     c *= 1.0 - u.b.x * smoothstep(0.35, 1.7, r);
-    c = tone(c * 0.86);
+    c = tone(c * 0.86 * (1.0 - u.b.z) * (1.0 - u.b.z));
     let l = dot(c, vec3f(0.25, 0.62, 0.13));
     c = mix(vec3f(l), c, 1.06 - 0.35 * u.b.y);
     c += vec3f(-0.004, 0.003, 0.007) * (1.0 - l);

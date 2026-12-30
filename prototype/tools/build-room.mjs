@@ -12,7 +12,7 @@ const deg = Math.PI / 180;
 
 // ---- materials: albedo, roughness, metal, emissive group ------------------
 // Emissive groups are read by shaders/room.wgsl. Keep the two in step.
-export const E = { none: 0, key: 1, cor: 2, emergency: 3, overhead: 4, gauge: 5, led: 6, door: 7, screen: 8, space: 9, fanLight: 10, beacon: 11, needle: 12, frost: 13 };
+export const E = { none: 0, key: 1, cor: 2, emergency: 3, overhead: 4, gauge: 5, led: 6, door: 7, screen: 8, space: 9, fanLight: 10, beacon: 11, needle: 12, frost: 13, cloth: 14, boltLamp: 15 };
 const M = (c, rough, metal = 0, em = 0, aux = 0) => ({ c, rough, metal, em, aux });
 const mat = {
   panel: M([0.50, 0.52, 0.50], 0.55), panelB: M([0.36, 0.39, 0.39], 0.6), teal: M([0.085, 0.17, 0.18], 0.5),
@@ -22,6 +22,7 @@ const mat = {
   red: M([0.45, 0.045, 0.03], 0.45), paper: M([0.70, 0.67, 0.58], 0.9), ceramic: M([0.62, 0.62, 0.58], 0.22), coffee: M([0.02, 0.012, 0.008], 0.1),
   key: M([0.085, 0.092, 0.10], 0.5, 0, E.key), keyMod: M([0.075, 0.135, 0.145], 0.5, 0, E.key), keyHot: M([0.38, 0.05, 0.035], 0.5, 0, E.key),
   screen: M([0.01, 0.012, 0.014], 0.12, 0, E.screen), space: M([0, 0, 0], 0.05, 0, E.space), strap: M([0.17, 0.12, 0.07], 0.85),
+  cloth: M([0.21, 0.165, 0.10], 0.95, 0, E.cloth), clothDark: M([0.075, 0.07, 0.06], 0.95, 0, E.cloth), clothBand: M([0.55, 0.52, 0.42], 0.8, 0, E.cloth), bolt: M([0.50, 0.07, 0.035], 0.45, 0.2),
 };
 const em = (group, aux = 0) => M([0.6, 0.6, 0.6], 0.4, 0, group, aux);
 
@@ -152,13 +153,14 @@ function instruments() {
 }
 
 // ---- crew items: somebody was sitting here ------------------------------------------
+const NOTE = X.mul(X.move(0.505, 0.763, -0.80), X.rotY(-11 * deg), [[1.3, 0, 0], [0, 1.3, 0], [0, 0, 1.3], [0, 0, 0]]);
 function crew() {
   at(-0.475, 0.76, -0.80, () => {
     g.lathe([[0.0001, 0.0], [0.034, 0.0, 0, 1], [0.038, 0.004, 0, .5], [0.0385, 0.088], [0.0375, 0.091], [0.0355, 0.089], [0.0345, 0.066]], 28, mat.ceramic);
     g.lathe([[0.0345, 0.066], [0.0001, 0.066]], 28, mat.coffee);
     g.sweep(catmull([[-0.036, 0.072, 0.006], [-0.06, 0.07, 0.014], [-0.066, 0.045, 0.016], [-0.055, 0.022, 0.012], [-0.036, 0.02, 0.006]], 5), circle(0.0052, 8), mat.ceramic, {});
   });
-  g.with(X.mul(X.move(0.49, 0.763, -0.83), X.rotY(-14 * deg)), () => { // clipboard and note
+  g.with(NOTE, () => { // clipboard and note
     box(0, 0, 0, 0.13, 0.005, 0.19, 0.002, mat.strap, { tess: 0.03 });
     box(0, 0.0036, 0.006, 0.116, 0.0016, 0.166, 0.0006, mat.paper, { tess: 0.02 });
     box(0, 0.007, -0.084, 0.05, 0.009, 0.018, 0.003, mat.steel);
@@ -239,24 +241,25 @@ function lamp(x, y, z) {
 
 // ---- right facet: corridor -----------------------------------------------------------------
 export const COR = { yaw: 30, y0: 0.06, hw: 0.60, top: 2.06, len: 1.75, n: 4 };
+const BOLTS = [1.635, 1.215];
 function corridor() {
   const C = COR, z0 = -2.4, cy = (C.y0 + C.top) / 2, hh = (C.top - C.y0) / 2;
   g.with(facet(C.yaw), () => {
     g.with(X.move(0, 0, z0), () => g.plate(-0.70, 2.0, -0.4, 2.7, { cx: 0, cy, hw: C.hw, hh, r: 0.2 }, mat.panelB, { rings: 8, seg: 72 }));
     g.sweep(rrPath(0, cy, C.hw + 0.04, hh + 0.04, 0.24, z0 + 0.02, 8, 0.08), rrProfile(0.13, 0.13, 0.03), mat.panel, { closed: true, up: [0, 0, 1] });
-    g.sweep(rrPath(0, cy, C.hw - 0.008, hh - 0.008, 0.2, z0 - 0.03, 8, 0.08), rrProfile(0.03, 0.17, 0.009), mat.rubber, { closed: true, up: [0, 0, 1] });
+    g.sweep(rrPath(0, cy, C.hw - 0.008, hh - 0.008, 0.2, z0 - 0.03, 12, 0.08), rrProfile(0.03, 0.17, 0.009), mat.rubber, { closed: true, up: [0, 0, 1] });
     for (const y of [0.8, 1.2, 1.6]) for (const s of [-1, 1]) bolt(s * (C.hw + 0.045), y, z0 + 0.086, 0.014);
     // control box beside the hatch
     box(0.86, 1.32, z0 + 0.04, 0.2, 0.3, 0.09, 0.018, mat.teal, { tess: 0.05 }); box(0.86, 1.39, z0 + 0.088, 0.13, 0.07, 0.01, 0.004, em(E.led, 9)); for (let i = 0; i < 6; i++) box(0.82 + (i % 3) * 0.04, 1.30 - Math.floor(i / 3) * 0.04, z0 + 0.09, 0.026, 0.026, 0.014, 0.005, mat.shell);
-    const OUT = (s) => (s > 0 ? '+x' : '-x') + '+z-z', ring = rrPath(0, cy, C.hw + 0.10, hh + 0.055, 0.30, 0, 5, 0.5);
+    const OUT = (s) => (s > 0 ? '+x' : '-x') + '+z-z', ring = rrPath(0, cy, C.hw + 0.10, hh + 0.055, 0.30, 0, 9, 0.5);
     ring.push(ring[0]);
     g.grid(ring.length, C.n * 4 + 1, (i, j) => { const p = ring[i]; return { p: [p[0], p[1], z0 - 0.02 - j * C.len / 4], n: V.norm([-p[0], cy - p[1], 0]) }; }, mat.dark);
     for (let i = 0; i < C.n; i++) {
       const far = 1.35 + i * 0.75; // fewer triangles with distance
       const za = z0 - 0.12 - i * C.len, zm = za - C.len / 2;
       // rib
-      g.sweep(rrPath(0, cy, C.hw + 0.02, hh + 0.02, 0.24, za - C.len + 0.04, i < 2 ? 4 : 2, 0.3 * far), rrProfile(0.11, 0.13, 0.026), mat.gun, { closed: true, up: [0, 0, 1] });
-      g.sweep(rrPath(0, cy, C.hw - 0.035, hh - 0.035, 0.2, za - C.len + 0.04, i < 2 ? 4 : 2, 0.3 * far), rrProfile(0.012, 0.07, 0.004), mat.panel, { closed: true, up: [0, 0, 1] });
+      g.sweep(rrPath(0, cy, C.hw + 0.02, hh + 0.02, 0.24, za - C.len + 0.04, i < 2 ? 9 : 4, 0.3 * far), rrProfile(0.11, 0.13, 0.026), mat.gun, { closed: true, up: [0, 0, 1] });
+      g.sweep(rrPath(0, cy, C.hw - 0.035, hh - 0.035, 0.2, za - C.len + 0.04, i < 2 ? 9 : 4, 0.3 * far), rrProfile(0.012, 0.07, 0.004), mat.panel, { closed: true, up: [0, 0, 1] });
       for (const s of [-1, 1]) {
         box(s * (C.hw + 0.07), 0.55, zm, 0.06, 0.62, C.len - 0.16, 0.02, mat.panelB, { tess: 0.22 * far, skip: OUT(s) });
         box(s * (C.hw + 0.085), 1.16, zm, 0.06, 0.5, C.len - 0.16, 0.02, mat.panel, { tess: 0.22 * far, skip: OUT(s) });
@@ -284,8 +287,47 @@ function corridor() {
     box(0, 1.05, zd - 0.07, 1.6, 2.5, 0.12, 0.01, mat.panelB, { tess: 0.2, skip: '-z' });
     box(0, 1.04, zd + 0.05, 1.16, 0.10, 0.07, 0.02, mat.gun, { tess: 0.14, skip: '-z' });
     at(0, 1.04, zd + 0.09, () => g.with(X.rotX(90 * deg), () => g.lathe([[0.15, 0], [0.15, 0.03, 0, 1], [0.12, 0.045, 0, 1], [0.05, 0.05], [0.0001, 0.05]], 28, mat.steel)));
+    // Two bolts hold the leaves together. The scene script slides them open.
+    BOLTS.forEach((y, i) => {
+      for (const x of [-0.30, 0.30]) box(x, y, zd + 0.075, 0.13, 0.13, 0.08, 0.014, mat.gun, { tess: 0.05, skip: '-z' });
+      box(-0.46, y, zd + 0.06, 0.085, 0.085, 0.05, 0.014, em(E.boltLamp, i), { tess: 0.05, skip: '-z' });
+      g.curPart = 103 + i;
+      box(0, y, zd + 0.10, 0.76, 0.072, 0.05, 0.018, mat.bolt, { tess: 0.06 });
+      box(0.02, y, zd + 0.135, 0.05, 0.12, 0.05, 0.014, mat.steel, { tess: 0.05 });
+      g.curPart = 0;
+    });
     box(0, 1.83, zd + 0.03, 0.62, 0.15, 0.06, 0.018, mat.gun, { tess: 0.05 });
     box(0, 1.83, zd + 0.062, 0.56, 0.10, 0.012, 0.005, em(E.door), { tess: 0.05 });
+  });
+}
+
+// ---- crew jacket, left over the rail below the window ------------------------------------------
+const JACKET = { x: -0.385, y: 0.884, z: -2.4 + 0.14 };
+function jacket() {
+  const J = JACKET, W = 0.185, R = 0.034, front = 0.50, back = 0.20, total = back + Math.PI * R + front;
+  // Distance along the cloth from the back hem, over the rail, to the front hem.
+  const along = (d) => d < back ? [J.y - (back - d), -R, 0] : d < back + Math.PI * R ? (() => { const a = (d - back) / R; return [J.y + Math.sin(a) * R, -Math.cos(a) * R, 0]; })() : [J.y - (d - back - Math.PI * R), R, (d - back - Math.PI * R) / front];
+  const cloth = (u, d) => {
+    const [y, z, hang] = along(d), calmPatch = Math.exp(-(((u - 0.42) / 0.42) ** 2) - (((hang - 0.34) / 0.16) ** 2));
+    const fold = (Math.sin(u * 7.1 + hang * 1.6 + 0.6) * 0.016 + Math.sin(u * 13.7 - hang * 2.4) * 0.007 + Math.sin(u * 3.1 + hang * 5) * 0.008) * Math.sqrt(hang + 0.02) * (1 - 0.9 * calmPatch);
+    const sag = Math.sin(d * 46 + u * 5) * 0.0022 * (1 - calmPatch), hem = hang * hang * (Math.sin(u * 4.3 + 1) * 0.018 + u * 0.015);
+    return [J.x + u * W * (1 - 0.10 * Math.sin(hang * 2.6)) + Math.sin(hang * 6) * 0.004, y - hem, J.z + z + fold + sag + 0.012 * hang];
+  };
+  const sheet = (u0, u1, d0, d1, rows, cols, m, lift = 0) => g.grid(rows, cols, (i, j) => {
+    const u = u0 + (u1 - u0) * j / (cols - 1), d = d0 + (d1 - d0) * i / (rows - 1), e = 0.004;
+    const p = cloth(u, d), n = V.norm(V.cross(V.sub(cloth(u, d - e), cloth(u, d + e)), V.sub(cloth(u - e, d), cloth(u + e, d)))), k = n[2] < 0 && d > back + 0.1 ? -1 : 1;
+    const out = d < back + Math.PI * R / 2 && n[2] > 0 && d < back ? V.mul(n, -1) : V.mul(n, k);
+    return { p: V.add(p, V.mul(out, lift)), n: out, uv: [u, d] };
+  }, m);
+  g.with(facet(-31), () => {
+    sheet(-1, 1, 0.12, total, 46, 40, mat.cloth);
+    sheet(-1, 1, total - 0.055, total + 0.004, 5, 34, mat.clothDark, 0.004); // hem
+    sheet(-1, 1, total - 0.15, total - 0.125, 3, 34, mat.clothBand, 0.0035);
+    sheet(-0.05, 0.03, back + 0.12, total - 0.055, 24, 3, mat.clothDark, 0.004); // front closure
+    // one sleeve hanging in front, one slipping behind the edge
+    const sleeve = (pts) => { const path = catmull(pts, 7); g.sweep(path, Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.28318, k = 1 + 0.13 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5); return { x: Math.cos(a) * 0.043 * k, y: Math.sin(a) * 0.026 * k, nx: Math.cos(a) * 0.6, ny: Math.sin(a) }; }), mat.cloth, { up: [0, 0, 1], caps: true }); const n = path.length; g.sweep([path[n - 5], path[n - 3], V.add(path[n - 1], [0, -0.006, 0])], Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.28318; return { x: Math.cos(a) * 0.046, y: Math.sin(a) * 0.029, nx: Math.cos(a) * 0.6, ny: Math.sin(a) }; }), mat.clothDark, { up: [0, 0, 1], caps: true }); };
+    sleeve([[J.x - 0.115, J.y + 0.03, J.z + 0.03], [J.x - 0.135, J.y - 0.05, J.z + 0.075], [J.x - 0.15, J.y - 0.22, J.z + 0.085], [J.x - 0.135, J.y - 0.40, J.z + 0.10], [J.x - 0.15, J.y - 0.56, J.z + 0.095]]);
+    sleeve([[J.x + 0.15, J.y + 0.02, J.z + 0.02], [J.x + 0.19, J.y - 0.07, J.z + 0.05], [J.x + 0.20, J.y - 0.24, J.z + 0.05], [J.x + 0.215, J.y - 0.46, J.z + 0.06]]);
   });
 }
 
@@ -305,7 +347,7 @@ function overhead() {
 }
 
 const count = {};
-for (const part of [desk, keyboard, terminal, gauge, instruments, crew, centre, viewport, corridor, overhead]) { const before = g.idx.length; part(); count[part.name] = (g.idx.length - before) / 3; }
+for (const part of [desk, keyboard, terminal, gauge, instruments, crew, centre, viewport, corridor, jacket, overhead]) { const before = g.idx.length; part(); count[part.name] = (g.idx.length - before) / 3; }
 // Closes the room behind the player so light bounces plausibly. Not exported.
 g.bakeOnly = true;
 box(0, -0.03, -0.6, 7, 0.06, 5, 0.01, mat.dark, { tess: 0.4 }); box(0, 2.45, -0.6, 7, 0.06, 5, 0.01, mat.dark, { tess: 0.4 });
@@ -319,12 +361,13 @@ decal(X.mul(fr, X.move(0, 2.215, -2.4 + 0.004)), 0.62, 0.0775, T.deck03);
 decal(X.mul(fr, X.move(0.86, 1.54, -2.396)), 0.22, 0.0275, T.bulkhead);
 decal(X.mul(fr, X.move(-0.645, 0.62, -2.315 + eps), X.rotZ(90 * deg)), 0.5, 0.0625, T.hazard, [0.75, 0.74, 0.7]);
 decal(X.mul(fl, X.move(-0.42, 0.72, -2.3705 + eps)), 0.4, 0.05, T.view);
+decal(X.mul(fl, X.move(JACKET.x + 0.42 * 0.185, JACKET.y - 0.17, JACKET.z + 0.0475)), 0.105, 0.026, T.patch, [0.86, 0.80, 0.62]);
 decal(X.mul(fl, X.move(0.46, 0.985, -2.398)), 0.3, 0.0375, T.nostep);
 decal(X.move(0, FAN.y - 0.325, FAN.z + eps), 0.46, 0.0575, T.life, [0.05, 0.06, 0.065]);
 decal(X.mul(X.move(0, SCREEN.y, SCREEN.z), X.rotX(SCREEN.tilt), X.move(-0.02, -SCREEN.h / 2 - 0.0855, 0.0352)), 0.3, 0.0375, T.maker, [0.62, 0.62, 0.58]);
 decal(X.mul(X.move(GAUGE.x, 0.785, GAUGE.z), X.rotY(-22 * deg), X.move(0, 0, 0.0652)), 0.128, 0.032, T.reserve, [0.05, 0.06, 0.065]);
 decal(X.mul(X.move(-0.665, 0, -1.02), X.rotY(24 * deg), X.move(0, 0.79, 0.0853)), 0.2, 0.025, T.pressure);
-decal(X.mul(X.move(0.49, 0.763 + 0.0052, -0.83), X.rotY(-14 * deg), X.move(0, 0, 0.012), X.rotX(-90 * deg)), 0.1, 0.1, T.note, [0.04, 0.05, 0.10]);
+decal(X.mul(NOTE, X.move(0, 0.0052, 0.012), X.rotX(-90 * deg)), 0.108, 0.108, T.note, [0.04, 0.05, 0.10]);
 { const zd = -2.4 - 0.12 - COR.n * COR.len; decal(X.mul(fr, X.move(0, 1.42, zd + 0.052)), 0.9, 0.225, T.four, [0.75, 0.76, 0.72]); }
 
 // ---- light groups ---------------------------------------------------------------------------------

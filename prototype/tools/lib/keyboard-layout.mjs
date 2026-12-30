@@ -24,9 +24,10 @@ rows.forEach((row, r) => {
 });
 // Printed labels, one 1024 x 128 strip each, below the key legends.
 const strip = (i) => { const x = (i % 2) * 1024, y = 640 + Math.floor(i / 2) * 128; return [x, y, x + 1024, y + 128].map((v) => v / 2048); };
-export const LABELS = { deck03: 'DECK 03  AFT CORRIDOR', bulkhead: 'BULKHEAD CONTROL', hazard: '', view: 'VIEWPORT 2  SHUTTER JAM', nostep: 'DO NOT LEAN ON SEAL', life: 'LIFE SUPPORT  CIRCULATION', maker: 'EMERGENCY OPERATING STATION', reserve: 'O2 RESERVE', pressure: 'CABIN PRESSURE   CO2' };
+export const LABELS = { deck03: 'DECK 03  AFT CORRIDOR', bulkhead: 'BULKHEAD CONTROL', hazard: '', view: 'VIEWPORT 2  SHUTTER JAM', nostep: 'DO NOT LEAN ON SEAL', life: 'LIFE SUPPORT  CIRCULATION', maker: 'EMERGENCY OPERATING STATION', reserve: 'O2 RESERVE', pressure: 'CABIN PRESSURE   CO2', patch: 'SHIFT 214' };
 export const ATLAS = { blank: [0.999, 0.999], text: {} };
 Object.keys(LABELS).forEach((k, i) => { ATLAS.text[k] = strip(i); });
 { const y = ATLAS.text.reserve[1], x = ATLAS.text.reserve[0]; ATLAS.text.reserve = [x + 256 / 2048, y, x + 768 / 2048, y + 128 / 2048]; }
+{ const [x, y, , y1] = ATLAS.text.patch; ATLAS.text.patch = [x + 312 / 2048, y, x + 712 / 2048, y1]; }
 ATLAS.text.note = [0, 1536 / 2048, 512 / 2048, 1];
 ATLAS.text.four = [1024 / 2048, 1536 / 2048, 1, 1792 / 2048];
