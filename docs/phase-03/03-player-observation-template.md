@@ -1,5 +1,7 @@
 # Phase 03.03. Player observation sheet
 
+> **Withdrawn on 30 December 2026.** The studio decided to finish the game without the player sessions. None was ever held. This page is kept as a record, and `playtest.html` is no longer part of the game. See [Phase 07](../phase-07/01-the-end-of-the-story.md).
+
 Print one per player. Use the number, never a name. Write what you saw and heard, not what you think it means.
 
 | Player | Date | Facilitator | Build date | Sound on? |

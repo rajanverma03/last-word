@@ -1,5 +1,7 @@
 # Phase 05.07. Known issues and release limitations
 
+> **Withdrawn on 30 December 2026.** The studio decided to finish the game without the player sessions. None was ever held. This page is kept as a record, and `playtest.html` is no longer part of the game. See [Phase 07](../phase-07/01-the-end-of-the-story.md).
+
 ## For the studio to do or decide
 
 | # | Issue | Effect | What closes it |

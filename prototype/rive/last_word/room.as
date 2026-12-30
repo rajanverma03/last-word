@@ -39,11 +39,11 @@ const ROOM_FLOATS: i32 = 16 + 28 * 4 + 48 * 4;
 // speed. 95% of a change takes about 3 divided by the speed, in seconds.
 const enum L {
     emergency, beacon, over, warmth, screenLight, fan, fanLight, level, frost, glass, chill, door, back, health, danger, alarm, lost,
-    cor1, cor2, cor3, cor4, yaw, pitch, zoom, bolt1, bolt2, fade, card, count
+    cor1, cor2, cor3, cor4, yaw, pitch, zoom, bolt1, bolt2, open, fade, card, count
 }
 const NAMES: string[] = ["emergency", "beacon", "over", "warmth", "screenLight", "fan", "fanLight", "level", "frost", "glass", "chill", "door", "back", "health", "danger", "alarm", "lost",
-    "cor1", "cor2", "cor3", "cor4", "yaw", "pitch", "zoom", "bolt1", "bolt2", "fade", "card"];
-const RATES: StaticArray<f32> = [3, 5, 2.2, 1.4, 9, 1.6, 2.2, 14, 1.2, 1.2, 1.4, 1.8, 3, 2.5, 14, 6, 8, 12, 12, 12, 12, 0, 0, 0, 5, 5, 6, 5];
+    "cor1", "cor2", "cor3", "cor4", "yaw", "pitch", "zoom", "bolt1", "bolt2", "open", "fade", "card"];
+const RATES: StaticArray<f32> = [3, 5, 2.2, 1.4, 9, 1.6, 2.2, 14, 1.2, 1.2, 1.4, 1.8, 3, 2.5, 14, 6, 8, 12, 12, 12, 12, 0, 0, 0, 5, 5, 1.1, 6, 5];
 const CARD: string[] = ["cardTop", "cardTitle", "cardSub", "cardA", "cardB", "cardFoot"];
 
 class Floats {
@@ -664,7 +664,7 @@ export class Room extends Layout {
         u.mat(this.vp);
         u.put(ex, ey, ez, t);
         // Amber lamps, turning red only near the end.
-        u.put(em * 5.2, em * mix(1.75, 0.55, critical), em * mix(0.42, 0.20, critical), 0);
+        u.put(em * 5.2, em * mix(1.75, 0.55, critical), em * mix(0.42, 0.20, critical), v[L.open]);
         u.put(0.34, 0.66, 0.78, 0);
         u.put(sc * mix(mix(0.46, 0.62, critical), 0.95, lost), sc * mix(mix(0.95, 0.62, critical), 0.26, lost), sc * mix(mix(0.92, 0.55, critical), 0.18, lost), 0);
         u.put(ov * mix(mix(2.3, 3.6, g), 4.3, warm), ov * mix(mix(2.9, 3.3, g), 2.9, warm), ov * mix(mix(3.0, 2.7, g), 1.55, warm), 0);

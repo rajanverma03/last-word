@@ -1,23 +1,24 @@
 import { Soundscape } from './audio/soundscape.ts';
 import type { RoomState } from './audio/mix.ts';
-import { AWAKENING, CHALLENGES, practice, withTime } from './content/awakening.ts';
+import { practice, withTime } from './content/awakening.ts';
+import { CHAPTERS, STARTS, STORY, TEXTS } from './content/story.ts';
 import { Chapter, type ChapterEvent } from './core/chapter.ts';
-import type { GameEvent, InputEvent } from './core/types.ts';
+import type { InputEvent } from './core/types.ts';
 import { KeyboardAdapter } from './input/keyboard.ts';
 import { RiveBridge } from './presenters/rive-bridge.ts';
 import { Terminal } from './presenters/terminal.ts';
-import { SessionLog } from './session-log.ts';
 import { Menu, type Nav } from './ui/menu.ts';
+import { loadProgress, reach, saveProgress } from './ui/progress.ts';
 import { loadSettings, saveSettings } from './ui/settings.ts';
 import { announce } from './ui/speech.ts';
 
 // Review settings, all optional: ?from=scan (start at a step)  ?duration=10
 // ?deadline=off  ?motion=reduced  ?sound=off  ?pixels=2000000  ?phrase=...
-// ?debug  ?player=P1 (playtest notes)
+// ?debug
 const query = new URLSearchParams(location.search);
 const seconds = Number(query.get('duration'));
 const phrase = query.get('phrase')?.trim();
-let steps = phrase ? practice(phrase, 18_000) : AWAKENING;
+let steps = phrase ? practice(phrase, 18_000) : STORY;
 if (seconds > 0) steps = withTime(steps, seconds * 1000);
 
 const box = (() => { try { return localStorage; } catch { return null; } })();
@@ -31,21 +32,22 @@ const stage = find('#stage'), notice = find('#notice'), spoken = find('#spoken')
 const message = notice.querySelector('p')!, retry = notice.querySelector('button')!;
 
 const base = import.meta.env.BASE_URL;
-const chapter = new Chapter(steps, { deadline: settings.deadline, from: query.get('from') ?? undefined });
+const chapter = new Chapter(steps, { deadline: settings.deadline, from: query.get('from') ?? undefined, starts: phrase ? undefined : STARTS });
 const menu = new Menu(settings, () => chapter.snapshot.kind === 'story' || chapter.snapshot.kind === 'challenge');
-const terminal = new Terminal();
+const progress = loadProgress(box);
+const terminal = new Terminal(progress);
 const audio = new Soundscape(`${base}audio/`, settings);
 const bridge = new RiveBridge(stage, { src: `${base}last_word.riv`, pixelBudget: Number(query.get('pixels')) || undefined });
-const player = query.get('player')?.trim();
-const log = player ? new SessionLog(player, performance.now()) : null;
 const events: ChapterEvent[] = [];
+const keeps = !phrase && !query.has('from');
 let live = false;
 let begun = false;
 let idleKey = ''; // pressed, and not yet known to have typed anything
-let challenge = ''; // the last one played, for the playtest notes
 
 function publish(now: number): void {
   const s = chapter.snapshot;
+  // A place opened by its address is for review and must not touch a player's saved game.
+  if (keeps && events.includes('stepStarted') && reach(progress, s.id)) saveProgress(progress, box);
   if (events.includes('paused') && !menu.open) menu.show(true); // focus loss, or Escape during play
   const ghost = terminal.observe(events, s, settings.calm);
   if (ghost) bridge.ghost(ghost, now);
@@ -58,9 +60,7 @@ function publish(now: number): void {
     idleKey = '';
   }
   if (events.length === 0) return;
-  if (s.kind === 'challenge') challenge = s.id;
-  log?.observe(events.filter((e) => typeof e === 'string' && e !== 'stepStarted' && e !== 'skipArmed') as GameEvent[], s.game, now, challenge);
-  const words = announce(events, s, CHALLENGES);
+  const words = announce(events, s, TEXTS);
   if (words && !menu.open) spoken.textContent = words;
   events.length = 0;
 }
@@ -86,6 +86,13 @@ function pressMenu(nav: Nav, at: number): void {
   else spoken.textContent = menu.spoken;
 }
 
+/** The title: a number picks a chapter, any other key goes on from the saved place. */
+function begin(event: InputEvent): void {
+  const saved = progress.at || progress.chapters > 1, n = event.type === 'char' ? Number(event.char) : 0;
+  const chosen = saved && n >= 1 && n <= progress.chapters ? CHAPTERS[n - 1]!.first : progress.at;
+  if (chosen) chapter.goTo(chosen, event.at, events); else chapter.handle(event, events);
+}
+
 const keyboard = new KeyboardAdapter({
   input(event: InputEvent) {
     if (!live) return;
@@ -95,7 +102,8 @@ const keyboard = new KeyboardAdapter({
     } else if (menu.open) {
       if (event.type === 'control') pressMenu('confirm', event.at);
       else if (event.type === 'focusLost') chapter.handle(event, events);
-    } else chapter.handle(event, events);
+    } else if (chapter.snapshot.kind === 'title' && event.type !== 'focusLost') begin(event);
+    else chapter.handle(event, events);
     publish(event.at);
   },
   arrow(direction, at) {
@@ -152,7 +160,6 @@ async function start(): Promise<void> {
   if (!begun) {
     begun = true;
     chapter.begin(performance.now(), events);
-    log?.ready(performance.now());
   }
   live = true;
 }

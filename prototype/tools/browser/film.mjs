@@ -45,10 +45,20 @@ export function onOneClock(raw, out, { flashes, log }) {
   const energy = (ms) => { let e = 1; const a = Math.round(ms * 48); for (let i = a; i < a + 48 && i > 1 && i < n; i++) e += (x(i) - 2 * x(i - 1) + x(i - 2)) ** 2; return e; };
   // How suddenly the sound gets brighter, summed at the same distance from every key press. The clicks agree at one distance only.
   const keys = log.filter((l) => l[1] === 'charAccepted' || l[1] === 'charRejected').map((l) => l[0] * 1000), score = [];
-  for (let lag = -60; lag <= 260; lag++) { let sum = 0; for (const t of keys) sum += Math.max(0, Math.log(energy(t + lag)) - Math.log((energy(t + lag - 3) + energy(t + lag - 5) + energy(t + lag - 7)) / 3 + 1)); score.push(sum / keys.length); }
+  for (let lag = -60; lag <= 600; lag++) { let sum = 0; for (const t of keys) sum += Math.max(0, Math.log(energy(t + lag)) - Math.log((energy(t + lag - 3) + energy(t + lag - 5) + energy(t + lag - 7)) / 3 + 1)); score.push(sum / keys.length); }
   const best = score.indexOf(Math.max(...score)), offset = best - 60 - 6, clear = +(score[best] / Math.max(...score.filter((_, k) => Math.abs(k - best) > 12))).toFixed(2);
   const at = (g) => String(Math.max(0, (g + offset) / 1000)); console.log(execFileSync('swift', ['-suppress-warnings', fileURLToPath(new URL('./retime.swift', import.meta.url)), raw, at(flashes[0]), at(flashes[1]), out], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim());
-  rmSync(wav); console.log(JSON.stringify({ offsetMs: offset, timesClearerThanNext: clear, keys: keys.length })); return offset;
+  rmSync(wav); console.log(JSON.stringify({ offsetMs: offset, timesClearerThanNext: clear, keys: keys.length })); if (clear < 2) throw new Error('Picture and sound could not be lined up');
+  return offset;
+}
+/** Performs every command of the current step, and waits for words the other person types. `slip` is [letters before it, wrong key]. */
+export async function act(b, id, { wpm = 45, pick = 0, slip } = {}) {
+  let typed = 0; for (let w; (w = await b.words(id, pick)) !== null;) {
+    if (!w) { await sleep(30); continue; }
+    if (typed) await sleep(320);
+    if (slip && slip[0] >= typed && slip[0] < typed + w.length) { const n = slip[0] - typed; await perform(b, w.slice(0, n), wpm); await b.press(slip[1], 70); await sleep(650); typed += n; w = w.slice(n); slip = undefined; }
+    await perform(b, w, wpm); typed += w.length; await sleep(60);
+  }
 }
 /** Types with an uneven rhythm, so that it does not sound like a machine. Still a script. */
 export async function perform(b, text, wpm = 45) {

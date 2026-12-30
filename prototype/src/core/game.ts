@@ -10,12 +10,17 @@ export const RESULT_GUARD_MS = 400;
 /** A hidden character is shown after this many misses, or this long without a key. */
 export const REVEAL_AFTER = 2;
 export const REVEAL_MS = 14_000;
+/** Time between two letters of the other person, and before their first one. */
+export const HELP_MS = 170, HELP_FIRST_MS = 420;
 
 /** One typing emergency, from the sleeping terminal to success or failure. */
 export class Game {
   readonly snapshot: Snapshot;
   private readonly beat: Beat;
-  private readonly checkers: readonly PhraseChecker[];
+  private readonly checkers: PhraseChecker[];
+  /** The two commands of a choice. */
+  private readonly options: PhraseChecker[];
+  private helpMs = 0;
   private timeMs: number;
   private readonly clock = new Clock();
   private phaseMs = 0;
@@ -26,8 +31,9 @@ export class Game {
     this.beat = beat;
     this.timeMs = beat.timeMs;
     this.checkers = [beat.phrase, ...(beat.then ?? [])].map((p) => new PhraseChecker(p, beat.exactCase));
+    this.options = beat.or ? [this.checkers[0]!, new PhraseChecker(beat.or, beat.exactCase)] : [];
     this.snapshot = {
-      phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, masked: false, hideFrom: beat.hideFrom ?? Infinity, idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
+      phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, masked: false, hideFrom: beat.hideFrom ?? Infinity, gaps: beat.gaps ?? [], or: beat.or ?? '', picked: 0, helped: false, helpedChar: '', idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
       accepted: 0, rejected: 0, streak: 0, typingMs: 0, lastCode: '', attempts: 0,
     };
   }
@@ -109,7 +115,7 @@ export class Game {
     if (s.phase === 'boot' && this.phaseMs >= this.beat.bootMs) return this.beginPhrase(out);
     if (s.phase !== 'active') return;
     s.idleMs += dt;
-    if (s.accepted > 0) s.typingMs += dt;
+    if (s.accepted > 0 && !s.helped) s.typingMs += dt;
     if (s.masked && s.idleMs >= REVEAL_MS) s.masked = false;
     if (s.timed) {
       const left = s.remainingMs - dt;
@@ -126,17 +132,38 @@ export class Game {
         out.push('stageChanged');
       }
     }
+    this.help(dt, out);
+  }
+
+  /** The other person types their words at their own pace. */
+  private help(dt: number, out: GameEvent[]): void {
+    const s = this.snapshot;
+    if (!s.helped) return;
+    this.helpMs -= dt;
+    while (s.phase === 'active' && s.helped && this.helpMs <= 0) {
+      this.helpMs += HELP_MS;
+      const checker = this.checkers[s.command]!;
+      s.helpedChar = Array.from(s.phrase)[s.index]!;
+      checker.type(s.helpedChar);
+      s.index = checker.index;
+      s.idleMs = 0;
+      this.mask();
+      out.push('charHelped');
+      this.advance(checker, out);
+    }
   }
 
   private type(char: string, code: string, out: GameEvent[]): void {
     const s = this.snapshot;
+    if (s.helped) return; // not the player's turn, so not a mistake either
+    if (s.or) this.pick(char);
     const checker = this.checkers[s.command]!;
     s.lastCode = code;
     s.idleMs = 0;
     if (!checker.type(char)) {
       s.rejected++;
       s.streak = 0;
-      if (++this.missed >= REVEAL_AFTER) s.masked = false;
+      if (++this.missed >= REVEAL_AFTER) { s.masked = false; this.unpick(); }
       out.push('charRejected');
       return;
     }
@@ -150,6 +177,29 @@ export class Game {
       s.timeLeft = s.remainingMs / this.timeMs;
     }
     out.push('charAccepted');
+    this.advance(checker, out);
+  }
+
+  /** The first letter of a choice decides which command is being typed. */
+  private pick(char: string): void {
+    const s = this.snapshot, i = this.options.findIndex((o) => { const right = o.type(char); o.reset(); return right; });
+    if (i < 0) return;
+    this.checkers[0] = this.options[i]!;
+    s.picked = i;
+    s.phrase = i ? this.beat.or! : this.beat.phrase;
+    s.or = '';
+  }
+
+  /** Two wrong keys in a row give a choice back: nobody is held to a stray first letter. */
+  private unpick(): void {
+    if (!this.beat.or) return;
+    for (const o of this.options) o.reset();
+    this.checkers[0] = this.options[0]!;
+    this.select(0);
+  }
+
+  private advance(checker: PhraseChecker, out: GameEvent[]): void {
+    const s = this.snapshot;
     if (!checker.complete) return;
     if (s.command + 1 < s.commands) {
       this.select(s.command + 1);
@@ -163,7 +213,8 @@ export class Game {
   /** Starts, or starts again, from a clean state. */
   start(at: number, out: GameEvent[]): void {
     const s = this.snapshot;
-    for (const c of this.checkers) c.reset();
+    for (const c of [...this.checkers, ...this.options]) c.reset();
+    s.helped = false;
     this.select(0);
     this.clock.start(at);
     this.phaseMs = 0;
@@ -185,11 +236,21 @@ export class Game {
     s.index = 0;
     s.idleMs = 0;
     this.missed = 0;
+    s.or = this.beat.or ?? '';
+    s.picked = 0;
     this.mask();
   }
 
   private mask(): void {
-    this.snapshot.masked = this.snapshot.index >= this.snapshot.hideFrom;
+    const s = this.snapshot, helped = this.beat.helped;
+    s.masked = s.index >= s.hideFrom || s.gaps.includes(s.index);
+    if (!helped) return;
+    const chars = Array.from(s.phrase); let from = s.index, to = s.index;
+    while (from > 0 && chars[from - 1] !== ' ') from--;
+    while (to < chars.length && chars[to] !== ' ') to++;
+    const now = to > s.index && helped.includes(chars.slice(from, to).join(''));
+    if (now && !s.helped) this.helpMs = HELP_FIRST_MS;
+    s.helped = now;
   }
 
   private beginPhrase(out: GameEvent[]): void {

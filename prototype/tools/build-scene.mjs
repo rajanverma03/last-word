@@ -11,19 +11,19 @@ const OUT = fileURLToPath(new URL('../rive/last_word/scene.rml', import.meta.url
 const NUMBERS = {
   // terminal
   screen: 0, stage: 0, barWidth: 1160, barShown: 1, one: 1, two: 0, lineY: 446, otherY: 460, textDim: 1,
-  line1: 1, line2: 1, line3: 1, head: 1, menuY: 170,
+  line1: 1, line2: 1, line3: 1, head: 1, menuY: 170, pick: 0,
   // keyboard
   nextKey: 0, nudge: 0, keysA: 0, keysB: 0, keysC: 0, lastKey: 0, correct: 0, errors: 0, ghosts: 0, dones: 0, streak: 0, popX: 640, popY: 446, chainShown: 0, chainHot: 0,
   // room: light, machines and camera. 0 to about 1.5 unless room.as says otherwise
   emergency: 0.42, beacon: 0, over: 0.05, warmth: 0, screenLight: 0.55, fan: 0.35, fanLight: 0.35, level: 1, frost: 0.1, glass: 0, chill: 0.15,
   door: 0.05, back: 0.25, health: 0, danger: 0, alarm: 0, lost: 0, cor1: 0.55, cor2: 0.8, cor3: 0.8, cor4: 0.8,
-  yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, knocks: 0, fade: 1, card: 0, pixelBudget: 3700000,
+  yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, open: 0, knocks: 0, fade: 1, card: 0, pixelBudget: 3700000,
 };
 const BOOLEANS = { paused: false, menu: false, errorFlip: false, shakeFlip: false, okFlip: false, doneFlip: false, calm: false, ready: false };
 const STRINGS = {
   title: 'LIFE SUPPORT FAILURE', subtitle: 'MANUAL OVERRIDE REQUIRED', instruction: 'TYPE COMMAND', done: 'REST', next: 'O', rest: 'RE OXYGEN', other: '', lineOf: '',
   left: 'RESERVE LEFT', timeText: '18.0', timeUnit: ' s', hint: '', message: '', cursor: '', text1: '', text2: '', text3: '', fail1: 'LIFE SUPPORT LOST', fail2: 'COMMAND NOT COMPLETED',
-  popText: '', badText: '', chain: '',
+  popText: '', badText: '', chain: '', pick1a: '', pick1b: '', pick2a: '', pick2b: '',
   again: 'PRESS ENTER TO TRY AGAIN', refuse: '', pauseText: '', foot: '', headRight: '',
   menuTitle: 'PAUSED', menuLabel: 'CONTINUE', menuValue: '', ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [[`row${i}`, ''], [`val${i}`, '']])),
   cardTop: '', cardTitle: '', cardSub: '', cardA: '', cardB: '', cardFoot: '',
@@ -98,6 +98,8 @@ const terminal = [
     node(id(), 'Row 3', [label(60, 420, 62, C.grey, 'text3'), label(640, 420, 62, C.amber, 'val3')], { of: 'line3' }),
   ], { opacity: 0 }),
   node(N.active, 'Active', [
+    // a choice: two commands of the same size, each with its first letter marked
+    node(id(), 'Choice', [1, 2].map((i) => text(640, 312 + i * 130, 104, [{ color: C.ink, of: `pick${i}a`, block: C.amber }, { color: C.white, of: `pick${i}b` }], { align: 0.5, font: MONO, spacing: 0, name: `Choice ${i}` })), { of: 'pick', opacity: 0 }),
     node(id(), 'One line', [
       text(56, 152, 96, [{ color: C.white, of: 'title', id: COLOR.title }], { name: 'Title' }),
       label(60, 238, 50, C.grey, 'subtitle'),

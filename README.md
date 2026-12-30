@@ -4,11 +4,11 @@ A first-person typing survival game for desktop browsers, by Vayu Studio.
 
 You wake at a terminal on a station with no crew and little air. Typing is the only thing that works. Then the terminal says someone else is using the air.
 
-![The pump challenge, with the chain counter and the keyboard answering a finished command](docs/phase-06/images/pump.jpg)
+![The last call: the player and someone else type one sentence together](docs/phase-07/images/call.jpg)
 
 ## Status
 
-**Chapter 01, THE AWAKENING, is ready for review.** It plays from the title to the end card with twelve typed challenges and complete sound. Phase 06 rebuilt the sounds as real materials and gave every key press a stronger answer. The five player sessions are still pending, and Chapter 02 has not been started.
+**The game is complete.** It has two chapters, THE AWAKENING and DECK 04, with 24 typed challenges, a choice and two endings. Progress is saved in the browser. It has been tested by scripts in Chrome. No player sessions were held, by the studio's decision.
 
 | Phase | Result | Release tag |
 |---|---|---|
@@ -16,6 +16,7 @@ You wake at a terminal on a station with no crew and little air. Typing is the o
 | 04 | Chapter 01 complete | `v0.4.0` |
 | 05 | [Release version](docs/phase-05/08-phase-05-completion-report.md), sound, tests and videos | `v0.5.0` |
 | 06 | [Sound of real materials, stronger feedback](docs/phase-06/01-sound-and-feedback.md) | `v0.6.0` |
+| 07 | [Chapter 02 and the finished game](docs/phase-07/01-the-end-of-the-story.md) | `v1.0.0` |
 
 ## Play
 
@@ -25,19 +26,18 @@ Needs Node 22.18 or newer and **Google Chrome on a desktop computer**. No other 
 cd prototype && npm install && npm run build && npm run preview
 ```
 
-Open http://localhost:4173, turn the sound on and press any key. Escape opens the settings, including the volumes. `npm run dev` starts the version for editing at http://localhost:5173.
-
-To run a player session, open http://localhost:4173/playtest.html and follow the [facilitator guide](docs/phase-05/player-test/facilitator-guide.md).
+Open http://localhost:4173, turn the sound on and press any key. Escape opens the settings, including the volumes. The title goes on from the last command, or 1 and 2 pick a chapter. `npm run dev` starts the version for editing at http://localhost:5173.
 
 ## Videos
 
-The trailer and a full gameplay video are in `artifacts/phase-06/video/` on the studio's Mac. They are too large for git. [How they were made](docs/phase-05/04-video-production-and-editing.md).
+The trailer and a full gameplay video are in `artifacts/phase-07/video/` on the studio's Mac. They are too large for git. [How they were made](docs/phase-05/04-video-production-and-editing.md).
 
 ## Read this
 
 | If you want | Open |
 |---|---|
-| What the chapter contains | [Story and gameplay](docs/phase-04/02-chapter-01-story-and-gameplay.md) |
+| How the story ends, with spoilers | [Phase 07](docs/phase-07/01-the-end-of-the-story.md) |
+| What Chapter 01 contains | [Story and gameplay](docs/phase-04/02-chapter-01-story-and-gameplay.md) |
 | How it is built | [Implementation](docs/phase-04/01-implementation-summary.md), [Rive and renderer](docs/phase-04/03-rive-and-renderer-integration.md), [sound and interface](docs/phase-04/04-audio-and-ui-implementation.md) |
 | What changed in the sound and feedback | [Phase 06](docs/phase-06/01-sound-and-feedback.md) |
 | How it sounds | [Audio design](docs/phase-05/01-audio-design-and-implementation.md) |

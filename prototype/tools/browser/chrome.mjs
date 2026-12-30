@@ -54,13 +54,35 @@ export async function launch({ width = 1920, height = 1080, scale = 1, sound = f
   // The chapter, as a player goes through it.
   const step = (id, ms = 40_000) => until(`lastWord.chapter.snapshot.id==='${id}'`, ms);
   const phase = (p, ms = 40_000) => until(`lastWord.game.phase==='${p}'`, ms);
-  /** Types every command of the current challenge. */
-  const solve = async (gap = 90) => { const all = await evaluate("(() => { const c = lastWord.chapter.steps[lastWord.chapter.at].beat; return [c.phrase, ...(c.then ?? [])].map((x, i) => i ? x : x.slice(lastWord.game.index)).join('') })()"); await type(all.toLowerCase(), gap); };
+  /** The player's own letters up to the end of the command, or up to a word the other person types. Empty while they type, null once the step is over. */
+  const words = async (from, pick = 0) => (await evaluate(`(() => { const s = lastWord.chapter.snapshot, g = lastWord.game; if (s.id !== '${from}' || g.phase !== 'active') return null; if (g.helped) return '';
+    const c = lastWord.chapter.steps[lastWord.chapter.at].beat, p = ${pick} && g.or ? g.or : g.phrase; let at = 0; for (const w of p.split(' ')) { if (at >= g.index && c.helped?.includes(w)) return p.slice(g.index, at); at += w.length + 1; } return p.slice(g.index); })()`))?.toLowerCase() ?? null;
+  /** Types every command of the current challenge. `pick` 1 takes the second of two commands. */
+  const solve = async (gap = 90, pick = 0) => {
+    const from = await evaluate('lastWord.chapter.snapshot.id');
+    for (let w; (w = await words(from, pick)) !== null;) { if (w) await type(w, gap); else await sleep(20); }
+  };
   /** Goes straight to a step, for measuring the same thing many times. */
   const jump = (id) => evaluate(`(() => { const c = lastWord.chapter; c.enter(c.steps.findIndex((s) => s.id === '${id}'), performance.now(), []); })()`);
-  return { step, phase, solve, jump, send, evaluate, press, down, up, type, until, shot, open, size, close, log, listeners };
+  /**
+   * Goes through the whole game: Chapter 01, Chapter 02 with the door opened, and
+   * with `both` the other answer too. `play(id, pick)` has to finish each command.
+   */
+  const whole = async (play, { both = false, cards = 2700 } = {}) => {
+    const run = async (ids, pick = 0) => { for (const id of ids) { await step(id, 60_000); await play(id, pick); } };
+    const enter = async (id) => { await step(id, 60_000); await sleep(cards); };
+    await run(CHALLENGES); await enter('end'); await press('Enter');
+    await run([...SECOND, ...OPENED]); await step('endHello', 60_000);
+    if (!both) return; await enter('endHello'); await press('Enter'); await run(['choice', ...SHUT], 1); await step('endGoodbye', 60_000);
+  };
+  return { step, phase, words, solve, jump, whole, send, evaluate, press, down, up, type, until, shot, open, size, close, log, listeners };
 }
 export const STATE = `({ ...lastWord.game })`;
 export const CHAPTER = `(() => { const { game, ...s } = lastWord.chapter.snapshot; return s; })()`;
 export const CHALLENGES = ['wake', 'lights', 'oxygen', 'pump', 'scan', 'count', 'heat', 'contact', 'log', 'share', 'line', 'hold'];
 export const TIMED = ['oxygen', 'pump', 'scan', 'heat', 'contact', 'line', 'hold'];
+/** Chapter 02 up to the choice, and what follows each answer. */
+export const SECOND = ['power', 'vents', 'ask', 'repair', 'memory', 'call', 'choice'], OPENED = ['lever', 'grip', 'hello'], SHUT = ['thanks', 'goodbye'];
+export const SECOND_TIMED = ['vents', 'ask', 'call', 'lever', 'grip'];
+/** Every command with a clock, which can be failed. */
+export const ALL_TIMED = [...TIMED, ...SECOND_TIMED];

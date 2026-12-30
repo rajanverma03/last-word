@@ -76,8 +76,11 @@ fn vs(i: VIn) -> VOut {
         p = u.dialA.xyz + turn(p - u.dialA.xyz, u.dialN.xyz, u.needles.x);
     } else if (part == 102u) {
         p = u.dialB.xyz + turn(p - u.dialB.xyz, u.dialN.xyz, u.needles.y);
-    } else if (part == 103u) { p += vec3f(0.8660254, 0.0, 0.5) * u.needles.z;
-    } else if (part == 104u) { p += vec3f(0.8660254, 0.0, 0.5) * u.needles.w;
+    } else if (part >= 103u && part <= 106u) {
+        // Deck 04: two bolts, which ride on the right leaf, and the leaves themselves
+        var slide = u.cEmergency.w * 0.57;
+        if (part == 103u) { slide += u.needles.z; } else if (part == 104u) { slide += u.needles.w; } else if (part == 105u) { slide = -slide; }
+        p += vec3f(0.8660254, 0.0, 0.5) * slide;
     }
     o.clip = u.vp * vec4f(p, 1.0);
     o.wp = p; o.op = i.pos; o.nrm = vec4f(n, i.nrm.w);
@@ -230,9 +233,11 @@ fn shade(i: VOut) -> vec4f {
     alb = mix(alb, vec3f(0.62, 0.72, 0.76), rimed); metal *= 1.0 - rimed; rough = mix(rough, 0.75, rimed);
 
     let lCor = (b1.w * u.corridor.x + b2.x * u.corridor.y + b2.y * u.corridor.z + b2.z * u.corridor.w) * u.cCorridor.rgb;
-    let light = b0.y * u.cEmergency.rgb + b0.z * u.cWindow.rgb + b0.w * u.cScreen.rgb + b1.x * u.cOverhead.rgb
+    var light = b0.y * u.cEmergency.rgb + b0.z * u.cWindow.rgb + b0.w * u.cScreen.rgb + b1.x * u.cOverhead.rgb
         + b1.y * u.cBeacon.rgb + b1.z * u.cDoor.rgb + b2.w * u.cFan.rgb + lCor + vec3f(0.0035, 0.0052, 0.0062) * ao;
 
+    let beyond = vec3f(0.22, 0.70, 0.92) * u.cEmergency.w;
+    light += beyond * (b2.z * 1.3 + b2.y * 0.35); // what stands behind the open door lights the end of the corridor
     let nv = max(dot(n, v), 0.0); let r = reflect(rd, n);
     let f0 = mix(vec3f(0.04), alb, metal);
     let fr = f0 + (max(vec3f(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0);
@@ -312,14 +317,28 @@ fn shade(i: VOut) -> vec4f {
         // bolt lamps: red while locked, white once the bolt has moved
         let gone = select(u.needles.z, u.needles.w, i.par.w == 1u) / 0.34;
         col += mix(vec3f(1.0, 0.07, 0.03) * 1.5, vec3f(0.85, 1.0, 0.92) * 3.2, smoothstep(0.55, 0.95, gone)) * (0.25 + min(u.cDoor.x, 1.2));
+    } else if (em == 16u) {
+        // the room behind the door: cold light through a broken hull, thick with frost
+        let drift = textureSampleLevel(noiseTex, repeatSmp, i.uv * vec2f(0.7, 0.5) + vec2f(u.eye.w * 0.05, u.eye.w * 0.02), 1.0).x;
+        if (i.par.w == 0u) {
+            // the tear in the far wall: a ragged bright gap between dark plates
+            let q = vec2f(i.uv.x * 2.0 - 1.0, i.uv.y * 2.0 - 1.0);
+            let rag = textureSampleLevel(noiseTex, repeatSmp, i.uv * vec2f(0.35, 0.8), 0.0).x - 0.5;
+            let gap = abs(q.x + 0.10 + q.y * 0.10 + rag * 0.35) - 0.42 + 0.30 * q.y * q.y + rag * 0.18;
+            let core = 1.0 - smoothstep(-0.03, 0.03, gap);
+            let halo = exp(-max(gap, 0.0) * 4.5);
+            let plate = 0.55 + 0.45 * smoothstep(0.0, 0.04, abs(fract(i.uv.y * 4.0 + 0.2) - 0.5) - 0.02);
+            col = beyond * (core * (0.95 + 0.9 * drift) + halo * 0.42 * plate + 0.03);
+        } else { col = beyond * alb * (0.25 + 1.1 * drift) * (0.25 + ao); }
     } else if (em == 12u) { col = vec3f(1.0, 0.24, 0.07) * (0.25 + light * 0.8);
     }
 
     // ---- haze ------------------------------------------------------------------
     if (em != 9u) {
         let depth = max(dist - 2.3, 0.0);
-        let f = 1.0 - exp(-depth * u.cCorridor.w);
-        let hz = (u.corridor.x * 0.40 + u.corridor.y * 0.30 + u.corridor.z * 0.2 + u.corridor.w * 0.1) * u.cCorridor.rgb * 0.055 + u.cDoor.rgb * 0.02 + vec3f(0.002, 0.004, 0.005);
+        var f = 1.0 - exp(-depth * u.cCorridor.w);
+        if (em == 16u) { f *= 0.35; }
+        let hz = (u.corridor.x * 0.40 + u.corridor.y * 0.30 + u.corridor.z * 0.2 + u.corridor.w * 0.1) * u.cCorridor.rgb * 0.055 + u.cDoor.rgb * 0.02 + beyond * 0.030 + vec3f(0.002, 0.004, 0.005);
         let inCor = smoothstep(0.0, 0.4, dot(i.wp.xz, vec2f(0.5, -0.8660254)) - 2.45) * step(0.0, i.wp.x);
         col = mix(col, hz, f * inCor);
     }

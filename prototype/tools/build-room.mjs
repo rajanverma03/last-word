@@ -12,7 +12,7 @@ const deg = Math.PI / 180;
 
 // ---- materials: albedo, roughness, metal, emissive group ------------------
 // Emissive groups are read by shaders/room.wgsl. Keep the two in step.
-export const E = { none: 0, key: 1, cor: 2, emergency: 3, overhead: 4, gauge: 5, led: 6, door: 7, screen: 8, space: 9, fanLight: 10, beacon: 11, needle: 12, frost: 13, cloth: 14, boltLamp: 15 };
+export const E = { none: 0, key: 1, cor: 2, emergency: 3, overhead: 4, gauge: 5, led: 6, door: 7, screen: 8, space: 9, fanLight: 10, beacon: 11, needle: 12, frost: 13, cloth: 14, boltLamp: 15, beyond: 16 };
 const M = (c, rough, metal = 0, em = 0, aux = 0) => ({ c, rough, metal, em, aux });
 const mat = {
   panel: M([0.50, 0.52, 0.50], 0.55), panelB: M([0.36, 0.39, 0.39], 0.6), teal: M([0.085, 0.17, 0.18], 0.5),
@@ -280,16 +280,20 @@ function corridor() {
     // sealed door
     const zd = z0 - 0.12 - C.n * C.len;
     for (const s of [-1, 1]) {
+      g.curPart = s < 0 ? 105 : 106; // the leaves slide apart in Chapter 02
       box(s * 0.30, 1.0, zd - 0.05, 0.585, 1.98, 0.12, 0.03, mat.teal, { tess: 0.14, skip: '-z' });
       box(s * 0.33, 1.42, zd + 0.02, 0.40, 0.56, 0.05, 0.03, mat.panelB, { tess: 0.14, skip: '-z' });
       box(s * 0.33, 0.62, zd + 0.02, 0.40, 0.70, 0.05, 0.03, mat.panelB, { tess: 0.14, skip: '-z' });
+      box(s * 0.29, 1.04, zd + 0.05, 0.58, 0.10, 0.07, 0.02, mat.gun, { tess: 0.14, skip: '-z' });
     }
-    box(0, 1.05, zd - 0.07, 1.6, 2.5, 0.12, 0.01, mat.panelB, { tess: 0.2, skip: '-z' });
-    box(0, 1.04, zd + 0.05, 1.16, 0.10, 0.07, 0.02, mat.gun, { tess: 0.14, skip: '-z' });
+    g.curPart = 0;
+    beyond(zd);
+    g.curPart = 106;
     at(0, 1.04, zd + 0.09, () => g.with(X.rotX(90 * deg), () => g.lathe([[0.15, 0], [0.15, 0.03, 0, 1], [0.12, 0.045, 0, 1], [0.05, 0.05], [0.0001, 0.05]], 28, mat.steel)));
     // Two bolts hold the leaves together. The scene script slides them open.
     BOLTS.forEach((y, i) => {
-      for (const x of [-0.30, 0.30]) box(x, y, zd + 0.075, 0.13, 0.13, 0.08, 0.014, mat.gun, { tess: 0.05, skip: '-z' });
+      for (const x of [-0.30, 0.30]) { g.curPart = x < 0 ? 105 : 106; box(x, y, zd + 0.075, 0.13, 0.13, 0.08, 0.014, mat.gun, { tess: 0.05, skip: '-z' }); }
+      g.curPart = 105;
       box(-0.46, y, zd + 0.06, 0.085, 0.085, 0.05, 0.014, em(E.boltLamp, i), { tess: 0.05, skip: '-z' });
       g.curPart = 103 + i;
       box(0, y, zd + 0.10, 0.76, 0.072, 0.05, 0.018, mat.bolt, { tess: 0.06 });
@@ -299,6 +303,48 @@ function corridor() {
     box(0, 1.83, zd + 0.03, 0.62, 0.15, 0.06, 0.018, mat.gun, { tess: 0.05 });
     box(0, 1.83, zd + 0.062, 0.56, 0.10, 0.012, 0.005, em(E.door), { tess: 0.05 });
   });
+}
+
+// Behind the door: a small torn room full of light, and the person who has been in it.
+function beyond(zd) {
+  const wall = em(E.beyond, 1), m = { ...wall, c: [0.30, 0.34, 0.36] };
+  g.grid(9, 9, (i, j) => ({ p: [(j / 8 - 0.5) * 2.2, 2.3 - i / 8 * 2.4, zd - 2.2], n: [0, 0, 1], uv: [j / 8, i / 8] }), em(E.beyond, 0));
+  for (const s of [-1, 1]) box(s * 0.86, 1.1, zd - 1.2, 0.10, 2.3, 1.9, 0.01, m, { tess: 0.3, skip: '-z' });
+  box(0, 0.03, zd - 1.2, 1.7, 0.06, 1.9, 0.01, m, { tess: 0.3, skip: '-z-y' }); box(0, 2.16, zd - 1.2, 1.7, 0.10, 1.9, 0.01, m, { tess: 0.3, skip: '-z+y' });
+  for (const [x, lean] of [[-0.62, 0.16], [0.60, -0.10]]) g.tube([[x, 0.1, zd - 1.7], [x + lean, 1.1, zd - 1.72], [x + lean * 1.6, 2.1, zd - 1.7]], 0.045, mat.dark, { seg: 7 });
+  // A person, seen only against the light: one hand on the frame, weight on one leg.
+  at(-0.07, 0.06, zd - 0.50, () => {
+    const c = mat.clothDark, flat = (z, fn) => g.with([[1, 0, 0], [0, 1, 0], [0, 0, z], [0, 0, 0]], fn);
+    // a loose work jacket: hem, waist, chest, sloping shoulders, collar
+    flat(0.60, () => g.lathe([[0.0001, 0.70], [0.150, 0.70], [0.172, 0.73], [0.168, 0.84], [0.150, 0.98], [0.158, 1.12], [0.182, 1.25], [0.190, 1.32], [0.176, 1.375], [0.140, 1.415], [0.090, 1.445], [0.068, 1.475], [0.072, 1.515], [0.0001, 1.515]], 22, c));
+    g.with(X.mul(X.move(-0.012, 1.615, 0.02), X.rotZ(0.10)), () => {
+      g.lathe([[0.0001, -0.122], [0.036, -0.116], [0.058, -0.090], [0.072, -0.045], [0.078, 0.005], [0.080, 0.045], [0.070, 0.085], [0.046, 0.112], [0.0001, 0.122]], 18, c);
+      // hair that has not been cut for a long time
+      for (const [x, y, l, w] of [[-0.066, 0.045, 0.125, 0.020], [0.066, 0.05, 0.135, 0.021], [-0.045, 0.085, 0.10, 0.026], [0.046, 0.088, 0.11, 0.026], [0.0, 0.10, 0.03, 0.036]]) limb([[x * 0.6, y + 0.03, -0.02], [x * 1.16, y - l * 0.35, -0.03], [x * 1.10, y - l, -0.03]], [w, w, w * 0.4], c);
+    });
+    // trousers and boots
+    limb([[-0.078, 0.80, 0], [-0.086, 0.46, 0.02], [-0.092, 0.17, 0], [-0.094, 0.13, 0]], [0.088, 0.066, 0.060, 0.066], c);
+    limb([[0.078, 0.80, 0], [0.128, 0.47, 0.07], [0.142, 0.17, 0.03], [0.144, 0.13, 0.03]], [0.088, 0.066, 0.060, 0.066], c);
+    for (const [x, z] of [[-0.098, 0.03], [0.156, 0.06]]) limb([[x, 0.19, z - 0.03], [x, 0.08, z - 0.02], [x * 1.08, 0.02, z + 0.04]], [0.056, 0.060, 0.052], c);
+    // sleeves, cuffs and hands
+    limb([[-0.120, 1.350, 0], [-0.205, 1.262, 0.03], [-0.315, 1.145, 0.10], [-0.395, 1.26, 0.20], [-0.445, 1.36, 0.26]], [0.050, 0.060, 0.052, 0.046, 0.044], c);
+    limb([[0.120, 1.350, 0], [0.206, 1.24, 0.0], [0.248, 1.06, 0.01], [0.240, 0.90, 0.05], [0.234, 0.82, 0.07]], [0.050, 0.060, 0.052, 0.046, 0.044], c);
+    limb([[-0.445, 1.35, 0.26], [-0.470, 1.415, 0.275], [-0.482, 1.455, 0.28]], [0.028, 0.036, 0.024], c);
+    for (const [dx, dy] of [[-0.040, 0.050], [-0.020, 0.072], [0.004, 0.074], [0.026, 0.060], [0.044, 0.018]]) limb([[-0.476 + dx * 0.4, 1.44, 0.28], [-0.480 + dx, 1.45 + dy, 0.285]], [0.011, 0.008], c);
+    limb([[0.234, 0.83, 0.07], [0.232, 0.76, 0.08], [0.226, 0.69, 0.09], [0.222, 0.655, 0.095]], [0.027, 0.036, 0.026, 0.010], c);
+  });
+}
+// A soft shape along a path whose thickness changes on the way.
+function limb(path, radii, m) {
+  const K = 5, n = (path.length - 1) * K + 1, S = 10;
+  const mixAt = (list, i) => { const k = Math.min(list.length - 2, Math.floor(i / K)), t = i / K - k; return [list[k], list[k + 1], t]; };
+  const point = (i) => { const k = Math.min(path.length - 2, Math.floor(i / K)), t = i / K - k, q = (j) => path[Math.max(0, Math.min(path.length - 1, j))], [a, b, c, d] = [q(k - 1), q(k), q(k + 1), q(k + 2)]; return [0, 1, 2].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t)); };
+  const thick = (i) => { const [a, b, t] = mixAt(radii, i), e = Math.min(i, n - 1 - i); return (a + (b - a) * t * t * (3 - 2 * t)) * (e === 0 ? 0.02 : e === 1 ? 0.80 : 1); };
+  g.grid(n, S + 1, (i, j) => {
+    const p = point(i), t = V.norm(V.sub(point(Math.min(n - 1, i + 1)), point(Math.max(0, i - 1)))), side = V.norm(V.cross(t, [0, 0, 1])), up = V.cross(side, t), a = j / S * Math.PI * 2;
+    const d = V.add(V.mul(side, Math.cos(a)), V.mul(up, Math.sin(a)));
+    return { p: V.add(p, V.mul(d, thick(i))), n: d };
+  }, m, true);
 }
 
 // ---- crew jacket, left over the rail below the window ------------------------------------------
@@ -368,7 +414,10 @@ decal(X.mul(X.move(0, SCREEN.y, SCREEN.z), X.rotX(SCREEN.tilt), X.move(-0.02, -S
 decal(X.mul(X.move(GAUGE.x, 0.785, GAUGE.z), X.rotY(-22 * deg), X.move(0, 0, 0.0652)), 0.128, 0.032, T.reserve, [0.05, 0.06, 0.065]);
 decal(X.mul(X.move(-0.665, 0, -1.02), X.rotY(24 * deg), X.move(0, 0.79, 0.0853)), 0.2, 0.025, T.pressure);
 decal(X.mul(NOTE, X.move(0, 0.0052, 0.012), X.rotX(-90 * deg)), 0.108, 0.108, T.note, [0.04, 0.05, 0.10]);
-{ const zd = -2.4 - 0.12 - COR.n * COR.len; decal(X.mul(fr, X.move(0, 1.42, zd + 0.052)), 0.9, 0.225, T.four, [0.75, 0.76, 0.72]); }
+{ // The name of the deck is painted across both leaves, so it parts with them.
+  const zd = -2.4 - 0.12 - COR.n * COR.len, [u0, v0, u1, v1] = T.four, um = (u0 + u1) / 2;
+  d.curPart = 105; decal(X.mul(fr, X.move(-0.225, 1.42, zd + 0.052)), 0.45, 0.225, [u0, v0, um, v1], [0.75, 0.76, 0.72]);
+  d.curPart = 106; decal(X.mul(fr, X.move(0.225, 1.42, zd + 0.052)), 0.45, 0.225, [um, v0, u1, v1], [0.75, 0.76, 0.72]); d.curPart = 0; }
 
 // ---- light groups ---------------------------------------------------------------------------------
 const inF = (yaw, p) => X.pt(facet(yaw), p), dirF = (yaw, v) => X.dir(facet(yaw), v);

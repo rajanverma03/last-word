@@ -1,5 +1,7 @@
 # Phase 05.03. Player validation
 
+> **Withdrawn on 30 December 2026.** The studio decided to finish the game without the player sessions. None was ever held. This page is kept as a record, and `playtest.html` is no longer part of the game. See [Phase 07](../phase-07/01-the-end-of-the-story.md).
+
 **Status: pending. 0 of 5 sessions have results.** The studio has approved the five sessions. No observation sheet, recording or data from a session has been received, so there is nothing to report. This file contains no player feedback, because none exists yet.
 
 If the sessions have already been held, send the sheets and the copied data and this file will be filled in from them.

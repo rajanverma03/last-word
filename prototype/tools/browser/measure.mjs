@@ -1,8 +1,8 @@
 // Measures the production build in real Chrome and writes one JSON file.
-// Each frame-pacing run is the whole chapter, played once.
+// Each frame-pacing run is the whole game, played once, up to the open door.
 // Usage: node tools/browser/measure.mjs [output.json]     RETINA=1 plays only the 2x run.
 import { writeFileSync } from 'node:fs';
-import { launch, sleep, CHALLENGES } from './chrome.mjs';
+import { launch, sleep, CHALLENGES, SECOND, OPENED, SHUT } from './chrome.mjs';
 
 const OUT = process.argv[2] ?? 'performance.json', BASE = process.env.URL ?? 'http://localhost:4173/';
 const q = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
@@ -20,12 +20,11 @@ const HOOK = `(() => { const g = lastWord.chapter, h = g.handle.bind(g); g.handl
 async function start(b, query = '') { await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE }); await b.open(`${BASE}?debug${query}`); await b.evaluate(HOOK); await sleep(1500); }
 const metrics = async (b) => Object.fromEntries((await b.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
 
-/** Plays the chapter once at one typing speed. One word is five characters. */
+/** Plays the game once at one typing speed. One word is five characters. */
 async function play(b, wpm) {
   const gap = 60_000 / (wpm * 5);
   await b.press('x');
-  for (const id of CHALLENGES) { await b.step(id); await b.evaluate(`__m.marks.push(['${id}', __m.frames.length])`); await sleep(400); await b.solve(gap); }
-  await b.step('end'); await sleep(1000);
+  await b.whole(async (id) => { await b.evaluate(`__m.marks.push(['${id}', __m.frames.length])`); await sleep(400); await b.solve(gap); }); await sleep(1000);
 }
 async function run(b, wpm) {
   await b.send('Performance.enable'); await b.evaluate('Object.assign(__m, { frames: [], keys: [], core: [], events: [], long: [], marks: [], on: true })');
@@ -53,7 +52,7 @@ for (const mbps of process.env.RETINA ? [0] : [50, 50, 50, 0]) {
 save(); console.log(JSON.stringify(report.load));
 
 // 2. Frame pacing while typing.
-for (const [width, height, scale, wpm] of [[1920, 1080, 1, 40], [1920, 1080, 1, 80], [1920, 1080, 1, 120], [1440, 900, 1, 80], [1366, 768, 1, 80], [1920, 1080, 2, 80]].filter(([, , s]) => !process.env.RETINA || s === 2)) {
+for (const [width, height, scale, wpm] of [[1920, 1080, 1, 40], [1366, 768, 1, 120], [1920, 1080, 2, 80]].filter(([, , s]) => !process.env.RETINA || s === 2)) {
   const b = await launch({ width, height, scale }); await start(b);
   const r = { size: `${width}x${height}`, scale, ...(await run(b, wpm)), console: b.log.length };
   report.runs.push(r); save(); console.log(JSON.stringify(r)); await b.close();
@@ -61,5 +60,5 @@ for (const [width, height, scale, wpm] of [[1920, 1080, 1, 40], [1920, 1080, 1, 
 
 // 3. Memory over five replays of the whole typing part, after a forced clean-up each time.
 if (!process.env.RETINA) { const b = await launch(); await start(b); await b.press('x'); await b.send('Performance.enable'); await b.send('HeapProfiler.enable'); report.memory = [];
-  for (let i = 0; i <= 5; i++) { if (i) for (const id of ['reveal', ...CHALLENGES.slice(1), 'ending']) { await b.jump(id); await sleep(700); if (CHALLENGES.includes(id)) await b.solve(60); else await sleep(1500); } await b.send('HeapProfiler.collectGarbage'); report.memory.push({ replay: i, jsHeapMB: +((await metrics(b)).JSHeapUsedSize / 1e6).toFixed(2), wasmMB: +(await b.evaluate('(__m.mem?.buffer.byteLength ?? 0) / 1e6')).toFixed(2) }); }
+  for (let i = 0; i <= 5; i++) { if (i) for (const id of ['reveal', ...CHALLENGES.slice(1), 'ending', ...SECOND, 'slide', ...OPENED, 'dawn', ...SHUT, 'alone']) { await b.jump(id); await sleep(700); if ([...CHALLENGES, ...SECOND, ...OPENED, ...SHUT].includes(id)) await b.solve(60); else await sleep(1500); } await b.send('HeapProfiler.collectGarbage'); report.memory.push({ replay: i, jsHeapMB: +((await metrics(b)).JSHeapUsedSize / 1e6).toFixed(2), wasmMB: +(await b.evaluate('(__m.mem?.buffer.byteLength ?? 0) / 1e6')).toFixed(2) }); }
   save(); console.log(JSON.stringify(report.memory)); await b.close(); }

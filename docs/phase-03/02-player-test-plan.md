@@ -1,5 +1,7 @@
 # Phase 03.02. Player test plan
 
+> **Withdrawn on 30 December 2026.** The studio decided to finish the game without the player sessions. None was ever held. This page is kept as a record, and `playtest.html` is no longer part of the game. See [Phase 07](../phase-07/01-the-end-of-the-story.md).
+
 Five new players, one at a time, about 15 minutes each. The aim is to learn what a first-time player understands without help.
 
 **Status: ready to run. No session has taken place.**

@@ -11,6 +11,7 @@ export type GameEvent =
   | 'phraseStarted'
   | 'charAccepted'
   | 'charRejected'
+  | 'charHelped' // the other person typed a letter of the shared command
   | 'commandDone' // one of several commands on the same clock is finished
   | 'stageChanged'
   | 'succeeded'
@@ -28,6 +29,12 @@ export interface Beat {
   then?: readonly string[];
   /** Characters from this place on are not shown: the player has to know them. */
   hideFrom?: number;
+  /** Places of single characters that are not shown. */
+  gaps?: readonly number[];
+  /** A second command offered beside `phrase`. The first letter decides, so they must differ in it. */
+  or?: string;
+  /** Words of the command that the other person types. */
+  helped?: readonly string[];
   /** Each right letter puts this much time back, up to the full time. */
   gainMs?: number;
   /** Match upper and lower case exactly. Off by default. */
@@ -59,6 +66,15 @@ export interface Snapshot {
   masked: boolean;
   /** Characters from this place on are kept from the player. Infinity for none. */
   hideFrom: number;
+  gaps: readonly number[];
+  /** The other command, while neither has been begun. */
+  or: string;
+  /** Which of the two is being typed, 0 or 1. */
+  picked: number;
+  /** The next letter is the other person's to type. */
+  helped: boolean;
+  /** The last letter the other person typed. */
+  helpedChar: string;
   /** Time since the last typed character, or since the command appeared. */
   idleMs: number;
   accepted: number;

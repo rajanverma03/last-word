@@ -1,11 +1,12 @@
 // Decides every word and number on the ship's terminal, the keyboard lights and
 // the title cards. Pure: it turns the game's state into view model values and
 // knows neither Rive nor the browser.
-import { CHALLENGES } from '../content/awakening.ts';
+import { CHAPTERS, chapterOf, ENDINGS, TEXTS as CHALLENGES } from '../content/story.ts';
 import type { ChapterEvent, ChapterSnapshot } from '../core/chapter.ts';
 import { lineAt, wrapCommand } from '../core/wrap.ts';
 import { CHAR_PART, KEY_PART } from '../generated/keys.ts';
 import type { Menu } from '../ui/menu.ts';
+import type { Progress } from '../ui/progress.ts';
 import type { Settings } from '../ui/settings.ts';
 import { atmosphere } from './atmosphere.ts';
 
@@ -49,12 +50,18 @@ export class Terminal {
   private popY = 446;
   /** Totals of the commands finished in this run, for the last card. */
   private tally = { right: 0, wrong: 0, ms: 0, best: 0 };
+  private readonly progress: Progress;
+
+  constructor(progress: Progress = { at: '', chapters: 1, endings: [] }) {
+    this.progress = progress;
+  }
 
   /** Notes what happened. Returns the key a ghost pressed, or 0. */
   observe(events: readonly ChapterEvent[], s: ChapterSnapshot, calm = false): number {
     let ghost = 0;
     for (const e of events) {
-      if (e === 'charAccepted') {
+      if (e === 'charHelped') { ghost = this.lastKey = part(s.game.helpedChar); this.ghosts++; }
+      else if (e === 'charAccepted') {
         this.correct++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0; this.hint = '';
         this.tally.right++; this.tally.best = Math.max(this.tally.best, s.game.streak);
         // After the last letter of one of several commands, the next one is already up.
@@ -69,10 +76,10 @@ export class Terminal {
         this.place(s.game.phrase, s.game.index);
         if (!calm) this.shakeFlip = !this.shakeFlip;
         const want = Array.from(s.game.phrase)[s.game.index] ?? '';
-        this.hint = s.game.masked ? (CHALLENGES[s.id]?.clue ?? 'WRONG KEY') : `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
+        this.hint = s.game.or ? 'TYPE ONE OF THE TWO' : s.game.masked ? (CHALLENGES[s.id]?.clue ?? 'WRONG KEY') : `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
       } else if (e === 'phraseStarted' || e === 'stepStarted') {
         this.hint = '';
-        if (s.id === 'opening') this.tally = { right: 0, wrong: 0, ms: 0, best: 0 };
+        if (e === 'stepStarted' && CHAPTERS.some((c) => c.first === s.id)) this.tally = { right: 0, wrong: 0, ms: 0, best: 0 };
       } else if (e === 'commandDone') this.dones++;
       else if (e === 'succeeded') { this.dones++; this.tally.ms += s.game.typingMs; }
       else if (e === 'failed') this.knocks += s.id === 'scan' || s.id === 'contact' ? 1 : 0;
@@ -105,7 +112,7 @@ export class Terminal {
     const typing = s.kind === 'challenge' && g.phase !== 'failure';
     const failed = s.kind === 'challenge' && g.phase === 'failure';
     const id = held ? this.heldId(s) : s.id;
-    const screen = typing || held ? SCREEN.active : failed ? SCREEN.failure : s.kind !== 'story' || s.id === 'opening' || s.id === 'ending' ? SCREEN.message : s.id === 'startup' || s.id === 'falling' ? SCREEN.startup : SCREEN.story;
+    const screen = typing || held ? SCREEN.active : failed ? SCREEN.failure : s.kind !== 'story' || s.id === 'opening' || s.id === 'ending' ? SCREEN.message : s.id === 'startup' || s.id === 'falling' || s.id === 'cell' ? SCREEN.startup : SCREEN.story;
     const out: View = { ...atmosphere(s, settings.calm) };
 
     out.screen = screen;
@@ -138,11 +145,14 @@ export class Terminal {
     out.instruction = t?.instruction ?? 'TYPE COMMAND';
     out.one = two ? 0 : 1;
     out.two = two ? 1 : 0;
+    out.pick = g.or && typing ? 1 : 0;
+    for (const [i, words] of [g.phrase, g.or].entries()) { out[`pick${i + 1}a`] = g.or ? words[0]! : ''; out[`pick${i + 1}b`] = g.or ? words.slice(1) : ''; }
     out.done = own.slice(0, from).join('');
     out.next = from < own.length ? seen(own[from]!) : '';
     // Some characters are not shown, because the player has to know them.
-    out.rest = own.slice(from + 1).map((c, i) => (line.start + from + 1 + i >= g.hideFrom ? '?' : c)).join('');
+    out.rest = own.slice(from + 1).map((c, i) => (line.start + from + 1 + i >= g.hideFrom || g.gaps.includes(line.start + from + 1 + i) ? '?' : c)).join('');
     if (typing && g.masked) out.next = '?';
+    if (g.or && typing) out.next = out.rest = '';
     out.lineOf = two ? `LINE ${at + 1} OF ${lines.length}` : '';
     // The line being typed stays in one place on the way down, and the finished
     // or coming line sits beside it. Letters keep their size and never move.
@@ -157,8 +167,8 @@ export class Terminal {
     out.left = t?.left || 'TIME LEFT';
     out.timeText = (Math.ceil(g.remainingMs / 100) / 10).toFixed(1);
     const live = typing && !s.paused;
-    out.nextKey = live && !g.masked ? part(chars[g.index] ?? '') : 0;
-    out.nudge = live && g.idleMs > NUDGE_MS ? 1 : 0;
+    out.nextKey = live && !g.masked && !g.or && !g.helped ? part(chars[g.index] ?? '') : 0;
+    out.nudge = live && !g.or && g.idleMs > NUDGE_MS ? 1 : 0;
   }
 
   /** Story lines, words left by a person, failure text and the edges of the screen. */
@@ -199,8 +209,14 @@ export class Terminal {
   }
 
   private cards(out: View, s: ChapterSnapshot): void {
-    if (s.kind === 'title') Object.assign(out, { cardTop: 'VAYU STUDIO', cardTitle: 'LAST WORD', cardSub: 'CHAPTER 01   THE AWAKENING', cardA: 'PRESS ANY KEY TO BEGIN', cardB: '', cardFoot: 'ESC  SETTINGS          BEST WITH SOUND' });
-    else if (s.kind === 'end') Object.assign(out, { cardTop: 'CHAPTER 01 COMPLETE', cardTitle: 'THE AWAKENING', cardSub: this.result, cardA: 'THE NOTE SAYS DON\'T OPEN IT. THE VOICE SAYS DON\'T LEAVE.', cardB: 'WHICH ONE IS TELLING THE TRUTH?', cardFoot: 'CHAPTER 02 IS NOT READY YET          ENTER  PLAY AGAIN' });
+    const { chapters, endings } = this.progress, at = this.progress.at === CHAPTERS[0].first ? '' : this.progress.at, card = { cardTop: 'VAYU STUDIO', cardTitle: 'LAST WORD', cardFoot: 'ESC  SETTINGS          BEST WITH SOUND' };
+    if (s.kind === 'title') {
+      const here = CHAPTERS[at ? chapterOf(at) : 0]!, choose = chapters > 1 ? CHAPTERS.map((c, i) => `${i + 1}   ${c.name}`).join('          ') : '1   START AGAIN';
+      Object.assign(out, card, { cardSub: `CHAPTER ${here.number}   ${here.name}`, cardA: at ? 'PRESS ANY KEY TO CONTINUE' : 'PRESS ANY KEY TO BEGIN', cardB: at || chapters > 1 ? choose : '' });
+    } else if (s.id in ENDINGS) {
+      Object.assign(out, { cardTop: 'THE END', cardTitle: 'LAST WORD', cardSub: this.result, cardA: `THE LAST WORD WAS ${ENDINGS[s.id]}.`, cardB: endings.length > 1 ? 'YOU HAVE HEARD BOTH.' : 'THERE IS ANOTHER ONE.', cardFoot: 'ENTER  CHOOSE AGAIN' });
+    }
+    else if (s.kind === 'end') Object.assign(out, { cardTop: 'CHAPTER 01 COMPLETE', cardTitle: 'THE AWAKENING', cardSub: this.result, cardA: 'THE NOTE SAYS DON\'T OPEN IT. THE VOICE SAYS DON\'T LEAVE.', cardB: 'WHICH ONE IS TELLING THE TRUTH?', cardFoot: 'ENTER  CHAPTER 02' });
   }
 
   /** The challenge that was just finished, for the moment its command stays up. */
@@ -209,4 +225,6 @@ export class Terminal {
   }
 }
 
-const HELD: Record<string, string> = { startup: 'wake', falling: 'lights', valve: 'oxygen', reveal: 'pump', scanned: 'scan', counted: 'count', warming: 'heat', answer: 'contact', logread: 'log', shared: 'share', open: 'line', ending: 'hold' };
+const HELD: Record<string, string> = { startup: 'wake', falling: 'lights', valve: 'oxygen', reveal: 'pump', scanned: 'scan', counted: 'count', warming: 'heat', answer: 'contact', logread: 'log', shared: 'share', open: 'line', ending: 'hold',
+  breach: 'power', held: 'vents', readit: 'ask', truth: 'repair', forgiven: 'memory', answered: 'call', jammed: 'choice', shut: 'choice', slide: 'lever', inside: 'grip', dawn: 'hello', fading: 'thanks', alone: 'goodbye' };
+

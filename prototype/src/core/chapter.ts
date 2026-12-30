@@ -18,8 +18,10 @@ export type Step =
   | { kind: 'title'; id: string }
   | { kind: 'story'; id: string; ms: number; entries: readonly Entry[]; canSkip?: boolean }
   // `loop` repeats for as long as the command is being typed
-  | { kind: 'challenge'; id: string; beat: Beat; message?: string; loop?: { ms: number; entries: readonly Entry[] } }
-  | { kind: 'end'; id: string };
+  | { kind: 'challenge'; id: string; beat: Beat; message?: string; loop?: { ms: number; entries: readonly Entry[] };
+      /** For a choice: the step each of the two commands leads to. */ to?: readonly [string, string] }
+  // `next` is where Enter leads. Without it the chapter starts again.
+  | { kind: 'end'; id: string; next?: string };
 
 export type ChapterEvent = GameEvent | Entry | 'stepStarted' | 'skipArmed';
 
@@ -70,9 +72,13 @@ export class Chapter {
   private scale = 0;
   private failedFor = 0;
   private deadline: boolean;
+  private readonly starts: readonly number[];
+  /** Steps that have been played to their end on this page. */
+  private readonly seen = new Set<string>();
 
-  constructor(steps: readonly Step[], options: { deadline?: boolean; from?: string } = {}) {
+  constructor(steps: readonly Step[], options: { deadline?: boolean; from?: string; starts?: readonly string[] } = {}) {
     this.steps = steps;
+    this.starts = options.starts?.map((id) => steps.findIndex((s) => s.id === id)) ?? [steps.findIndex((s) => s.kind !== 'title')];
     this.deadline = options.deadline ?? true;
     this.at = Math.max(0, steps.findIndex((s) => s.id === options.from));
     const first = steps.find((s) => s.kind === 'challenge');
@@ -97,7 +103,7 @@ export class Chapter {
       case 'title':
         return this.next(event.at, out);
       case 'end':
-        if (confirm && s.ms >= SKIP_MS) this.restart(event.at, out);
+        if (confirm && s.ms >= SKIP_MS) this.leave(event.at, out);
         return;
       case 'story':
         if (confirm) this.skip(event.at, out);
@@ -125,9 +131,23 @@ export class Chapter {
     out.push('resumed');
   }
 
-  /** Back to the first step after the title. */
+  /** Goes to a step by name: a chapter picked on the title, or a saved place. */
+  goTo(id: string, at: number, out: ChapterEvent[]): void {
+    const i = this.steps.findIndex((s) => s.id === id);
+    if (i < 0) return;
+    this.snapshot.message = '';
+    this.enter(i, at, out);
+  }
+
+  private leave(at: number, out: ChapterEvent[]): void {
+    const step = this.steps[this.at]!;
+    if (step.kind === 'end' && step.next) this.goTo(step.next, at, out);
+    else this.restart(at, out);
+  }
+
+  /** Back to the first step of this chapter. */
   restart(at: number, out: ChapterEvent[]): void {
-    const first = this.steps.findIndex((s) => s.kind !== 'title');
+    const first = this.starts.filter((i) => i <= this.at).at(-1) ?? this.starts[0]!;
     this.snapshot.message = '';
     this.enter(first, at, out);
   }
@@ -152,7 +172,7 @@ export class Chapter {
     }
     if (step.kind !== 'story') return;
     this.due(step.entries, s.ms, out);
-    if (s.ms >= step.ms) this.next(at, out);
+    if (s.ms >= step.ms) { this.seen.add(step.id); this.next(at, out); }
   }
 
   /** Shows every entry whose time has come. */
@@ -181,7 +201,11 @@ export class Chapter {
         s.failures++;
         this.failedFor = 0;
         s.offer = s.game.timed && s.failures >= OFFER_AFTER && this.scale < TIME_SCALES.length - 1;
-      } else if (e === 'succeeded') return this.next(at, out);
+      } else if (e === 'succeeded') {
+        const step = this.steps[this.at]!;
+        if (step.kind === 'challenge' && step.to) return this.enter(this.steps.findIndex((x) => x.id === step.to![s.game.picked]), at, out);
+        return this.next(at, out);
+      }
     }
   }
 
@@ -200,7 +224,7 @@ export class Chapter {
   /** The first Enter only asks. Nobody loses a scene to one stray press. */
   private skip(at: number, out: ChapterEvent[]): void {
     const s = this.snapshot, step = this.steps[this.at]!;
-    if (step.kind !== 'story' || (step.canSkip === false && s.finished === 0)) return;
+    if (step.kind !== 'story' || (step.canSkip === false && !this.seen.has(step.id))) return;
     if (s.skipArmed) return this.next(at, out);
     s.skipArmed = true;
     this.skipLeft = SKIP_MS;

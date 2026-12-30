@@ -1,7 +1,7 @@
 // Plays the built game in real Chrome and checks what a unit test cannot reach.
 // Run `npm run build && npm run preview`, then `npm run test:browser`.
 import assert from 'node:assert/strict';
-import { launch, sleep, STATE, CHAPTER, CHALLENGES, TIMED } from './chrome.mjs';
+import { launch, sleep, STATE, CHAPTER, CHALLENGES, TIMED, SECOND, OPENED, SHUT, SECOND_TIMED } from './chrome.mjs';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/', FILTER = process.argv[2] ?? '';
 const b = await launch({ width: 1440, height: 900 });
@@ -14,17 +14,23 @@ const blur = () => b.evaluate("window.dispatchEvent(new Event('blur'))");
 let failed = 0, passed = 0;
 const check = async (name, fn) => { if (!name.includes(FILTER)) return; try { await fn(); passed++; console.log(`ok    ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message.split('\n').slice(0, 6).join(' | ')}`); } };
 
-await check('the whole chapter, start to end, without a mistake', async () => {
+await check('the whole game, both chapters and both endings, without a mistake', async () => {
   await open(); assert.equal((await chapter()).id, 'title'); const t = Date.now(); await b.press('x');
   for (const id of CHALLENGES) { await b.step(id); await sleep(300); await b.solve(130); }
   await b.step('end'); const s = await chapter(); assert.equal(s.finished, 1);
   assert.match(await vm('cardTop', 'string'), /CHAPTER 01 COMPLETE/); assert.match(await spoken(), /complete/i);
-  console.log(`      took ${((Date.now() - t) / 1000).toFixed(0)} s`);
-  await sleep(2700); await b.press('Enter'); await b.step('opening');
+  console.log(`      Chapter 01 took ${((Date.now() - t) / 1000).toFixed(0)} s`);
+  await sleep(2700); const t2 = Date.now(); await b.press('Enter');
+  for (const id of [...SECOND, ...OPENED]) { await b.step(id); await sleep(300); await b.solve(130); }
+  await b.step('endHello'); console.log(`      Chapter 02 took ${((Date.now() - t2) / 1000).toFixed(0)} s`);
+  assert.match(await vm('cardA', 'string'), /HELLO/); assert.match(await vm('cardB', 'string'), /ANOTHER/);
+  await sleep(2700); await b.press('Enter'); await b.step('choice'); await sleep(300); await b.solve(130, 1);
+  for (const id of SHUT) { await b.step(id); await sleep(300); await b.solve(130); }
+  await b.step('endGoodbye'); assert.match(await vm('cardA', 'string'), /GOODBYE/); assert.match(await vm('cardB', 'string'), /BOTH/);
 });
 await check('every timed challenge can fail, retry and succeed', async () => {
-  for (const id of TIMED) {
-    await at(id, '&duration=2.5'); await b.press('z'); await b.phase('failure'); await sleep(450);
+  for (const id of [...TIMED, ...SECOND_TIMED]) {
+    await at(id, `&duration=${id === 'call' ? 4 : 2.5}`); await b.press('z'); await b.phase('failure'); await sleep(450);
     assert.equal(await vm('screen'), 4, id); await b.press('Enter'); await b.phase('active');
     const s = await state(); assert.deepEqual([s.index, s.rejected, s.stage], [0, 0, 'calm'], id);
     await b.solve(40); assert.notEqual((await chapter()).id, id);
@@ -42,6 +48,23 @@ await check('hidden numbers: shown as question marks, given away after two misse
   await at('count'); assert.deepEqual([await vm('next', 'string'), await vm('rest', 'string'), await vm('nextKey')], ['?', '??', 0]);
   await b.press('7'); assert.equal(await vm('hint', 'string'), 'COUNT AGAIN'); await b.press('7'); await sleep(60); assert.equal(await vm('next', 'string'), '2'); assert.ok(await vm('nextKey') > 0);
   await b.type('214', 60); assert.equal((await chapter()).id, 'counted');
+});
+await check('the choice: two commands, the first letter decides, two misses give it back', async () => {
+  await at('choice'); assert.deepEqual([await vm('pick'), await vm('pick1a', 'string'), await vm('pick2b', 'string'), await vm('nextKey')], [1, 'O', 'EAVE IT SHUT', 0]);
+  await b.press('l'); assert.deepEqual([await vm('pick'), await vm('done', 'string')], [0, 'L']); await b.press('z'); await b.press('z'); await sleep(60); assert.equal(await vm('pick'), 1); assert.equal((await chapter()).id, 'choice');
+  await b.solve(50); assert.equal((await chapter()).id, 'jammed');
+});
+await check('the other person types their words of the call', async () => {
+  await at('call'); await b.type('can ', 60); const g = await vm('ghosts'); assert.equal((await state()).helped, true); await b.press('z'); await b.until('!lastWord.game.helped', 4000);
+  const s = await state(); assert.deepEqual([s.index, s.accepted, s.rejected], [10, 4, 0]); assert.equal(await vm('ghosts') - g, 6);
+});
+await check('the Deck 04 door opens after the choice, and not before', async () => { await at('slide'); await sleep(2000); assert.equal(await vm('open'), 0); await sleep(1500); assert.equal(await vm('open'), 1); });
+await check('the game goes on where it was left, and a chapter can be chosen', async () => {
+  await open(); await b.press('x'); await b.step('wake'); await b.solve(60); await b.step('lights'); await b.open(`${BASE}?debug`);
+  assert.match(await vm('cardA', 'string'), /CONTINUE/); await b.press('x'); await sleep(100); assert.equal((await chapter()).id, 'lights');
+  await b.open(`${BASE}?debug`); await b.press('1'); await sleep(100); assert.equal((await chapter()).id, 'opening');
+  await b.evaluate("localStorage.setItem('last-word-progress', '{\"at\":\"\",\"chapters\":2,\"endings\":[]}')"); await b.open(`${BASE}?debug`); await b.press('2'); await sleep(100); assert.equal((await chapter()).id, 'cell');
+  await b.open(`${BASE}?debug&from=heat`); await sleep(200); assert.match(await b.evaluate("localStorage.getItem('last-word-progress')"), /cell/);
 });
 await check('letters put time back on the line', async () => { await at('hold'); await sleep(4000); const before = (await state()).remainingMs; await b.type('i am', 60); const after = (await state()).remainingMs; assert.ok(after > before + 2000 && after <= 10_000); });
 await check('mixed case and punctuation', async () => { await open("&phrase=DON'T%20OPEN%2004.%20/%20A-B"); await b.press('x'); await b.phase('active'); await b.type("dOn't open 04. / a-B", 50); assert.equal((await chapter()).id, 'end'); });

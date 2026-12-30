@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { AWAKENING, CHALLENGES, ENDING, practice, TALLY, withTime } from '../src/content/awakening.ts';
+import { AWAKENING, ENDING, practice, TALLY, withTime } from '../src/content/awakening.ts';
+import { STORY, TEXTS as CHALLENGES } from '../src/content/story.ts';
 import { REVEAL_MS } from '../src/core/game.ts';
 import type { Entry } from '../src/core/chapter.ts';
 import { CHAR_PART } from '../src/generated/keys.ts';
 import { announce } from '../src/ui/speech.ts';
-import { CHALLENGE_IDS, TIMED_IDS, player } from './helpers.ts';
+import { CHALLENGE_IDS, SECOND_TIMED, TIMED_IDS, player } from './helpers.ts';
 
 describe('chapter flow', () => {
   test('plays from the title to the end in the planned order', () => {
@@ -93,7 +94,7 @@ describe('new ways to type', () => {
 });
 
 describe('failure and retry', () => {
-  for (const id of TIMED_IDS) test(`${id}: time runs out, then Enter starts the same challenge clean`, () => {
+  for (const id of [...TIMED_IDS, ...SECOND_TIMED]) test(`${id}: time runs out, then Enter starts the same challenge clean`, () => {
     const p = player({ from: id }).begin().char(p0(id)).char('#').fail();
     assert.equal(p.s.failures, 1);
     p.enter();
@@ -102,7 +103,7 @@ describe('failure and retry', () => {
     p.solve();
     assert.notEqual(p.s.id, id);
   });
-  const p0 = (id: string) => { const s = AWAKENING.find((x) => x.id === id)!; return s.kind === 'challenge' ? s.beat.phrase[0]! : ''; };
+  const p0 = (id: string) => { const s = STORY.find((x) => x.id === id)!; return s.kind === 'challenge' ? s.beat.phrase[0]! : ''; };
 
   test('more time is offered after two failures, and Enter accepts it', () => {
     const p = player({ from: 'scan' }).begin().fail();
@@ -183,7 +184,7 @@ describe('story steps', () => {
   test('the ending cannot be skipped the first time', () => {
     const p = player({ from: 'ending' }).begin().wait(500).enter().enter();
     assert.equal(p.s.id, 'ending');
-    p.until('end').wait(3000).enter().until('wake').solve();
+    p.until('end'); p.goTo('opening').until('wake').solve();
     for (const id of CHALLENGE_IDS.slice(1)) { while (p.s.id !== id) p.enter().enter(); p.solve(); }
     p.enter().enter();
     assert.equal(p.s.id, 'end');
@@ -195,25 +196,25 @@ describe('story steps', () => {
     assert.equal(p.s.message, 'DO NOT');
     assert.equal(p.wait(7000).s.message, 'DO NOT LEAVE ME');
   });
-  test('the end screen restarts from the opening, not the title', () => {
+  test('the end screen leads into Chapter 02', () => {
     const p = player({ from: 'end' }).begin().enter();
     assert.equal(p.s.id, 'end', 'not at once');
     p.wait(2600).enter();
-    assert.deepEqual([p.s.id, p.s.message], ['opening', '']);
+    assert.deepEqual([p.s.id, p.s.message], ['cell', '']);
   });
 });
 
 describe('content', () => {
-  const entries = AWAKENING.flatMap((s) => (s.kind === 'story' ? s.entries.map((e) => [s, e] as const) : []));
+  const entries = STORY.flatMap((s) => (s.kind === 'story' ? s.entries.map((e) => [s, e] as const) : []));
   test('every letter to be typed, by either side, has a key in the model', () => {
-    const typed = AWAKENING.flatMap((s) => (s.kind === 'challenge' ? [s.beat.phrase, ...(s.beat.then ?? [])] : [])).join('') + entries.map(([, e]) => (e.do === 'key' ? e.char : '')).join('');
+    const typed = STORY.flatMap((s) => (s.kind === 'challenge' ? [s.beat.phrase, ...(s.beat.then ?? [])] : [])).join('') + entries.map(([, e]) => (e.do === 'key' ? e.char : '')).join('');
     for (const c of typed) assert.ok(CHAR_PART[c], `no key for "${c}"`);
   });
   test('entries are in time order and inside their step', () => {
-    for (const s of AWAKENING) if (s.kind === 'story') s.entries.reduce((last: number, e: Entry) => { assert.ok(e.at >= last && e.at < s.ms, `${s.id} at ${e.at}`); return e.at; }, 0);
+    for (const s of STORY) if (s.kind === 'story') s.entries.reduce((last: number, e: Entry) => { assert.ok(e.at >= last && e.at < s.ms, `${s.id} at ${e.at}`); return e.at; }, 0);
   });
   test('every challenge has its words, and time for 25 words a minute', () => {
-    for (const s of AWAKENING) if (s.kind === 'challenge') {
+    for (const s of STORY) if (s.kind === 'challenge') {
       assert.ok(CHALLENGES[s.id], s.id);
       const letters = [s.beat.phrase, ...(s.beat.then ?? [])].join('').length;
       if (s.beat.timeMs) assert.ok(s.beat.timeMs + letters * (s.beat.gainMs ?? 0) >= 1500 + letters * 480, s.id);
@@ -234,5 +235,5 @@ test('a screen reader hears every command, failure and message', () => {
   for (const id of CHALLENGE_IDS) { p.until(id); if (id === 'heat') p.fail().enter(); p.solve(); }
   p.until('end');
   const all = said.join('\n');
-  for (const words of ['Type: WAKE', 'Type: RESTORE OXYGEN. 18 seconds', 'CABIN OXYGEN: FALLING', 'UNKNOWN LIFE SIGN DETECTED', '1 PERSON', 'STATION 03 FROZEN', 'COLD', 'SHIFT 214', 'Type: KEEP LINE OPEN', 'Type the three numbers. 2 knocks, 1 knock, 4 knocks', 'then the shift number on the note', 'STILL THERE', 'Type: STAY WITH ME', 'DO NOT LEAVE ME', 'Chapter 01 complete']) assert.ok(all.includes(words), words);
+  for (const words of ['Type: WAKE', 'Type: RESTORE OXYGEN. 18 seconds', 'CABIN OXYGEN: FALLING', 'UNKNOWN LIFE SIGN DETECTED', '1 PERSON', 'STATION 03 FROZEN', 'COLD', 'SHIFT 214', 'Type: KEEP LINE OPEN', 'Type the three numbers. 2 knocks, 1 knock, 4 knocks', 'then the shift number on the note', 'STILL THERE', 'Type: STAY WITH ME', 'DO NOT LEAVE ME', 'Chapter 01 complete', 'Enter for chapter 02']) assert.ok(all.includes(words), words);
 });

@@ -28,6 +28,9 @@
 | Space | A normal required character, drawn with a visible marker when it is next |
 | Punctuation | Required exactly where it appears. Not used in the first phrase |
 | Wrong character | Does not advance. Breaks the streak, counts as an error, starts error feedback |
+| Two commands at once (Phase 07) | The first letter decides which one is typed. Two wrong keys in a row give the choice back, so nobody is held to a stray letter. No deadline |
+| Words typed by the other person (Phase 07) | Keys pressed meanwhile are neither right nor wrong. The clock keeps running |
+| Missing letters (Phase 07) | Shown as question marks, not lit. Two misses or 14 seconds give one away |
 | Backspace | Consumed and ignored during a phrase, because wrong characters are never inserted. No penalty |
 | Key repeat | `event.repeat` is ignored for matching |
 | Duplicate events | A second keydown for a held key without a keyup is ignored |

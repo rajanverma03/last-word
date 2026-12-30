@@ -39,8 +39,15 @@ shot(M.scan + 1.4, 1.2, KEYS2, [600, 590, 800]); shot(M.heat + 6.7, 1.4, WIDE, N
 T.shift = shot(M.answer + 1.75, 3.35, CLOSE, [640, 400, 620], { fadeIn: 0.25 }); T.note = shot(M.answer + 7.0, 1.6, [1060, 575, 620], [1110, 600, 500]);
 T.leave = shot(M.ending + 3.7, 6.2, NEAR, SCREEN, { fadeIn: 0.3 });
 T.door = shot(M.ending + 13.0, 4.0, WIDE, [240, 60, 1500]);
-T.end = at + 0.9; say(T.end, 5.6, 'LAST WORD', { size: 210, y: 440, track: 30, fadeIn: 0.12, fadeOut: 1.1, grow: 0.03 }); say(T.end + 0.7, 4.9, 'CHAPTER 01   THE AWAKENING', { size: 58, y: 620, track: 14, color: 'E8A33D', fadeOut: 1.1 });
-say(T.end + 2.1, 3.5, 'SOMEONE IS STILL TYPING.', { size: 40, y: 800, track: 8, fadeOut: 1.1 }); say(T.end + 2.1, 3.5, 'VAYU STUDIO', { size: 28, y: 985, track: 10, color: 'A9B7B4', fadeOut: 1.1 });
+T.cell = shot(M.cell + 0.7, 2.7, WIDE, NEAR, { fadeIn: 0.8 });
+T.power = shot(M.power + 0.6, 1.5, KEYS, KEYS2); shot(M.breach + 3.0, 2.4, NEAR, [330, 130, 1260]);
+shot(M.vents + 1.0, 1.7, KEYS2, [600, 590, 800]); shot(M.vents + 3.6, 1.5, SCREEN, CLOSE);
+T.hear = shot(M.held + 5.5, 3.6, CLOSE, [640, 400, 620], { fadeIn: 0.25 });
+shot(M.readit + 6.7, 1.7, NEAR, [330, 130, 1260]); T.call = shot(M.call + 0.8, 3.0, KEYS, KEYS2);
+T.choice = shot(M.choice + 0.5, 5.6, NEAR, CLOSE, { fadeIn: 0.3 });
+T.part = shot(M.slide + 2.7, 1.25, [560, 200, 1000], [640, 230, 880]); // the door begins to open, and the trailer stops there
+T.end = at + 0.9; say(T.end, 5.9, 'LAST WORD', { size: 230, y: 470, track: 32, fadeIn: 0.12, fadeOut: 1.1, grow: 0.03 });
+say(T.end + 1.4, 4.5, 'OPEN THE DOOR.  OR LEAVE IT SHUT.', { size: 52, y: 690, track: 9, color: 'E8A33D', fadeOut: 1.1 }); say(T.end + 2.4, 3.5, 'VAYU STUDIO', { size: 28, y: 985, track: 10, color: 'A9B7B4', fadeOut: 1.1 });
 const seconds = Math.ceil((T.end + 6.2) * 60) / 60;
 
 /* ---------- the sound ---------- */
@@ -74,6 +81,8 @@ rise(T.montage - 1.1, 1.1, 0.5); boom(T.montage, 0.8, 2.2);
 { let t = T.montage, k = 0; while (t < T.shift - 0.1) { bass(t, 0.2, [26, 26, 38, 26, 29, 26, 38, 27][k % 8], 0.27); if (k % 2) tick(t, 0.05, k % 4 === 1 ? 74 : 81); if (k % 8 === 0) beat(t, 0.7); t += 0.2; k++; } }
 pad(T.montage, T.shift - T.montage + 0.2, [38, 45, 50, 53, 56], 0.27, 0.6, 0.03); rise(T.shift - 2.4, 2.4, 0.6); boom(T.shift, 0.9, 3);
 pad(T.note - 0.2, 3.6, [38, 39, 50], 0.13, 0.5, 0.4); pad(T.leave + 1.2, 6.8, [26, 38, 50, 53], 0.13, 0.6, 0.2); // then only the room
+pad(T.cell, T.hear - T.cell + 0.4, [26, 38, 41, 50], 0.2, 0.4, 0.15); { let t = T.power, k = 0; while (t < T.hear - 0.2) { bass(t, 0.4, [26, 26, 29, 26, 31, 26, 29, 33][k % 8], 0.24); if (k % 2) tick(t, 0.045, 77); t += 0.4; k++; } }
+boom(T.hear, 0.7); pad(T.hear, T.choice - T.hear + 0.4, [34, 46, 53, 58], 0.2, 0.2, 0.2); for (let t = T.choice + 0.5; t < T.part - 0.5; t += 1.2) beat(t, 0.9); pad(T.choice, T.part - T.choice + 0.1, [33, 45, 50, 51], 0.2, 0.7, 0.02); rise(T.part - 2.6, 3.8, 0.6);
 boom(T.end, 1, 5); pad(T.end, 5.9, [26, 38, 45, 53, 57], 0.24, 0.02, 0.6); beat(T.end + 3.4, 0.7);
 // A small room around the music, from four echoes that feed themselves.
 for (const c of [0, 1]) { const x = music[c], wet = new Float32Array(N); for (const [d, g] of [[1687, 0.76], [2239, 0.73], [2903, 0.7], [3571, 0.67]]) { const D = d + c * 53, y = new Float32Array(N); let lp = 0; for (let i = 0; i < N; i++) { lp += ((i >= D ? y[i - D] : 0) - lp) * 0.45; y[i] = x[i] + lp * g; wet[i] += y[i] * 0.25; } } for (let i = 0; i < N; i++) x[i] = x[i] * 0.85 + wet[i] * 0.28; }

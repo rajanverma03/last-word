@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { hornEvery, keySound, levels, note, shots, stray, STREAK } from '../src/audio/mix.ts';
-import { AWAKENING, ENDING } from '../src/content/awakening.ts';
+import { ENDING } from '../src/content/awakening.ts';
+import { STORY } from '../src/content/story.ts';
 import { lineAt, wrapCommand } from '../src/core/wrap.ts';
 import { atmosphere } from '../src/presenters/atmosphere.ts';
 import { CHAIN_HOT, CHAIN_SHOWN, HOLD_MS, NUDGE_MS, Terminal } from '../src/presenters/terminal.ts';
@@ -134,7 +135,7 @@ describe('atmosphere', () => {
     p.wait(ENDING.dark - ENDING.bolt + 100); const a = atmosphere(p.s, false); assert.ok(a.bolt2 > 0 && a.bolt2 < 0.5); assert.equal(a.fade, 0);
   });
   test('reduced motion never turns or zooms during play, and cuts instead of moving', () => {
-    for (const s of AWAKENING) { const { p } = screen(s.id); p.watch(() => { const a = atmosphere(p.s, true); assert.equal(a.lookRate, 60); if (p.s.id !== 'ending' && p.s.id !== 'end') assert.deepEqual([a.yaw, a.pitch, a.zoom], [0, 0, 1]); }); p.wait(5000); }
+    for (const s of STORY) { const { p } = screen(s.id); p.watch(() => { const a = atmosphere(p.s, true); assert.equal(a.lookRate, 60); if (!['ending', 'end', 'slide'].includes(p.s.id)) assert.deepEqual([a.yaw, a.pitch, a.zoom], [0, 0, 1]); }); p.wait(5000); }
   });
 });
 

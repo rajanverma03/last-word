@@ -3,7 +3,7 @@
 // whether the mix is pleasant. That needs ears.
 // Usage: node tools/browser/listen.mjs [report.json]     Needs the preview running.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { launch, sleep, CHALLENGES, TIMED } from './chrome.mjs';
+import { launch, sleep, ALL_TIMED } from './chrome.mjs';
 
 const OUT = process.argv[2] ?? 'audio-check.json', BASE = process.env.URL ?? 'http://localhost:4173/', SR = 48_000;
 /** Taps the output after the limiter, and notes every sound with its audio time. */
@@ -65,10 +65,9 @@ if (process.argv[1]?.endsWith('listen.mjs')) {
     check('effects and ambience are separate', noFx > -60 && noAmb > -60, { withoutEffects: noFx, withoutAmbience: noAmb });
     await b.close(); }
 
-  // 3. The whole chapter, each timed challenge failed once
+  // 3. The whole game with both endings, each timed challenge failed once
   { const b = await open(''); await b.press('x');
-    for (const id of CHALLENGES) { await b.step(id); await sleep(500); if (TIMED.includes(id)) { await b.press('z'); await b.phase('failure', 60_000); await sleep(2600); await b.press('Enter'); await b.phase('active'); await sleep(300); } await b.solve(150); }
-    await b.step('end'); await sleep(4000);
+    const failed = new Set(); await b.whole(async (id, pick) => { await sleep(500); if (ALL_TIMED.includes(id) && !failed.has(id)) { failed.add(id); await b.press('z'); await b.phase('failure', 60_000); await sleep(2600); await b.press('Enter'); await b.phase('active'); await sleep(300); } await b.solve(150, pick); }, { both: true, cards: 5000 }); await sleep(4000);
     const loops = await b.evaluate('lastWord.audio.loops.size'), rec = await recording(b), quiet = []; let clipped = 0; for (const c of [rec.l, rec.r]) for (const v of c) if (Math.abs(v) >= 0.999) clipped++;
     const from = Math.round((rec.events.find((e) => e[3] === 'wake')[0] + 1) * SR) - rec.first; for (let i = from, run = 0; i + 4800 < rec.l.length; i += 4800) { run = rms(rec.l, i, 4800) < 0.0004 ? run + 1 : 0; if (run === 5) quiet.push(+((i + rec.first) / SR).toFixed(1)); }
     const drift = rec.events.map((e) => e[1] / 1000 - e[0]), first = drift.slice(20, 60), last = drift.slice(-40), mean = (v) => v.reduce((p, c) => p + c, 0) / v.length;

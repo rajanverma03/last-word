@@ -2,6 +2,7 @@
 // cold and the camera. It reads the chapter and returns targets; room.as eases
 // toward them. Pure, so every mood can be tested without a renderer.
 import { AWAKENING, ENDING } from '../content/awakening.ts';
+import { ALONE_DARK, DAWN_DARK, DOOR } from '../content/deck04.ts';
 import type { ChapterSnapshot } from '../core/chapter.ts';
 
 /** 0 is off and 1 is the normal full value, unless a line says otherwise. */
@@ -16,7 +17,9 @@ export interface Atmosphere {
   yaw: number; pitch: number; zoom: number;
   /** How quickly the view turns. Very high means a cut. */
   lookRate: number;
-  bolt1: number; bolt2: number; fade: number; card: number;
+  bolt1: number; bolt2: number;
+  /** How far the leaves of the Deck 04 door are apart. */
+  open: number; fade: number; card: number;
 }
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -41,7 +44,7 @@ function asleep(): Atmosphere {
   return {
     emergency: 0.42, beacon: 0, over: 0.05, warmth: 0, screenLight: 0.55, fan: 0.35, fanLight: 0.35, level: 1, frost: 0.10, glass: 0, chill: 0.15,
     door: 0.05, back: 0.25, health: 0, danger: 0, alarm: 0, lost: 0, cor1: 0.55, cor2: 0.8, cor3: 0.8, cor4: 0.8,
-    yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, fade: 1, card: 0,
+    yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, open: 0, fade: 1, card: 0,
   };
 }
 const corridor = (a: Atmosphere, l1: number, l2 = l1, l3 = l1, l4 = l1) => { a.cor1 = l1; a.cor2 = l2; a.cor3 = l3; a.cor4 = l4; };
@@ -222,7 +225,110 @@ const MOODS: Record<string, Mood> = {
     if (ms >= ENDING.dark) { a.fade = 0; a.door = 0; a.cor4 = 0; a.screenLight = 0; }
   },
   end(a) { MOODS.ending!(a, undefined as never, { ms: 1e9, danger: 0, tense: 0, critical: 0, done: 0, lost: false }); a.card = 1; a.lookRate = 60; },
+
+  // ---- Chapter 02 ----
+  // It begins where the first chapter went dark: at the door, with one bolt left.
+  cell(a, _s, { ms }) {
+    after(a); dark(a); a.fade = smooth(300, 2400, ms); a.screenLight = ms < 2700 ? 0.05 : 0.8; a.level = 0.60;
+    a.door = 1.1 * smooth(300, 1500, ms); a.cor4 = 0.3;
+    if (ms < 5600 || ms < 100) { if (ms < 2300) look(a, DOOR_LOOK.yaw, DOOR_LOOK.pitch, DOOR_LOOK.zoom, 60); else look(a, 0, 0, 1, 1.2); }
+  },
+  power(a, _s, { done }) {
+    after(a); dark(a); a.level = 0.60; a.door = 0.6; a.back = 0.3 + 0.2 * done; a.screenLight = 0.85 + 0.15 * done; a.fan = 0.05 + 0.6 * done; a.fanLight = 0.7 * done;
+    a.emergency = 0.10 + 0.35 * done; a.over = done >= 0.7 ? 0.42 : 0.05; corridor(a, done >= 0.33 ? 0.8 : 0, done >= 0.55 ? 0.8 : 0, done >= 0.75 ? 0.8 : 0, done >= 1 ? 1 : 0.2);
+  },
+  breach(a, _s, { ms }) {
+    after(a); lit(a); const loss = smooth(7300, 9000, ms); a.level = 0.60 - 0.10 * loss; a.door = 1.4; a.frost = 0.2 + 0.2 * loss; a.emergency = 0.2 + 0.3 * loss;
+    if (ms > 2000 && ms < 6600) look(a, 0.20, 0.06, 1.35, 1.1);
+  },
+  // The column falls until a vent is shut. Each one that shuts gives the room its breath back.
+  vents(a, s, { danger, critical, lost }) {
+    after(a); lit(a); const air = overall(s);
+    a.level = lost ? 0.05 : 0.50 - 0.34 * danger * (1 - 0.6 * air); a.frost = 0.40 + 0.45 * danger - 0.25 * air; a.chill = 0.2 + 0.5 * danger; a.emergency = 0.45 + 0.35 * danger; a.beacon = critical * 0.6;
+    a.over = 0.40 - 0.2 * danger; a.fan = 1.5 - 1.1 * air; a.fanLight = 0.6; corridor(a, 0.7, 0.6, 0.5 * (1 - danger), 0.4 * (1 - danger));
+  },
+  held(a, _s, { ms }) {
+    after(a); lit(a); const hush = smooth(4600, 6000, ms); a.health = 0.7 * (1 - hush); a.over = mix(0.7, 0.26, hush); a.level = 0.48; a.back = 0.35; a.door = mix(0.7, 1.4, hush); a.fan = mix(0.8, 0.35, hush); corridor(a, 0.4, 0.4, 0.4, 0.7);
+  },
+  ask(a, _s, { danger, done, lost }) {
+    after(a); near(a); a.over = 0.26 - 0.1 * danger; a.door = 0.4 + 1.2 * done; a.chill = 0.15 + 0.25 * danger;
+    if (lost) { a.door = 0.05; corridor(a, 0.2, 0.1, 0.05, 0); }
+  },
+  readit(a, _s, { ms }) {
+    after(a); near(a);
+    if (ms >= 6000 && ms < 8700) { look(a, 0.36, -0.30, 2.3, 1.7); a.over = 0.55; } else if (ms >= 6000) a.lookRate = 1.7;
+  },
+  repair(a, _s, { done }) { after(a); near(a); a.over = 0.40; a.back = 0.4 + 0.2 * done; a.door = 0.6 + 0.8 * done; },
+  // Their words come closer and the room falls away, until the ship speaks again.
+  truth(a, _s, { ms }) {
+    after(a); near(a); const close = smooth(2600, 5000, ms) * (1 - smooth(13_900, 14_300, ms));
+    a.over = 0.32 * (1 - 0.7 * close); a.back = 0.32 - 0.14 * close; a.fan = 0.42 - 0.25 * close; a.door = 1.0 - 0.4 * close;
+    if (ms > 2800 && ms < 13_700) look(a, 0, 0.012, 1.16, 0.35);
+    if (ms >= 17_800) { a.over = 0.10; a.door = 1.6; corridor(a, 0.05, 0.1, 0.3, 0.9); }
+  },
+  memory(a, _s, { done }) { after(a); near(a); a.over = 0.10 + 0.2 * done; a.warmth = 0.7 * done; a.door = 1.6; corridor(a, 0.1, 0.15, 0.3, 0.9); },
+  forgiven(a, _s, { ms }) { after(a); near(a); a.warmth = 0.8; a.door = 1.4; if (ms >= 7700) { a.over = 0.10; a.fan = 0.15; a.fanLight = 0.2; a.emergency = 0.35; corridor(a, 0.2, 0.1, 0, 0.3); } },
+  // The call takes the last of the cell. The column of light in the corridor is what is left.
+  call(a, s, { danger, critical, lost }) {
+    after(a); near(a); const sent = overall(s);
+    a.over = 0.22 * (1 - danger); a.emergency = 0.22 + 0.25 * critical; a.fan = 0.3 * (1 - danger); a.fanLight = 0.3 * (1 - danger); a.door = 0.6 + 1.0 * sent; a.back = 0.55; corridor(a, 0.5 * (1 - danger), 0.4 * (1 - danger), 0.3, 0.3 + 0.7 * sent);
+    if (lost) { a.over = 0; a.fan = 0; corridor(a, 0); a.screenLight = 0.5; }
+  },
+  answered(a, _s, { ms }) { after(a); near(a); const joy = smooth(300, 1800, ms) * (1 - smooth(4600, 6200, ms)); a.health = joy; a.over = 0.22 + 0.6 * joy; a.fan = 0.4 + 0.6 * joy; a.level = 0.46; corridor(a, 0.3 + 0.6 * joy, 0.3 + 0.6 * joy, 0.3 + 0.6 * joy, 0.7); a.door = 1.4; },
+  // Nothing hurries this one. The room waits.
+  choice(a, s) { after(a); near(a); a.fan = 0.2; a.over = 0.24; a.back = 0.4; a.level = 0.46; corridor(a, 0.15, 0.2, 0.4, 0.8); a.door = 1.6; if (!s.game.or && s.game.picked) { a.door = 0.7; a.cor4 = 0.3; } },
+  jammed(a, _s, { ms }) { after(a); near(a); a.door = 1.9; corridor(a, 0.3, 0.5, 0.8, 1.2); a.emergency = 0.15; if (ms > 700) look(a, DOOR_LOOK.yaw, DOOR_LOOK.pitch, DOOR_LOOK.zoom, 1.6); if (ms > 3500) look(a, 0, 0, 1, 2.2); },
+  lever(a, s, { danger, critical, lost }) {
+    after(a); near(a); const free = overall(s); a.door = 1.4 + 0.5 * free; a.bolt2 = lost ? 0.32 : 0.32 + 0.5 * free; a.emergency = 0.25 + 0.3 * danger; a.beacon = critical * 0.4; a.level = 0.46; corridor(a, 0.3 + 0.3 * free, 0.4 + 0.4 * free, 0.6 + 0.4 * free, 0.8 + 0.4 * free);
+  },
+  slide(a, _s, { ms }) {
+    after(a); near(a); a.bolt2 = ms >= DOOR.bolt ? 1 : 0.82; a.open = ms >= DOOR.open ? 1 : 0; a.door = 1.6 - 1.2 * a.open; const dim = 1 - 0.75 * a.open; corridor(a, 0.3 * dim, 0.4 * dim, 0.5 * dim, 0.6 * dim); a.over *= 1 - 0.4 * a.open;
+    const wind = smooth(DOOR.wind, DOOR.wind + 2500, ms); a.level = 0.46 - 0.10 * wind; a.frost = 0.25 + 0.4 * wind; a.chill = 0.2 + 0.5 * wind; a.fan = 0.4 + 1.6 * wind; a.emergency = 0.15 + 0.3 * wind;
+    if (ms > 300 && ms < 7000) look(a, DOOR_LOOK.yaw, DOOR_LOOK.pitch, DOOR_LOOK.zoom, 1.6);
+    if (ms >= 7000) a.lookRate = 1.6;
+  },
+  // Every letter pulls them a step nearer, and the open door pulls back.
+  grip(a, s, { danger, lost }) {
+    after(a); near(a); a.bolt2 = 1; a.open = lost ? 0.6 : 1; a.door = 0.4; a.level = 0.36 - 0.24 * danger; a.frost = 0.5 + 0.4 * danger; a.chill = 0.5 + 0.3 * danger; a.fan = 2; a.emergency = 0.3 + 0.4 * danger; a.back = 0.55;
+    corridor(a, 0.12 + 0.3 * overall(s), 0.1, 0.1, 0.1); a.over = 0.18; if (lost) a.level = 0.04;
+  },
+  inside(a, _s, { ms }) {
+    after(a); near(a); const calm = smooth(600, 3500, ms), hush = smooth(6600, 9000, ms); a.bolt2 = 1 - smooth(1200, 1800, ms); a.bolt1 = a.bolt2; a.level = 0.30; a.warmth = calm; a.over = mix(0.2, 0.75, calm) * (1 - 0.55 * hush); a.frost = 0.5 - 0.4 * calm; a.chill = 0.4 * (1 - calm); a.fan = 0.6; a.fanLight = 0.7; a.emergency = 0.03;
+    a.door = 0.6; corridor(a, 0.7, 0.6, 0.5, 0.4); a.back = 0.45;
+    if (ms > 200 && ms < 1500) look(a, 0.20, 0.06, 1.35, 60);
+  },
+  hello(a, _s, { done }) { after(a); near(a); a.bolt1 = a.bolt2 = 0; a.level = 0.30; a.warmth = 1; a.over = 0.34 + 0.5 * done; a.frost = 0.1; a.chill = 0; a.fan = 0.6; a.fanLight = 0.7; a.door = 0.5; corridor(a, 0.5 + 0.3 * done); a.back = 0.5 + 0.3 * done; },
+  dawn(a, _s, { ms }) {
+    after(a); near(a); a.bolt1 = a.bolt2 = 0; const low = 1 - smooth(5300, 6300, ms); a.level = 0.03 + 0.97 * (1 - low); a.warmth = 0.8; a.chill = 0.2 * low; a.frost = 0.15; a.over = mix(1.2, 0.25, low); a.health = 1 - low; a.fan = mix(1.5, 0.15, low); a.fanLight = mix(1.3, 0.2, low); a.emergency = 0.12 * low; a.door = 0.6; corridor(a, mix(1.25, 0.2, low));
+    if (ms >= DAWN_DARK) a.fade = 0;
+  },
+  endHello(a) { after(a); a.bolt1 = a.bolt2 = 0; a.fade = 0; a.card = 1; a.lookRate = 60; },
+
+  shut(a, _s, { ms }) { after(a); near(a); a.bolt2 = 0; a.bolt1 = 0; a.level = 0.46; const cold = smooth(3000, 6000, ms); a.over = 0.3 - 0.14 * cold; a.door = 1.4; corridor(a, 0.2, 0.3, 0.5, 0.8); if (ms > 900 && ms < 2800) look(a, 0.20, 0.06, 1.35, 1.6); },
+  thanks(a, _s, { done }) { after(a); near(a); a.bolt1 = a.bolt2 = 0; a.over = 0.16; a.warmth = 0.5; a.level = 0.46; a.door = 1.4; a.back = 0.4 + 0.2 * done; corridor(a, 0.2, 0.3, 0.5, 0.8); },
+  // The knocks slow down, and the far lamp with them.
+  fading(a, _s, { ms }) { after(a); near(a); a.bolt1 = a.bolt2 = 0; const slow = smooth(1500, 7000, ms); a.over = 0.14; a.fan = 0.2; a.level = 0.46; a.door = 1.5 - 0.9 * slow; corridor(a, 0.2, 0.2, 0.35, 0.8 - 0.3 * slow); a.back = 0.3; if (ms > 900 && ms < 6800) look(a, 0.13, 0.04, 1.10); },
+  // Each letter lets one more light go.
+  goodbye(a, _s, { done }) { after(a); near(a); a.bolt1 = a.bolt2 = 0; const on = (at: number) => (done < at ? 1 : 0); a.over = 0.12; a.fan = 0.2; a.level = 0.46; a.back = 0.45; corridor(a, 0.4 * on(0.9), 0.4 * on(0.6), 0.45 * on(0.4), 0.5 * on(0.2)); a.door = 0.7 * (1 - done); },
+  alone(a, _s, { ms }) {
+    after(a); near(a); a.bolt1 = a.bolt2 = 0; const come = smooth(8000, 9600, ms); a.door = 0; corridor(a, 0.15 + 0.6 * come, 0.6 * come, 0.5 * come, 0); a.level = 0.44; a.over = 0.10 + 0.55 * come; a.health = 0.7 * come; a.fan = 0.25 + 0.6 * come; a.back = 0.2; a.chill = 0.35 * (1 - come);
+    if (ms < 4200) look(a, 0.13, 0.04, 1.10, 0.4);
+    if (ms >= ALONE_DARK) a.fade = 0;
+  },
+  endGoodbye(a) { after(a); a.bolt1 = a.bolt2 = 0; a.fade = 0; a.card = 1; a.lookRate = 60; },
 };
+
+const DOOR_LOOK = { yaw: 0.498, pitch: 0.135, zoom: 2.7 };
+/** Steps whose picture is the point: reduced motion cuts to the view instead of leaving it out. */
+const VIEWS = new Set(['ending', 'end', 'slide']);
+/** What the first chapter left behind: one bolt open, the other jammed part of the way. */
+function after(a: Atmosphere): void { a.bolt1 = 1; a.bolt2 = 0.32; }
+/** The backup cell runs the station. */
+function lit(a: Atmosphere): void {
+  a.over = 0.42; a.emergency = 0.30; a.fan = 0.65; a.fanLight = 0.7; a.back = 0.5; a.level = 0.60; a.door = 1.0; corridor(a, 0.8, 0.8, 0.8, 1.0);
+}
+/** Two people talking: one lamp here, one lamp there. */
+function near(a: Atmosphere): void { quiet(a); a.level = 0.47; }
 
 function dark(a: Atmosphere): void {
   a.emergency = 0.05; a.over = 0; a.screenLight = 0.62; a.fan = 0.2; a.fanLight = 0.03; a.back = 0.04; a.door = 0; a.frost = 0.22; a.chill = 0.35;
@@ -258,10 +364,10 @@ export function atmosphere(s: ChapterSnapshot, calm: boolean): Atmosphere {
   MOODS[s.id]?.(a, s, { ms: s.ms, danger, tense, critical, done: playing ? g.index / Math.max(1, Array.from(g.phrase).length) : 0, lost });
   if (lost) {
     a.lost = 1; a.danger = s.id === 'oxygen' ? 1 : 0.3; a.back = 0.08; a.beacon = s.id === 'oxygen' ? 0.34 : 0.2; a.emergency = 0.16; a.over = 0; a.chill = Math.max(a.chill, 0.9); a.screenLight = Math.min(a.screenLight, 0.85);
-    if (s.id !== 'line' && s.id !== 'hold') corridor(a, 0);
+    if (!['line', 'hold', 'grip'].includes(s.id)) corridor(a, 0);
     if (s.id === 'oxygen') a.frost = 1;
   }
   // Reduced motion: the view cuts to a gentler angle and never travels or zooms.
-  if (calm) { a.lookRate = 60; if (s.id !== 'ending' && s.id !== 'end') { a.yaw = 0; a.pitch = 0; a.zoom = 1; } }
+  if (calm) { a.lookRate = 60; if (!VIEWS.has(s.id)) { a.yaw = 0; a.pitch = 0; a.zoom = 1; } }
   return a;
 }

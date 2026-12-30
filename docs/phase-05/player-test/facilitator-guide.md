@@ -1,5 +1,7 @@
 # Player test: facilitator guide, Chapter 01
 
+> **Withdrawn on 30 December 2026.** The studio decided to finish the game without the player sessions. None was ever held. This page is kept as a record, and `playtest.html` is no longer part of the game. See [Phase 07](../../phase-07/01-the-end-of-the-story.md).
+
 Updates the [Phase 03 plan](../../phase-03/02-player-test-plan.md) for the finished chapter. Where the two differ, use this one. Five new players, one at a time, about 20 minutes each.
 
 ## Before the first player
