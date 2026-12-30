@@ -6,7 +6,7 @@ import { SessionLog, type Round } from '../src/session-log.ts';
 
 test('playtest notes record first key, mistakes and result for each round', () => {
   const game = new Game({ phrase: 'A B', timeMs: 5000, bootMs: 1000 }), saved = new Map<number, Round>();
-  const log = new SessionLog('P1', 'A B', 0, (r) => saved.set(r.attempt, structuredClone(r)));
+  const log = new SessionLog('P1', 0, (r) => saved.set(r.attempt, structuredClone(r)));
   const send = (e: InputEvent) => { const out: GameEvent[] = []; game.handle(e, out); log.observe(out, game.snapshot, e.at); };
   const tick = (at: number) => { const out: GameEvent[] = []; for (let t = at - 1000; t <= at; t += 100) game.tick(t, out); log.observe(out, game.snapshot, at); };
   const key = (char: string, code: string, at: number) => send({ type: 'char', char, code, at });

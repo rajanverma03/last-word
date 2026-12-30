@@ -151,33 +151,39 @@ fn space(rd: vec3f, uv: vec2f) -> vec3f {
 
 // Frost on the window: feathered needles that grow in from the frame. Each cell
 // of a loose grid is one crystal with its own direction.
-fn crystals(p: vec2f) -> vec2f {
+fn fern(p: vec2f) -> f32 {
     let cell = floor(p); let f = fract(p);
-    var d1 = 9.0; var d2 = 9.0; var own = vec2f(0.0); var off = vec2f(0.0);
+    var best = 0.0;
     for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
         let g = vec2f(f32(x), f32(y)); let h = hash2(cell + g);
-        let r = g + h - f; let d = dot(r, r);
-        if (d < d1) { d2 = d1; d1 = d; own = h; off = r; } else if (d < d2) { d2 = d; }
+        let r = f - g - h; let a = h.x * 6.2832 + h.y * 3.0;
+        let q = vec2f(r.x * cos(a) - r.y * sin(a), r.x * sin(a) + r.y * cos(a));
+        // six arms, each with barbs that shorten toward its tip
+        let k = 1.0472; let ang = atan2(q.y, q.x); let len = length(q);
+        let m = abs(ang - k * round(ang / k)); let u1 = len * cos(m); let v1 = len * sin(m);
+        let size = 0.75 + 0.45 * h.y; let fade = smoothstep(size, size * 0.15, u1);
+        let spine = smoothstep(0.036, 0.006, v1) * fade;
+        let t = abs(fract((u1 - v1 * 0.62) * 7.5) - 0.5) * 2.0;
+        let barb = smoothstep(0.62, 0.95, t) * smoothstep(0.34, 0.02, v1 / max(0.12, size - u1 * 0.8)) * fade;
+        best = max(best, max(spine, barb * 0.75));
     } }
-    let a = own.x * 6.2832; let q = vec2f(off.x * cos(a) - off.y * sin(a), off.x * sin(a) + off.y * cos(a));
-    // a spine, with barbs leaving it at sixty degrees
-    let barb = abs(fract(abs(q.x) * 9.0 - abs(q.y) * 5.2) - 0.5) * 2.0;
-    let needle = smoothstep(0.55, 1.0, barb) * smoothstep(0.75, 0.0, abs(q.x)) + smoothstep(0.045, 0.0, abs(q.x)) * 0.9;
-    return vec2f(needle, sqrt(d2) - sqrt(d1));
+    return best;
 }
 fn ice(col: vec3f, uv: vec2f) -> vec3f {
     let w = uv * 2.0 - 1.0; let k = u.gauge.w;
     let edge = 1.0 - (1.0 - abs(w.x)) * (1.0 - abs(w.y)) * 1.25;
     let wander = textureSampleLevel(noiseTex, repeatSmp, uv * vec2f(1.1, 0.8), 1.0).xy - 0.5;
-    let big = crystals(uv * vec2f(9.0, 6.5) + wander * 1.4);
-    let small = crystals(uv * vec2f(23.0, 16.6) + wander * 2.0 + 7.0);
-    let reach = edge + wander.x * 0.45 + (big.x - 0.35) * 0.16 + (small.x - 0.35) * 0.06 - (1.10 - k * 1.28);
-    let film = smoothstep(0.0, 0.50, reach);
-    let rimLine = smoothstep(0.0, 0.03, reach) * smoothstep(0.10, 0.03, reach);
-    let grain = big.x * 0.55 + small.x * 0.40 + smoothstep(0.10, 0.0, big.y) * 0.35;
+    let fine = textureSampleLevel(noiseTex, repeatSmp, uv * vec2f(7.0, 5.0), 0.0).x - 0.5;
+    let p = uv * vec2f(1.38, 1.0);
+    let big = fern(p * 6.0 + wander * 0.5);
+    let small = fern(p * 15.0 + wander * 0.9 + 7.0);
+    // The ferns run ahead of the solid ice behind them.
+    let reach = edge + wander.x * 0.55 - (1.12 - k * 1.30);
+    let film = smoothstep(0.02, 0.42, reach + big * 0.10 + fine * 0.10);
+    let lace = clamp(big * smoothstep(-0.16, 0.10, reach) + small * 0.7 * smoothstep(-0.06, 0.16, reach), 0.0, 1.0);
     let light = vec3f(0.17, 0.25, 0.29) * (0.35 + u.cWindow.x) + u.cEmergency.rgb * 0.018 + u.cOverhead.rgb * 0.016;
-    let cover = clamp(film * (0.50 + grain * 0.75) + rimLine * 0.35, 0.0, 0.96);
-    return mix(col, light * (0.55 + grain * 1.55), cover);
+    let cover = clamp(film * (0.80 + fine * 0.5) + lace * 0.38, 0.0, 0.97);
+    return mix(col, light * (0.62 + fine * 0.55 * film + lace * 0.85), cover);
 }
 
 fn shade(i: VOut) -> vec4f {

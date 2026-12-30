@@ -67,4 +67,11 @@ describe('keyboard adapter', () => {
     const r = rig(); r.down('r', 'KeyR'); r.up('Meta', 'MetaLeft'); r.down('r', 'KeyR');
     assert.equal(chars(r.inputs), 'rr');
   });
+  test('arrow keys reach the settings and never the game', () => {
+    const r = rig(), arrows: string[] = [];
+    const pad = new KeyboardAdapter({ input: (e) => r.inputs.push(e), key() {}, releaseAll() {}, arrow: (d) => arrows.push(d) });
+    for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) pad.keydown(r.event(k, k));
+    assert.deepEqual(arrows, ['up', 'down', 'left', 'right']);
+    assert.equal(r.inputs.length, 0);
+  });
 });

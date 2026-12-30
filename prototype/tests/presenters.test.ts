@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { levels, shots } from '../src/audio/mix.ts';
+import { AWAKENING, ENDING } from '../src/content/awakening.ts';
+import { lineAt, wrapCommand } from '../src/core/wrap.ts';
+import { atmosphere } from '../src/presenters/atmosphere.ts';
+import { HOLD_MS, NUDGE_MS, Terminal } from '../src/presenters/terminal.ts';
+import { Menu } from '../src/ui/menu.ts';
+import { loadSettings, saveSettings, type Settings } from '../src/ui/settings.ts';
+import { readFileSync } from 'node:fs';
+import { CHALLENGE_IDS, player } from './helpers.ts';
+
+const SETTINGS: Settings = { sound: true, effects: 8, ambience: 7, deadline: true, calm: false };
+function screen(from: string, settings = { ...SETTINGS }) {
+  const p = player({ from }), t = new Terminal(), menu = new Menu(settings, () => true);
+  p.watch((e) => t.observe(e, p.s));
+  p.begin();
+  return { p, menu, settings, t, view: () => t.view(p.s, settings, menu) };
+}
+
+describe('long commands', () => {
+  test('up to 14 characters stay on one line', () => { for (const c of ['WAKE', 'RESTORE OXYGEN', 'KEEP LINE OPEN']) assert.equal(wrapCommand(c).length, 1); });
+  test('longer ones break between words and lose no character', () => {
+    const lines = wrapCommand('SEND HEAT TO STATION 03');
+    assert.deepEqual(lines, [{ start: 0, text: 'SEND HEAT TO ' }, { start: 13, text: 'STATION 03' }]);
+    for (const c of ['A VERY LONG COMMAND THAT NEEDS THREE LINES', 'SUPERCALIFRAGILISTIC WORD', 'EXACTLY FIFTEEN']) assert.equal(wrapCommand(c).map((l) => l.text).join(''), c);
+  });
+  test('the active line follows the typing, including the space that ends a line', () => {
+    const lines = wrapCommand('SEND HEAT TO STATION 03');
+    assert.deepEqual([0, 12, 13, 22, 23].map((i) => lineAt(lines, i)), [0, 0, 1, 1, 1]);
+  });
+  test('done, next and rest always add up to the line, at every position', () => {
+    for (const id of CHALLENGE_IDS) {
+      const { p, view } = screen(id);
+      while (p.s.kind === 'challenge') {
+        const v = view(), lines = wrapCommand(p.s.game.phrase), own = lines[lineAt(lines, p.s.game.index)]!.text;
+        assert.equal(`${v.done}${v.next === '·' ? ' ' : v.next}${v.rest}`, own);
+        assert.ok(own.length <= 14, own);
+        p.char(p.s.game.phrase[p.s.game.index]!);
+      }
+    }
+  });
+});
+
+describe('terminal', () => {
+  test('the finished command stays for a moment', () => {
+    const { p, view } = screen('oxygen');
+    p.solve();
+    assert.deepEqual([p.s.id, view().screen, view().done, view().next, view().title], ['reveal', 2, 'RESTORE OXYGEN', '', 'LIFE SUPPORT FAILURE']);
+    p.wait(HOLD_MS + 20);
+    assert.equal(view().screen, 3);
+  });
+  test('a wrong key says which one is wanted', () => {
+    const { p, view } = screen('oxygen');
+    p.char('z');
+    assert.equal(view().hint, 'WRONG KEY   PRESS R');
+    p.type('restore').char('z');
+    assert.equal(view().hint, 'WRONG KEY   PRESS SPACE');
+    p.char(' ');
+    assert.equal(view().hint, '');
+  });
+  test('the lit key is the next letter, and pulses harder after a while', () => {
+    const { p, view } = screen('wake');
+    const w = view().nextKey;
+    p.char('w');
+    assert.notEqual(view().nextKey, w);
+    assert.equal(view().nudge, 0);
+    p.wait(NUDGE_MS + 40);
+    assert.equal(view().nudge, 1);
+    p.char('a');
+    assert.equal(view().nudge, 0);
+  });
+  test('without a deadline there is no clock to see', () => { const { p, view } = screen('oxygen'); p.chapter.setDeadline(false); assert.equal(view().barShown, 0); });
+  test('sound off is written on the screen', () => { const { view, settings } = screen('oxygen'); settings.sound = false; assert.match(String(view().headRight), /SOUND OFF/); });
+  test('the menu is lit even in a dark scene', () => { const { menu, view } = screen('opening'); menu.show(true); assert.deepEqual([view().menu, view().screenLight, view().paused], [true, 1, false]); });
+  test('every value has a property in the Rive scene', () => {
+    const rml = readFileSync(new URL('../rive/last_word/scene.rml', import.meta.url), 'utf8');
+    for (const id of ['title', ...CHALLENGE_IDS, 'reveal', 'end']) { const { menu, view } = screen(id); menu.show(true); for (const name of Object.keys(view())) assert.ok(rml.includes(` name="${name}" id=`), name); }
+  });
+});
+
+describe('atmosphere', () => {
+  test('all values are finite and in range at every moment of a run', () => {
+    const { p, settings } = screen('title');
+    p.watch(() => { for (const calm of [false, true]) for (const [k, v] of Object.entries(atmosphere(p.s, calm))) assert.ok(Number.isFinite(v) && (k === 'pitch' || v >= 0) && (k === 'lookRate' || v <= 3), `${p.s.id} ${k} ${v}`); });
+    p.char('x');
+    for (const id of CHALLENGE_IDS) { p.until(id); if (id !== 'wake') p.fail().enter(); p.solve(); }
+    p.until('end').wait(1000);
+    assert.equal(settings.calm, false);
+  });
+  test('each letter of WAKE gives the room something back', () => {
+    const { p } = screen('wake'), seen: string[] = [];
+    let last = atmosphere(p.s, false);
+    for (const [c, name] of [['w', 'screenLight'], ['a', 'back'], ['k', 'emergency']] as const) { p.char(c); const now = atmosphere(p.s, false); if (now[name] > last[name]) seen.push(name); last = now; }
+    assert.deepEqual(seen, ['screenLight', 'back', 'emergency']);
+  });
+  test('the corridor dies from the door toward the player', () => {
+    const { p } = screen('oxygen'), off: number[] = [];
+    while (p.s.game.phase === 'active') { p.wait(100); const a = atmosphere(p.s, false); [a.cor1, a.cor2, a.cor3, a.cor4].forEach((v, i) => { if (v < 0.1 && !off.includes(i)) off.push(i); }); }
+    assert.deepEqual(off, [3, 2, 1, 0]);
+  });
+  test('the scan lights one lamp for each word', () => {
+    const { p } = screen('scan'), lit = () => { const a = atmosphere(p.s, false); return [a.cor1, a.cor2, a.cor3, a.cor4].filter((v) => v > 0.5).length; };
+    const counts = [lit()]; p.type('scan '); counts.push(lit()); p.type('deck '); counts.push(lit()); p.type('04'); counts.push(lit());
+    assert.deepEqual(counts, [0, 1, 2, 4]);
+  });
+  test('frost tells the time in the cold', () => { const { p } = screen('heat'), a = atmosphere(p.s, false).frost; p.wait(15_000); assert.ok(atmosphere(p.s, false).frost > a + 0.4); });
+  test('the line takes the light: corridor, then fan, then lamps', () => {
+    const { p } = screen('line'), order: string[] = [];
+    while (p.s.kind === 'challenge') { p.char(p.s.game.phrase[p.s.game.index]!); if (p.s.kind !== 'challenge') break; const a = atmosphere(p.s, false); for (const k of ['cor4', 'cor1', 'fan', 'over', 'emergency'] as const) if (a[k] < 0.02 && !order.includes(k)) order.push(k); }
+    assert.deepEqual(order, ['cor4', 'cor1', 'fan', 'over', 'emergency']);
+  });
+  test('one bolt opens fully, the second does not, then darkness', () => {
+    const { p } = screen('ending');
+    p.wait(ENDING.bolt + 100); assert.deepEqual([atmosphere(p.s, false).bolt1, atmosphere(p.s, false).bolt2], [1, 0]);
+    p.wait(ENDING.dark - ENDING.bolt + 100); const a = atmosphere(p.s, false); assert.ok(a.bolt2 > 0 && a.bolt2 < 0.5); assert.equal(a.fade, 0);
+  });
+  test('reduced motion never turns or zooms during play, and cuts instead of moving', () => {
+    for (const s of AWAKENING) { const { p } = screen(s.id); p.watch(() => { const a = atmosphere(p.s, true); assert.equal(a.lookRate, 60); if (p.s.id !== 'ending' && p.s.id !== 'end') assert.deepEqual([a.yaw, a.pitch, a.zoom], [0, 0, 1]); }); p.wait(5000); }
+  });
+});
+
+describe('menu and settings', () => {
+  test('up and down wrap, left and right change, the ends hold', () => {
+    const s = { ...SETTINGS }, m = new Menu(s, () => true); m.show(true);
+    m.press('up'); assert.equal(m.selected, 6);
+    m.press('down'); m.press('down'); m.press('down'); assert.equal(m.spoken, 'KEYS AND EFFECTS, 80%');
+    for (let i = 0; i < 5; i++) assert.equal(m.press('right'), 'changed');
+    assert.equal(s.effects, 10);
+    m.press('up'); m.press('confirm'); assert.equal(s.sound, false);
+  });
+  test('restart asks first, and moving away cancels', () => {
+    const m = new Menu({ ...SETTINGS }, () => true); m.show(true); m.press('up');
+    assert.equal(m.press('confirm'), 'moved'); m.press('up'); m.press('down');
+    assert.equal(m.press('confirm'), 'moved'); assert.equal(m.press('confirm'), 'restart'); assert.equal(m.open, false);
+  });
+  test('there is nothing to restart on the title', () => { const m = new Menu({ ...SETTINGS }, () => false); m.show(false); assert.deepEqual([m.count, m.heading, m.label(0)], [6, 'SETTINGS', 'BACK']); });
+  test('settings survive a visit, and damaged ones fall back', () => {
+    let kept: string | null = null; const box = { getItem: () => kept, setItem: (_: string, v: string) => { kept = v; } };
+    saveSettings({ ...SETTINGS, effects: 3, calm: true }, box); assert.deepEqual(loadSettings(SETTINGS, box), { ...SETTINGS, effects: 3, calm: true });
+    kept = '{"sound":"yes","effects":99,"calm":true}'; assert.deepEqual(loadSettings(SETTINGS, box), { ...SETTINGS, calm: true });
+    kept = 'not json'; assert.deepEqual(loadSettings(SETTINGS, box), SETTINGS);
+    assert.deepEqual(loadSettings(SETTINGS, { getItem() { throw new Error('blocked'); }, setItem() {} }), SETTINGS);
+  });
+});
+
+describe('sound', () => {
+  const index = JSON.parse(readFileSync(new URL('../public/audio/index.json', import.meta.url), 'utf8')) as { hits: Record<string, unknown> };
+  test('every sound asked for in a full run exists, and every cue has one', () => {
+    const { p } = screen('title'), silent = new Set<string>(); let n = 0;
+    p.watch((events) => { for (const e of events) { const list = shots(e, p.s, n++); for (const x of list) assert.ok(index.hits[x.name], x.name); if (typeof e === 'object' && !list.length) silent.add(JSON.stringify(e)); } });
+    p.char('x');
+    for (const id of CHALLENGE_IDS) { p.until(id); p.char('#'); if (id !== 'wake') p.fail().enter(); p.solve(); }
+    p.until('end');
+    assert.deepEqual([...silent], []);
+  });
+  test('two keys in a row never use the same take', () => { const { p } = screen('oxygen'); p.char('r'); assert.notEqual(shots('charAccepted', p.s, 4)[0]!.name, shots('charAccepted', p.s, 5)[0]!.name); });
+  test('pressure rises with the clock and stops when paused', () => {
+    const { p } = screen('oxygen'), room = { fan: 1, frost: 0, cor1: 1, cor2: 1, cor3: 1, cor4: 1 };
+    assert.equal(levels(p.s, room, false).tension, 0); p.wait(14_000); assert.ok(levels(p.s, room, false).tension > 0.4); assert.equal(levels(p.s, room, true).tension, 0);
+  });
+});

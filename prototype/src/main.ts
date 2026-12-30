@@ -1,84 +1,127 @@
-import { SynthAudio } from './audio/synth.ts';
-import { AWAKENING } from './content/awakening.ts';
-import { Game } from './core/game.ts';
+import { Soundscape } from './audio/soundscape.ts';
+import type { RoomState } from './audio/mix.ts';
+import { AWAKENING, CHALLENGES, practice, withTime } from './content/awakening.ts';
+import { Chapter, type ChapterEvent } from './core/chapter.ts';
 import type { GameEvent, InputEvent } from './core/types.ts';
 import { KeyboardAdapter } from './input/keyboard.ts';
 import { RiveBridge } from './presenters/rive-bridge.ts';
+import { Terminal } from './presenters/terminal.ts';
 import { SessionLog } from './session-log.ts';
+import { Menu, type Nav } from './ui/menu.ts';
+import { loadSettings, saveSettings } from './ui/settings.ts';
+import { announce } from './ui/speech.ts';
 
-// Review settings, all optional: ?duration=10  ?deadline=off  ?motion=reduced
-// ?sound=off  ?pixels=2000000  ?phrase=...  ?debug  ?player=P1 (playtest notes)
+// Review settings, all optional: ?from=scan (start at a step)  ?duration=10
+// ?deadline=off  ?motion=reduced  ?sound=off  ?pixels=2000000  ?phrase=...
+// ?debug  ?player=P1 (playtest notes)
 const query = new URLSearchParams(location.search);
 const seconds = Number(query.get('duration'));
-const beat = {
-  ...AWAKENING.beat,
-  phrase: query.get('phrase')?.trim() || AWAKENING.beat.phrase,
-  timeMs: query.get('deadline') === 'off' ? 0 : seconds > 0 ? seconds * 1000 : AWAKENING.beat.timeMs,
-};
-const calm = query.get('motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phrase = query.get('phrase')?.trim();
+let steps = phrase ? practice(phrase, 18_000) : AWAKENING;
+if (seconds > 0) steps = withTime(steps, seconds * 1000);
 
-const stage = document.querySelector<HTMLElement>('#stage')!;
-const notice = document.querySelector<HTMLElement>('#notice')!;
-const spoken = document.querySelector<HTMLElement>('#spoken')!;
+const box = (() => { try { return localStorage; } catch { return null; } })();
+const settings = loadSettings({ sound: true, effects: 8, ambience: 7, deadline: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }, box);
+if (query.get('deadline') === 'off') settings.deadline = false;
+if (query.get('motion') === 'reduced') settings.calm = true;
+if (query.get('sound') === 'off') settings.sound = false;
 
-const game = new Game(beat);
-const audio = query.get('sound') === 'off' ? null : new SynthAudio();
-const bridge = new RiveBridge(stage, { src: `${import.meta.env.BASE_URL}last_word.riv`, phrase: beat.phrase, text: AWAKENING.text, calm, pixelBudget: Number(query.get('pixels')) || undefined });
+const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const stage = find('#stage'), notice = find('#notice'), spoken = find('#spoken');
+const message = notice.querySelector('p')!, retry = notice.querySelector('button')!;
+
+const base = import.meta.env.BASE_URL;
+const chapter = new Chapter(steps, { deadline: settings.deadline, from: query.get('from') ?? undefined });
+const menu = new Menu(settings, () => chapter.snapshot.kind === 'story' || chapter.snapshot.kind === 'challenge');
+const terminal = new Terminal();
+const audio = new Soundscape(`${base}audio/`, settings);
+const bridge = new RiveBridge(stage, { src: `${base}last_word.riv`, pixelBudget: Number(query.get('pixels')) || undefined });
 const player = query.get('player')?.trim();
-const log = player ? new SessionLog(player, beat.phrase, performance.now()) : null;
-const events: GameEvent[] = [];
+const log = player ? new SessionLog(player, performance.now()) : null;
+const events: ChapterEvent[] = [];
 let live = false;
+let begun = false;
+let challenge = ''; // the last one played, for the playtest notes
 
 function publish(now: number): void {
-  bridge.present(game.snapshot, events, now);
+  const s = chapter.snapshot;
+  if (events.includes('paused') && !menu.open) menu.show(true); // focus loss, or Escape during play
+  const ghost = terminal.observe(events, s);
+  if (ghost) bridge.ghost(ghost, now);
+  const view = terminal.view(s, settings, menu);
+  bridge.present(view, now);
+  audio.update(events, s, view as unknown as RoomState, menu.open);
   if (events.length === 0) return;
-  audio?.play(events, game.snapshot);
-  log?.observe(events, game.snapshot, now);
-  speak();
+  if (s.kind === 'challenge') challenge = s.id;
+  log?.observe(events.filter((e) => typeof e === 'string' && e !== 'stepStarted' && e !== 'skipArmed') as GameEvent[], s.game, now, challenge);
+  const words = announce(events, s, CHALLENGES);
+  if (words && !menu.open) spoken.textContent = words;
   events.length = 0;
 }
 
-// The same information as the screen, for assistive technology.
-function speak(): void {
-  const t = AWAKENING.text;
-  for (const e of events) {
-    if (e === 'phraseStarted') spoken.textContent = `${t.title}. ${t.subtitle}. ${t.instruction}: ${beat.phrase}`;
-    else if (e === 'succeeded') spoken.textContent = `${t.success.join('. ')}. Press Enter to play again.`;
-    else if (e === 'failed') spoken.textContent = `${t.failure.join('. ')}. Press Enter to try again.`;
-    else if (e === 'paused') spoken.textContent = 'Paused. Press any key to continue.';
+function openMenu(at: number): void {
+  chapter.handle({ type: 'control', action: 'pause', at }, events);
+  menu.show(chapter.snapshot.paused);
+  audio.menu('moved');
+  spoken.textContent = `${menu.heading}. ${menu.spoken}. Use the arrow keys to choose and change, Enter to select, Escape to go back.`;
+}
+
+function pressMenu(nav: Nav, at: number): void {
+  const result = menu.press(nav);
+  if (result === 'none') return;
+  if (result === 'changed') {
+    chapter.setDeadline(settings.deadline);
+    audio.apply();
+    saveSettings(settings, box);
   }
+  audio.menu(result);
+  if (result === 'restart') chapter.restart(at, events);
+  else if (result === 'close') { chapter.resume(at, events); spoken.textContent = 'Continuing.'; }
+  else spoken.textContent = menu.spoken;
 }
 
 const keyboard = new KeyboardAdapter({
   input(event: InputEvent) {
     if (!live) return;
-    if (event.type !== 'focusLost') audio?.unlock();
-    game.handle(event, events);
+    if (event.type !== 'focusLost') audio.unlock();
+    if (event.type === 'control' && event.action === 'pause') {
+      if (menu.open) pressMenu('back', event.at); else openMenu(event.at);
+    } else if (menu.open) {
+      if (event.type === 'control') pressMenu('confirm', event.at);
+      else if (event.type === 'focusLost') chapter.handle(event, events);
+    } else chapter.handle(event, events);
     publish(event.at);
   },
-  key: (code, down) => bridge.key(code, down),
+  arrow(direction, at) {
+    if (!live || !menu.open) return;
+    pressMenu(direction, at);
+    publish(at);
+  },
+  key: (code, down) => { bridge.key(code, down); if (live && !down) audio.release(); },
   releaseAll: () => bridge.releaseAll(),
 });
 
 function frame(now: number): void {
   if (live) {
-    game.tick(now, events);
+    chapter.tick(now, events);
     publish(now);
   }
   requestAnimationFrame(frame);
 }
 
-function say(message: string, retry = false): void {
+function say(text: string, canRetry = false): void {
   notice.hidden = false;
-  notice.querySelector('p')!.textContent = message;
-  notice.querySelector('button')!.hidden = !retry;
+  notice.classList.toggle('busy', !canRetry);
+  message.textContent = text;
+  retry.hidden = !canRetry;
+  if (canRetry) retry.focus();
 }
 
 const nextFrame = () => new Promise<number>((r) => requestAnimationFrame(r));
 
 async function start(): Promise<void> {
-  say('Loading');
-  audio?.prepare();
+  say('Waking the station');
+  void audio.load(); // never waited for: the game is complete without sound
   for (let attempt = 0; ; attempt++) {
     try {
       await bridge.load(contextLost);
@@ -86,10 +129,10 @@ async function start(): Promise<void> {
     } catch (error) {
       console.error(error);
       if (attempt === 0) continue;
-      return say('The scene could not be loaded.', true);
+      return say('The scene could not be loaded. Check the connection and try again.', true);
     }
   }
-  publish(performance.now());
+  bridge.present(terminal.view(chapter.snapshot, settings, menu), performance.now());
   // Only visible time counts: browsers stop drawing hidden tabs, which is not a fault.
   let waited = 0, last = await nextFrame();
   while (!bridge.drawn) {
@@ -100,21 +143,26 @@ async function start(): Promise<void> {
   }
   performance.mark('playable');
   notice.hidden = true;
+  if (!begun) {
+    begun = true;
+    chapter.begin(performance.now(), events);
+    log?.ready(performance.now());
+  }
   live = true;
-  log?.ready(performance.now());
 }
 
 function contextLost(): void {
   live = false;
-  game.handle({ type: 'focusLost', at: performance.now() }, events); // stops the clock
+  chapter.handle({ type: 'focusLost', at: performance.now() }, events); // stops the clock
+  if (events.includes('paused') && !menu.open) menu.show(true);
   events.length = 0;
-  say('The graphics were reset. Rebuilding.');
+  say('The graphics were reset. Rebuilding');
   setTimeout(() => void start(), 300);
 }
 
-notice.querySelector('button')!.addEventListener('click', () => void start());
+retry.addEventListener('click', () => void start());
 new ResizeObserver(() => bridge.resize()).observe(stage);
-if (query.has('debug')) Object.assign(window, { lastWord: { game, bridge, audio } });
+if (query.has('debug')) Object.assign(window, { lastWord: { chapter, bridge, audio, menu, settings, terminal, get game() { return chapter.snapshot.game; } } });
 
 if (!document.createElement('canvas').getContext('webgl2')) say('LAST WORD needs WebGL 2. Please use a current version of Google Chrome on a computer.');
 else {

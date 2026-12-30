@@ -34,7 +34,7 @@ export const AWAKENING: readonly Step[] = [
   { kind: 'challenge', id: 'wake', message: 'DO NOT', beat: { phrase: 'WAKE', timeMs: 0, bootMs: 0 } },
   { kind: 'story', id: 'startup', ms: 4600, entries: [
     { at: 450, do: 'clear' },
-    line(700, 0, 'EMERGENCY POWER         ON'), line(1500, 1, 'CREW RESPONSE           NONE'), line(2500, 2, 'CABIN OXYGEN            FALLING'),
+    line(700, 0, 'EMERGENCY POWER\tON'), line(1500, 1, 'CREW RESPONSE\tNONE'), line(2500, 2, 'CABIN OXYGEN\tFALLING'),
   ] },
   { kind: 'challenge', id: 'oxygen', beat: { phrase: 'RESTORE OXYGEN', timeMs: 18_000, bootMs: 0 } },
   { kind: 'story', id: 'reveal', ms: 10_800, entries: [
@@ -57,7 +57,7 @@ export const AWAKENING: readonly Step[] = [
   { kind: 'challenge', id: 'line', beat: { phrase: 'BOOST SIGNAL', then: ['KEEP LINE OPEN'], timeMs: 18_000, bootMs: 0 } },
   { kind: 'story', id: 'ending', ms: 19_000, canSkip: false, entries: [
     cue(450, 'silence'), { at: 450, do: 'clear' }, { at: 1700, do: 'message', text: 'DO NOT' }, ...keys(' LEAVE ME', 4000, 640),
-    cue(ENDING.bolt, 'bolt'), cue(ENDING.second, 'boltStuck'), cue(ENDING.dark, 'lightsOut'),
+    cue(ENDING.door, 'door'), cue(ENDING.bolt, 'bolt'), cue(ENDING.second, 'boltStuck'), cue(ENDING.dark, 'lightsOut'),
   ] },
   { kind: 'end', id: 'end' },
 ];

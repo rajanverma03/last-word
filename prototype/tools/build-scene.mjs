@@ -84,9 +84,9 @@ const terminal = [
   // words left by a person: the opening, the reply and the ending share one place
   text(56, 196, 92, [{ color: C.white, of: 'message' }, { color: C.amber, of: 'cursor' }], { font: MONO, spacing: 0, name: 'Message' }),
   node(N.rows, 'Start-up', [
-    node(id(), 'Row 1', [label(60, 210, 48, C.teal, 'text1')], { of: 'line1' }),
-    node(id(), 'Row 2', [label(60, 290, 48, C.teal, 'text2')], { of: 'line2' }),
-    node(id(), 'Row 3', [label(60, 370, 48, C.amber, 'text3')], { of: 'line3' }),
+    node(id(), 'Row 1', [label(60, 210, 48, C.grey, 'text1'), label(520, 210, 48, C.teal, 'val1')], { of: 'line1' }),
+    node(id(), 'Row 2', [label(60, 290, 48, C.grey, 'text2'), label(520, 290, 48, C.teal, 'val2')], { of: 'line2' }),
+    node(id(), 'Row 3', [label(60, 370, 48, C.grey, 'text3'), label(520, 370, 48, C.amber, 'val3')], { of: 'line3' }),
   ], { opacity: 0 }),
   node(N.active, 'Active', [
     node(id(), 'One line', [

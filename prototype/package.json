@@ -1,7 +1,7 @@
 {
   "name": "last-word-prototype",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.4.0",
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
@@ -12,6 +12,9 @@
     "test:browser": "node tools/browser/check.mjs",
     "typecheck": "tsc --noEmit",
     "build:room": "node tools/build-room.mjs",
+    "build:scene": "node tools/build-scene.mjs",
+    "build:audio": "node tools/build-audio.mjs",
+    "stills": "node tools/stills.mjs",
     "build:rive": "node tools/build-rive.mjs"
   },
   "dependencies": { "@rive-app/webgl2": "2.61.0" },
