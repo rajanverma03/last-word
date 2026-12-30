@@ -52,16 +52,16 @@ On Escape: sound on or off, master volume, sound effects, ship ambience. They ar
 | Check | Result |
 |---|---|
 | The wrong-key sound is in the output after wrong keys only | Match 0.96 and 0.97 after wrong keys, 0.12 or less after right ones |
-| A key can be heard after | 6 to 9 ms |
+| A key can be heard after | 6 ms |
 | Sound off | Silence. On brings it back |
-| Master volume | 80% -18.2 dB, 30% -31.7 dB, 0% silence |
+| Master volume | 80% -18.2 dB, 30% -31.3 dB, 0% silence |
 | Effects and ambience are separate | Yes |
 | Loops playing | 8, one of each. No doubles |
-| Clipping | None. Highest peak -2.1 dB |
+| Clipping | None. Highest peak -1.8 dB |
 | Unintended silence of half a second | None |
-| Sounds at once | 12 at most, limit 28 |
-| Sound clock against game clock after 297 s | 0.6 ms apart |
-| Loudness of the whole run | -17.9 LUFS |
+| Sounds at once | 11 at most, limit 28 |
+| Sound clock against game clock after 297 s | 1 ms apart |
+| Loudness of the whole run | -18.0 LUFS |
 
 61 of the 64 single sounds were heard in that run. The other three are takes chosen at random or moments that did not come up.
 

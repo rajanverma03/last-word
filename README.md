@@ -6,9 +6,9 @@ You wake at a terminal on a station with no crew and little air. Typing is the o
 
 ## Status
 
-**Phase 04: Chapter 01, THE AWAKENING, is complete and ready for review.** It plays from the title to the end card, with six typed challenges. Chapter 02 has not been started, and no player session has been recorded yet.
+**Phase 05: Chapter 01, THE AWAKENING, is ready for release review.** It plays from the title to the end card with twelve typed challenges and complete sound. A clean scripted run lasts 3 min 10 s at 40 words a minute. The five player sessions are still pending, and Chapter 02 has not been started.
 
-See the [completion report](docs/phase-04/08-phase-04-completion-report.md).
+See the [completion report](docs/phase-05/08-phase-05-completion-report.md).
 
 ## Play
 
@@ -18,9 +18,13 @@ Needs Node 22.18 or newer and **Google Chrome on a desktop computer**. No other 
 cd prototype && npm install && npm run build && npm run preview
 ```
 
-Open http://localhost:4173 and press any key. Escape opens the settings. `npm run dev` starts the version for editing at http://localhost:5173.
+Open http://localhost:4173, turn the sound on and press any key. Escape opens the settings, including the volumes. `npm run dev` starts the version for editing at http://localhost:5173.
 
-To run a player session, open http://localhost:4173/playtest.html and follow the [test plan](docs/phase-03/02-player-test-plan.md).
+To run a player session, open http://localhost:4173/playtest.html and follow the [facilitator guide](docs/phase-05/player-test/facilitator-guide.md).
+
+## Videos
+
+The trailer and a full gameplay video are in `artifacts/phase-05/video/` on the studio's Mac. They are too large for git. [How they were made](docs/phase-05/04-video-production-and-editing.md).
 
 ## Read this
 
@@ -28,10 +32,12 @@ To run a player session, open http://localhost:4173/playtest.html and follow the
 |---|---|
 | What the chapter contains | [Story and gameplay](docs/phase-04/02-chapter-01-story-and-gameplay.md) |
 | How it is built | [Implementation](docs/phase-04/01-implementation-summary.md), [Rive and renderer](docs/phase-04/03-rive-and-renderer-integration.md), [sound and interface](docs/phase-04/04-audio-and-ui-implementation.md) |
-| How it was tested | [Test results](docs/phase-04/06-test-results.md) and [performance](docs/phase-04/05-performance-and-optimization.md) |
-| What is still open | [Known issues](docs/phase-04/07-known-issues-and-limitations.md) |
+| How it sounds | [Audio design](docs/phase-05/01-audio-design-and-implementation.md) |
+| How long it is, and why | [Length and pacing](docs/phase-05/02-gameplay-duration-and-pacing.md) |
+| How it was tested | [Chrome QA and performance](docs/phase-05/06-chrome-qa-and-performance.md) |
+| What is still open | [Known issues](docs/phase-05/07-known-issues-and-release-limitations.md) |
 | The Chapter 01 story | [Story proposal](docs/phase-03/05-the-awakening-story-proposal.md) |
-| The six challenges | [Gameplay structure](docs/phase-03/06-chapter-01-gameplay-structure.md) |
+| The six original challenges | [Gameplay structure](docs/phase-03/06-chapter-01-gameplay-structure.md) |
 | The production plan | [Roadmap](docs/phase-03/07-chapter-01-production-roadmap.md) and [risks](docs/phase-03/08-technical-risks-and-decisions.md) |
 | What Phase 02 proved | [Phase 02 summary](docs/phase-02/09-phase-02-summary.md) |
 | What Phase 01 concluded | [Phase 01 summary](docs/research/12-phase-01-summary.md) |

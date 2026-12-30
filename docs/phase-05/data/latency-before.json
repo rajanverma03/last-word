@@ -1,0 +1,203 @@
+{
+ "date": "2026-12-30T13:05:51.746Z",
+ "secondsPerCase": 20,
+ "cases": [
+  {
+   "name": "1080p 1x",
+   "page": "1920x1080",
+   "scale": 1,
+   "query": "",
+   "event": {
+    "n": 145,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 3488,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "MacBook 2x default",
+   "page": "1512x860",
+   "scale": 2,
+   "query": "",
+   "event": {
+    "n": 145,
+    "median": 32,
+    "p95": 48,
+    "p99": 56,
+    "max": 56
+   },
+   "frame": {
+    "n": 3479,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 17.2
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 2x default",
+   "page": "1920x1080",
+   "scale": 2,
+   "query": "",
+   "event": {
+    "n": 145,
+    "median": 32,
+    "p95": 56,
+    "p99": 56,
+    "max": 56
+   },
+   "frame": {
+    "n": 3475,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 17
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 2x 3.0M",
+   "page": "1920x1080",
+   "scale": 2,
+   "query": "&pixels=3000000",
+   "event": {
+    "n": 145,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 3487,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 2x 2.6M",
+   "page": "1920x1080",
+   "scale": 2,
+   "query": "&pixels=2600000",
+   "event": {
+    "n": 145,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 3486,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.5
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "1080p 2x 2.07M",
+   "page": "1920x1080",
+   "scale": 2,
+   "query": "&pixels=2073600",
+   "event": {
+    "n": 145,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 3489,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  },
+  {
+   "name": "MacBook 2x 2.6M",
+   "page": "1512x860",
+   "scale": 2,
+   "query": "&pixels=2600000",
+   "event": {
+    "n": 145,
+    "median": 24,
+    "p95": 32,
+    "p99": 32,
+    "max": 32
+   },
+   "frame": {
+    "n": 3488,
+    "median": 8.3,
+    "p95": 9.3,
+    "p99": 9.4,
+    "max": 9.4
+   },
+   "fps": 120,
+   "framesToChange": {
+    "n": 56,
+    "median": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1
+   }
+  }
+ ],
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+}

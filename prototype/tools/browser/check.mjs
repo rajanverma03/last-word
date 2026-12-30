@@ -70,7 +70,9 @@ await check('restart needs a second press, then starts the chapter again', async
 await check('settings open from the title without starting the game', async () => { await open(); await b.press('Escape'); await sleep(100); assert.equal(await vm('menu', 'boolean'), true); await b.press('Escape'); await sleep(100); assert.equal((await chapter()).id, 'title'); });
 await check('resize keeps state and sharpness', async () => {
   await at('oxygen'); await b.type('re', 60);
-  for (const [w, h, d] of [[1920, 1080, 1], [1366, 768, 1], [1000, 900, 2], [1440, 900, 1]]) { await b.size(w, h, d); await sleep(350); assert.deepEqual(await b.evaluate("(()=>{const c=document.querySelector('canvas');return [c.width,c.height]})()"), [w * d, h * d]); }
+  for (const [w, h, d] of [[1920, 1080, 1], [1366, 768, 1], [900, 800, 2], [1440, 900, 1]]) { await b.size(w, h, d); await sleep(350); assert.deepEqual(await b.evaluate("(()=>{const c=document.querySelector('canvas');return [c.width,c.height]})()"), [w * d, h * d]); }
+  // Above 3 million pixels the picture is drawn a little smaller, in the same shape.
+  await b.size(1920, 1080, 2); await sleep(350); const [cw, ch] = await b.evaluate("(()=>{const c=document.querySelector('canvas');return [c.width,c.height]})()"); assert.ok(cw * ch > 2.9e6 && cw * ch < 3.02e6 && Math.abs(cw / ch - 16 / 9) < 0.01, `${cw} x ${ch}`);
   assert.equal((await state()).index, 2);
 });
 await check('lost graphics: the clock stops, the scene is rebuilt, play goes on', async () => {

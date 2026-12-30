@@ -216,7 +216,7 @@ const MOODS: Record<string, Mood> = {
   ending(a, _s, { ms }) {
     a.emergency = 0; a.over = 0; a.fan = 0; a.fanLight = 0; a.frost = 0.3; a.chill = 0.5; a.level = SHARED - 0.13; corridor(a, 0); a.door = 0; a.back = 0.42;
     a.screenLight = ms < SILENCE ? 1 : 0.95;
-    if (ms >= ENDING.door) { a.door = 2.0; a.cor4 = 0.75; a.cor3 = 0.12; a.screenLight = 0.6; a.back = 0.12; look(a, 0.505, 0.135, 2.7, 1.1); }
+    if (ms >= ENDING.door) { a.door = 2.0; a.cor4 = 0.75; a.cor3 = 0.12; a.screenLight = 0.6; a.back = 0.12; look(a, 0.498, 0.135, 2.7, 1.1); }
     if (ms >= ENDING.bolt) a.bolt1 = 1;
     if (ms >= ENDING.second) a.bolt2 = 0.32;
     if (ms >= ENDING.dark) { a.fade = 0; a.door = 0; a.cor4 = 0; a.screenLight = 0; }

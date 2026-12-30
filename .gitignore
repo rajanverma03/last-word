@@ -1,3 +1,6 @@
 .DS_Store
 node_modules/
 dist/
+
+# Finished videos are large. They stay on this Mac, see docs/phase-05/04
+artifacts/

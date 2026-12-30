@@ -9,8 +9,9 @@ import type { View } from './terminal.ts';
 const MIN_HOLD_MS = 50;
 /** How long a key that nobody touched stays down. */
 const GHOST_HOLD_MS = 150;
-/** Most pixels the 3D scene is drawn at. Same value as the default in room.as. */
-const PIXEL_BUDGET = 3_700_000;
+/** Most pixels the canvas has. The scene draws at the canvas size, and room.as only
+ * has a higher limit of its own. 3.7 million missed the key response target on Retina. */
+const PIXEL_BUDGET = 3_000_000;
 
 RuntimeLoader.setWasmUrl(riveWasm); // served with the page, not from a CDN
 

@@ -1,10 +1,10 @@
 {
- "date": "2026-12-30T11:53:25.072Z",
+ "date": "2026-12-30T13:24:41.334Z",
  "checks": {
   "the wrong-key sound is in the output after wrong keys, and only then": {
    "ok": true,
    "detail": [
-    "charAccepted 0.12",
+    "charAccepted 0.11",
     "charRejected 0.96",
     "charAccepted 0.08",
     "charRejected 0.97",
@@ -24,7 +24,7 @@
   "a key is audible in the output within 25 ms": {
    "ok": true,
    "detail": [
-    8.8,
+    6.1,
     6.1,
     6.1,
     6.1,
@@ -36,21 +36,21 @@
    "detail": {
     "on": -18.2,
     "mute": -120,
-    "back": -18.4
+    "back": -18.3
    }
   },
   "master volume lowers everything, down to silence": {
    "ok": true,
    "detail": {
     "at80": -18.2,
-    "at30": -31.7,
+    "at30": -31.3,
     "at0": -120
    }
   },
   "effects and ambience are separate": {
    "ok": true,
    "detail": {
-    "withoutEffects": -25.3,
+    "withoutEffects": -25.1,
     "withoutAmbience": -19.4
    }
   },
@@ -61,7 +61,7 @@
   "no clipping": {
    "ok": true,
    "detail": {
-    "peakDb": -2.1,
+    "peakDb": -1.8,
     "clipped": 0
    }
   },
@@ -71,51 +71,51 @@
   },
   "never near the limit of 28 voices": {
    "ok": true,
-   "detail": 12
+   "detail": 11
   },
   "the audio clock and the game clock stay together": {
    "ok": true,
    "detail": {
-    "driftMs": 0.6,
+    "driftMs": 1,
     "overS": 297
    }
   }
  },
  "levels": {
   "opening": {
-   "lufs": -21.2,
-   "rmsDb": -21.6,
-   "peakDb": -4.1
+   "lufs": -21.3,
+   "rmsDb": -21.8,
+   "peakDb": -3.5
   },
   "wake": {
-   "lufs": -20.7,
+   "lufs": -20.5,
    "rmsDb": -22.5,
-   "peakDb": -2.5
+   "peakDb": -2.9
   },
   "startup": {
-   "lufs": -21.7,
+   "lufs": -23,
    "rmsDb": -23.8,
-   "peakDb": -2.1
+   "peakDb": -1.8
   },
   "lights": {
-   "lufs": -17.5,
-   "rmsDb": -19.9,
-   "peakDb": -2.5
+   "lufs": -17.2,
+   "rmsDb": -19.7,
+   "peakDb": -2.6
   },
   "falling": {
-   "lufs": -16.6,
-   "rmsDb": -20,
-   "peakDb": -3.1
+   "lufs": -17.5,
+   "rmsDb": -21.5,
+   "peakDb": -2.9
   },
   "oxygen": {
-   "lufs": -18.4,
+   "lufs": -18.6,
    "rmsDb": -20,
-   "peakDb": -2.6
+   "peakDb": -2.8
   },
   "valve": {
    "lufs": -18,
    "rmsDb": -20.4,
-   "peakDb": -2.6
+   "peakDb": -2.4
   },
   "pump": {
    "lufs": -17.9,
@@ -123,102 +123,102 @@
    "peakDb": -2.3
   },
   "reveal": {
-   "lufs": -16.6,
-   "rmsDb": -19.8,
-   "peakDb": -2.4
+   "lufs": -16.4,
+   "rmsDb": -19.5,
+   "peakDb": -3
   },
   "scan": {
-   "lufs": -17.6,
-   "rmsDb": -19,
-   "peakDb": -2.7
+   "lufs": -17.8,
+   "rmsDb": -19.4,
+   "peakDb": -2.5
   },
   "scanned": {
-   "lufs": -17,
-   "rmsDb": -20.9,
+   "lufs": -17.4,
+   "rmsDb": -20.3,
    "peakDb": -2.6
   },
   "knocks": {
-   "lufs": -15.2,
-   "rmsDb": -21.1,
-   "peakDb": -2.7
+   "lufs": -15.5,
+   "rmsDb": -20.6,
+   "peakDb": -2.9
   },
   "count": {
-   "lufs": -21,
-   "rmsDb": -21.8,
-   "peakDb": -3.6
+   "lufs": -21.1,
+   "rmsDb": -21.9,
+   "peakDb": -3.7
   },
   "counted": {
-   "lufs": -17.5,
-   "rmsDb": -19.5,
-   "peakDb": -3.6
+   "lufs": -17.6,
+   "rmsDb": -19.2,
+   "peakDb": -3.9
   },
   "heat": {
    "lufs": -18.7,
-   "rmsDb": -20,
+   "rmsDb": -19.9,
    "peakDb": -2.5
   },
   "warming": {
-   "lufs": -19.5,
-   "rmsDb": -20.3,
+   "lufs": -19.2,
+   "rmsDb": -20,
    "peakDb": -2.5
   },
   "contact": {
-   "lufs": -16.7,
-   "rmsDb": -18.3,
-   "peakDb": -2.2
+   "lufs": -16.8,
+   "rmsDb": -18.1,
+   "peakDb": -2.3
   },
   "answer": {
    "lufs": -20.6,
-   "rmsDb": -23,
+   "rmsDb": -23.2,
    "peakDb": -2.6
   },
   "log": {
    "lufs": -17.6,
-   "rmsDb": -20.1,
+   "rmsDb": -20.3,
    "peakDb": -2.8
   },
   "logread": {
-   "lufs": -22.3,
-   "rmsDb": -24.6,
-   "peakDb": -2.8
-  },
-  "share": {
-   "lufs": -17.1,
-   "rmsDb": -20,
+   "lufs": -22.1,
+   "rmsDb": -24.5,
    "peakDb": -2.7
   },
-  "shared": {
-   "lufs": -16.2,
-   "rmsDb": -18.4,
+  "share": {
+   "lufs": -16.9,
+   "rmsDb": -19.8,
    "peakDb": -2.5
   },
-  "line": {
-   "lufs": -18.2,
-   "rmsDb": -20.6,
+  "shared": {
+   "lufs": -16.6,
+   "rmsDb": -18.8,
    "peakDb": -2.6
   },
+  "line": {
+   "lufs": -18.3,
+   "rmsDb": -20.7,
+   "peakDb": -2.5
+  },
   "open": {
-   "lufs": -18.4,
-   "rmsDb": -21.6,
-   "peakDb": -2.8
+   "lufs": -18.6,
+   "rmsDb": -21.9,
+   "peakDb": -2.9
   },
   "hold": {
-   "lufs": -17.2,
+   "lufs": -17.3,
    "rmsDb": -19.5,
    "peakDb": -2.4
   },
   "ending": {
-   "lufs": -16.9,
-   "rmsDb": -20.7,
-   "peakDb": -2.4
+   "lufs": -17,
+   "rmsDb": -20.8,
+   "peakDb": -2.3
   },
   "end": {
-   "lufs": -16.4,
-   "rmsDb": -18.4,
-   "peakDb": -6.8
+   "lufs": -16.6,
+   "rmsDb": -18.9,
+   "peakDb": -7.3
   }
  },
- "integratedLufs": -17.9,
+ "integratedLufs": -18,
  "soundsHeard": {
   "airLoss": 1,
   "alert": 5,
@@ -227,11 +227,12 @@
   "boltStuck": 2,
   "boot": 21,
   "breath": 4,
-  "clank1": 2,
-  "clank2": 3,
+  "clank0": 1,
+  "clank1": 5,
+  "clank2": 1,
   "column": 4,
-  "creak0": 1,
-  "creak1": 6,
+  "creak0": 2,
+  "creak1": 4,
   "creak2": 1,
   "critical": 7,
   "done": 15,
@@ -243,7 +244,6 @@
   "ghost1": 14,
   "ghost2": 11,
   "good": 181,
-  "groan": 1,
   "heater": 2,
   "hold": 20,
   "key0": 20,

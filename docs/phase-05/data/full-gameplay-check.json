@@ -1,0 +1,20 @@
+{
+  "audioClippedSamples" : 0,
+  "audioLongestSilenceS" : 0,
+  "audioPeakDb" : -2.1000000000000001,
+  "audioRmsDb" : -18.199999999999999,
+  "audioSeconds" : 225.38,
+  "audioStart" : 0,
+  "decodeError" : "none",
+  "fps" : 59.969999999999999,
+  "frameGapMaxMs" : 16.699999999999999,
+  "frameGapMedianMs" : 16.699999999999999,
+  "frames" : 13515,
+  "framesLate25ms" : 0,
+  "height" : 1080,
+  "longestBlackS" : 0,
+  "playable" : true,
+  "seconds" : 225.38,
+  "videoMbps" : 13.9,
+  "width" : 1920
+}

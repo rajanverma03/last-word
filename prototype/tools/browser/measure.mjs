@@ -1,6 +1,6 @@
 // Measures the production build in real Chrome and writes one JSON file.
 // Each frame-pacing run is the whole chapter, played once.
-// Usage: node tools/browser/measure.mjs [output.json]
+// Usage: node tools/browser/measure.mjs [output.json]     RETINA=1 plays only the 2x run.
 import { writeFileSync } from 'node:fs';
 import { launch, sleep, CHALLENGES } from './chrome.mjs';
 
@@ -41,7 +41,7 @@ const save = () => writeFileSync(OUT, JSON.stringify(report, null, 1));
 
 // 1. Load time, empty cache, at 50 Mbps and on localhost.
 report.load = [];
-for (const mbps of [50, 50, 50, 0]) {
+for (const mbps of process.env.RETINA ? [0] : [50, 50, 50, 0]) {
   const b = await launch(); await b.send('Network.setCacheDisabled', { cacheDisabled: true });
   if (mbps) await b.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: mbps * 125000, uploadThroughput: 1e6 });
   await b.send('Page.navigate', { url: `${BASE}?debug` }); await b.until("performance.getEntriesByName('playable').length", 60000);
@@ -53,13 +53,13 @@ for (const mbps of [50, 50, 50, 0]) {
 save(); console.log(JSON.stringify(report.load));
 
 // 2. Frame pacing while typing.
-for (const [width, height, scale, wpm] of [[1920, 1080, 1, 40], [1920, 1080, 1, 80], [1920, 1080, 1, 120], [1440, 900, 1, 80], [1366, 768, 1, 80], [1920, 1080, 2, 80]]) {
+for (const [width, height, scale, wpm] of [[1920, 1080, 1, 40], [1920, 1080, 1, 80], [1920, 1080, 1, 120], [1440, 900, 1, 80], [1366, 768, 1, 80], [1920, 1080, 2, 80]].filter(([, , s]) => !process.env.RETINA || s === 2)) {
   const b = await launch({ width, height, scale }); await start(b);
   const r = { size: `${width}x${height}`, scale, ...(await run(b, wpm)), console: b.log.length };
   report.runs.push(r); save(); console.log(JSON.stringify(r)); await b.close();
 }
 
 // 3. Memory over five replays of the whole typing part, after a forced clean-up each time.
-{ const b = await launch(); await start(b); await b.press('x'); await b.send('Performance.enable'); await b.send('HeapProfiler.enable'); report.memory = [];
+if (!process.env.RETINA) { const b = await launch(); await start(b); await b.press('x'); await b.send('Performance.enable'); await b.send('HeapProfiler.enable'); report.memory = [];
   for (let i = 0; i <= 5; i++) { if (i) for (const id of ['reveal', ...CHALLENGES.slice(1), 'ending']) { await b.jump(id); await sleep(700); if (CHALLENGES.includes(id)) await b.solve(60); else await sleep(1500); } await b.send('HeapProfiler.collectGarbage'); report.memory.push({ replay: i, jsHeapMB: +((await metrics(b)).JSHeapUsedSize / 1e6).toFixed(2), wasmMB: +(await b.evaluate('(__m.mem?.buffer.byteLength ?? 0) / 1e6')).toFixed(2) }); }
   save(); console.log(JSON.stringify(report.memory)); await b.close(); }

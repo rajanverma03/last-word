@@ -1,12 +1,12 @@
 {
- "date": "2026-12-30T11:49:38.834Z",
+ "date": "2026-12-30T13:30:17.962Z",
  "method": "Scripted Chrome run, no mistakes, 0.3 s before each command, hidden numbers known in advance. One word is five characters.",
  "runs": [
   {
    "wpm": 92,
-   "totalS": 161.4,
+   "totalS": 161.3,
    "storyS": 135.2,
-   "typingS": 26.2,
+   "typingS": 26.1,
    "steps": {
     "opening": 6.2,
     "wake": 0.7,
@@ -32,7 +32,7 @@
     "shared": 9.4,
     "line": 3.6,
     "open": 9.2,
-    "hold": 3,
+    "hold": 2.9,
     "ending": 19
    }
   },
@@ -62,9 +62,9 @@
     "answer": 9.4,
     "log": 3.6,
     "logread": 14.8,
-    "share": 6,
+    "share": 6.1,
     "shared": 9.4,
-    "line": 7.9,
+    "line": 7.8,
     "open": 9.2,
     "hold": 6.3,
     "ending": 19
@@ -72,9 +72,9 @@
   },
   {
    "wpm": 25,
-   "totalS": 220.5,
+   "totalS": 220.4,
    "storyS": 135.2,
-   "typingS": 85.3,
+   "typingS": 85.2,
    "steps": {
     "opening": 6.2,
     "wake": 1.8,
@@ -92,15 +92,15 @@
     "counted": 7.6,
     "heat": 10.9,
     "warming": 12.4,
-    "contact": 5.2,
+    "contact": 5.1,
     "answer": 9.4,
     "log": 5.6,
     "logread": 14.8,
     "share": 9.5,
     "shared": 9.4,
-    "line": 12.4,
+    "line": 12.3,
     "open": 9.2,
-    "hold": 9.9,
+    "hold": 10,
     "ending": 19
    }
   }

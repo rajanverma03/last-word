@@ -2,9 +2,9 @@
 
 First-person narrative typing survival game for desktop browsers, by Vayu Studio.
 
-**Current state:** Phase 04, Chapter 01 production, is complete and ready for review. The game is in `prototype/`. Start with the [completion report](docs/phase-04/08-phase-04-completion-report.md). Do not start Chapter 02 until the studio approves it. No player session has been recorded yet.
+**Current state:** Phase 05, Chapter 01 release and presentation, is ready for review. The game is in `prototype/`. Start with the [completion report](docs/phase-05/08-phase-05-completion-report.md). Do not start Chapter 02 until the studio approves it. No results from player sessions have been received yet.
 
-Git is local to this Mac: `main` holds the Phase 03 state, `phase-04` the chapter. Do not add a remote or push without being asked.
+Git is local to this Mac: `main` holds the Phase 03 state, `phase-04` the chapter, `phase-05` the release version. Finished videos are in `artifacts/`, which git ignores. Do not add a remote or push without being asked.
 
 ## Locked direction
 
@@ -26,6 +26,7 @@ Do not change these without the studio's approval.
 - Story, commands and times are data in `prototype/src/content/awakening.ts`. `src/core/chapter.ts` plays them.
 - Words on screen: `src/presenters/terminal.ts`. Light, machines and camera: `atmosphere.ts`. Sound: `src/audio/mix.ts`. All three are pure and tested in Node.
 - `scene.rml`, `room_data.as`, `room.glb`, `src/generated/` and `public/audio/` are generated. Edit the tools, not the files.
+- `tools/browser/listen.mjs` checks the real sound output, `duration.mjs` the length, `record.mjs` and `tools/trailer/` make the videos.
 - Match typed characters with `event.key`. Move 3D keys with `event.code`.
 - Input, timer and pause rules are in [05](docs/research/05-ux-interaction-analysis.md). Change the document when a rule changes.
 
@@ -41,6 +42,7 @@ Do not change these without the studio's approval.
 - `npm run build:rive` uses one of 50 monthly signed builds. Tune with `npm run stills` first, then judge frost and wear in Chrome, where the noise looks rougher.
 - `rive push` overwrites Editor changes and `rive pull` overwrites local files. Check which side is newer first.
 - Do not claim a test, frame rate or browser result that was not measured. Record the machine, browser and date.
+- Scripted runs are not player tests, in documents or in videos.
 - Do not sacrifice the visual benchmark for convenience, or reliability for effects.
 
 ## Working style

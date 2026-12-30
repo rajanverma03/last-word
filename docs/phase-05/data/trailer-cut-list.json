@@ -1,0 +1,605 @@
+{
+ "seconds": 84.2,
+ "fonts": {
+  "title": "/Users/vayustudio/Desktop/LAST WORD/prototype/rive/last_word/fonts/SairaCondensed-SemiBold.ttf"
+ },
+ "shots": [
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 9.83,
+   "at": 0,
+   "dur": 5.5,
+   "crop": [
+    [
+     0,
+     0,
+     1920
+    ],
+    [
+     150,
+     60,
+     1620
+    ]
+   ],
+   "fadeIn": 1.4
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 15.68,
+   "at": 5.5,
+   "dur": 2.9,
+   "crop": [
+    [
+     560,
+     330,
+     800
+    ],
+    [
+     600,
+     372,
+     700
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 17.360000000000003,
+   "at": 8.4,
+   "dur": 3.4,
+   "crop": [
+    [
+     0,
+     60,
+     590
+    ],
+    [
+     20,
+     80,
+     540
+    ]
+   ],
+   "dim": 0.62,
+   "fadeIn": 0.5,
+   "fadeOut": 0.5
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 19.860000000000003,
+   "at": 11.8,
+   "dur": 2.3,
+   "crop": [
+    [
+     1090,
+     40,
+     800
+    ],
+    [
+     1130,
+     60,
+     720
+    ]
+   ],
+   "dim": 0.5
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 22.48,
+   "at": 14.100000000000001,
+   "dur": 0.95,
+   "crop": [
+    [
+     480,
+     480,
+     1000
+    ],
+    [
+     488,
+     484,
+     988
+    ]
+   ],
+   "dim": 0.68
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 23.43,
+   "at": 15.05,
+   "dur": 2.1,
+   "crop": [
+    [
+     488,
+     484,
+     988
+    ],
+    [
+     530,
+     512,
+     900
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 26.35,
+   "at": 17.150000000000002,
+   "dur": 3,
+   "crop": [
+    [
+     1020,
+     0,
+     900
+    ],
+    [
+     1160,
+     30,
+     720
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 30.9,
+   "at": 20.150000000000002,
+   "dur": 2.1,
+   "crop": [
+    [
+     560,
+     330,
+     800
+    ],
+    [
+     600,
+     372,
+     700
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 32.65,
+   "at": 22.250000000000004,
+   "dur": 1.4,
+   "crop": [
+    [
+     1120,
+     280,
+     800
+    ],
+    [
+     1200,
+     320,
+     660
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 35,
+   "at": 23.650000000000002,
+   "dur": 4.9,
+   "crop": [
+    [
+     480,
+     480,
+     1000
+    ],
+    [
+     530,
+     512,
+     900
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 48.963,
+   "at": 28.550000000000004,
+   "dur": 3.3,
+   "crop": [
+    [
+     150,
+     60,
+     1620
+    ],
+    [
+     330,
+     130,
+     1260
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 52.263,
+   "at": 31.850000000000005,
+   "dur": 2.2,
+   "crop": [
+    [
+     0,
+     0,
+     1920
+    ],
+    [
+     150,
+     60,
+     1620
+    ]
+   ],
+   "fadeOut": 0.3
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 55.336000000000006,
+   "at": 34.050000000000004,
+   "dur": 2.7,
+   "crop": [
+    [
+     600,
+     372,
+     700
+    ],
+    [
+     640,
+     420,
+     600
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 62.2,
+   "at": 36.75000000000001,
+   "dur": 3.8,
+   "crop": [
+    [
+     560,
+     290,
+     1330
+    ],
+    [
+     640,
+     340,
+     1160
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 68.17,
+   "at": 40.550000000000004,
+   "dur": 4.9,
+   "crop": [
+    [
+     0,
+     0,
+     1920
+    ],
+    [
+     220,
+     40,
+     1560
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 75.27,
+   "at": 45.45,
+   "dur": 3.1,
+   "crop": [
+    [
+     560,
+     330,
+     800
+    ],
+    [
+     600,
+     372,
+     700
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 91.51,
+   "at": 48.550000000000004,
+   "dur": 5.1,
+   "crop": [
+    [
+     390,
+     330,
+     800
+    ],
+    [
+     430,
+     370,
+     690
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 79.47,
+   "at": 53.650000000000006,
+   "dur": 1.2,
+   "crop": [
+    [
+     530,
+     512,
+     900
+    ],
+    [
+     600,
+     590,
+     800
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 121.12,
+   "at": 54.85000000000001,
+   "dur": 1.4,
+   "crop": [
+    [
+     0,
+     0,
+     1920
+    ],
+    [
+     150,
+     60,
+     1620
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 129.01999999999998,
+   "at": 56.25000000000001,
+   "dur": 1.3,
+   "crop": [
+    [
+     600,
+     372,
+     700
+    ],
+    [
+     660,
+     420,
+     560
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 176.09,
+   "at": 57.550000000000004,
+   "dur": 1.2,
+   "crop": [
+    [
+     0,
+     60,
+     700
+    ],
+    [
+     20,
+     90,
+     640
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 182.4,
+   "at": 58.75000000000001,
+   "dur": 1.3,
+   "crop": [
+    [
+     480,
+     480,
+     1000
+    ],
+    [
+     530,
+     512,
+     900
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 199.91,
+   "at": 60.050000000000004,
+   "dur": 1.9,
+   "crop": [
+    [
+     560,
+     330,
+     800
+    ],
+    [
+     640,
+     390,
+     640
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 141.42,
+   "at": 61.95,
+   "dur": 3.35,
+   "crop": [
+    [
+     600,
+     372,
+     700
+    ],
+    [
+     640,
+     400,
+     620
+    ]
+   ],
+   "fadeIn": 0.25
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 146.67,
+   "at": 65.3,
+   "dur": 1.6,
+   "crop": [
+    [
+     1060,
+     575,
+     620
+    ],
+    [
+     1110,
+     600,
+     500
+    ]
+   ]
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 205.41,
+   "at": 66.89999999999999,
+   "dur": 6.2,
+   "crop": [
+    [
+     150,
+     60,
+     1620
+    ],
+    [
+     560,
+     330,
+     800
+    ]
+   ],
+   "fadeIn": 0.3
+  },
+  {
+   "file": "/private/tmp/claude-501/s/755415368983/scratchpad/takes/take.mp4",
+   "from": 214.71,
+   "at": 73.1,
+   "dur": 4,
+   "crop": [
+    [
+     0,
+     0,
+     1920
+    ],
+    [
+     240,
+     60,
+     1500
+    ]
+   ]
+  }
+ ],
+ "words": [
+  {
+   "at": 0.9,
+   "dur": 2.3,
+   "text": "VAYU STUDIO",
+   "font": "title",
+   "size": 34,
+   "y": 540,
+   "color": "A9B7B4",
+   "track": 12
+  },
+  {
+   "at": 8.450000000000001,
+   "dur": 3.3,
+   "text": "LAST WORD",
+   "font": "title",
+   "size": 250,
+   "y": 540,
+   "color": "E9EFEA",
+   "track": 34,
+   "fadeIn": 0.12,
+   "fadeOut": 0.6,
+   "grow": 0.05
+  },
+  {
+   "at": 11.950000000000001,
+   "dur": 2.1,
+   "text": "YOU CAN’T MOVE.",
+   "font": "title",
+   "size": 120,
+   "y": 540,
+   "color": "E9EFEA",
+   "track": 14
+  },
+  {
+   "at": 14.100000000000001,
+   "dur": 0.95,
+   "text": "YOU CAN TYPE.",
+   "font": "title",
+   "size": 120,
+   "y": 540,
+   "color": "E9EFEA",
+   "track": 14,
+   "fadeOut": 0.05
+  },
+  {
+   "at": 46.45,
+   "dur": 2,
+   "text": "YOU ARE NOT ALONE.",
+   "font": "title",
+   "size": 64,
+   "y": 900,
+   "color": "E9EFEA",
+   "track": 14
+  },
+  {
+   "at": 78,
+   "dur": 5.6,
+   "text": "LAST WORD",
+   "font": "title",
+   "size": 210,
+   "y": 440,
+   "color": "E9EFEA",
+   "track": 30,
+   "fadeIn": 0.12,
+   "fadeOut": 1.1,
+   "grow": 0.03
+  },
+  {
+   "at": 78.7,
+   "dur": 4.9,
+   "text": "CHAPTER 01   THE AWAKENING",
+   "font": "title",
+   "size": 58,
+   "y": 620,
+   "color": "E8A33D",
+   "track": 14,
+   "fadeOut": 1.1
+  },
+  {
+   "at": 80.1,
+   "dur": 3.5,
+   "text": "SOMEONE IS STILL TYPING.",
+   "font": "title",
+   "size": 40,
+   "y": 800,
+   "color": "E9EFEA",
+   "track": 8,
+   "fadeOut": 1.1
+  },
+  {
+   "at": 80.1,
+   "dur": 3.5,
+   "text": "VAYU STUDIO",
+   "font": "title",
+   "size": 28,
+   "y": 985,
+   "color": "A9B7B4",
+   "track": 10,
+   "fadeOut": 1.1
+  }
+ ]
+}

@@ -13,30 +13,30 @@ const M = {}; for (const [t, id] of marks) M[id] ??= t; const when = (step, what
 const FAIL = when('oxygen', 'fail'), AGAIN = log.find(([t, x, s]) => s === 'oxygen' && t > FAIL + 1 && x === 'phraseStarted')?.[0] ?? FAIL + 2.6;
 
 /* ---------- the cut ---------- */
-const WIDE = [0, 0, 1920], NEAR = [150, 60, 1620], SCREEN = [560, 330, 800], CLOSE = [600, 372, 700], KEYS = [500, 540, 960], KEYS2 = [560, 575, 860];
+const WIDE = [0, 0, 1920], NEAR = [150, 60, 1620], SCREEN = [560, 330, 800], CLOSE = [600, 372, 700], KEYS = [480, 480, 1000], KEYS2 = [530, 512, 900];
 let at = 0; const shots = [], words = [];
 const shot = (from, dur, c0, c1 = c0, o = {}) => { shots.push({ file: join(DIR, 'take.mp4'), from, at, dur, crop: [c0, c1], ...o }); at += dur; return at - dur; };
 const say = (t, dur, text, o = {}) => words.push({ at: t, dur, text, font: 'title', size: 64, y: 930, color: 'E9EFEA', track: 14, ...o });
 const T = {};
-shot(M.opening + 0.25, 5.8, WIDE, NEAR, { fadeIn: 1.4 }); say(0.9, 2.3, 'VAYU STUDIO', { size: 34, y: 540, track: 12, color: 'A9B7B4' });
+shot(M.opening + 0.7, 5.5, WIDE, NEAR, { fadeIn: 1.4 }); say(0.9, 2.3, 'VAYU STUDIO', { size: 34, y: 540, track: 12, color: 'A9B7B4' });
 shot(M.wake + 0.35, 2.9, SCREEN, CLOSE);
-T.title = at; shot(M.startup + 0.1, 3.4, [0, 40, 900], [60, 70, 820], { dim: 0.72, fadeIn: 0.5, fadeOut: 0.5 }); say(T.title + 0.05, 3.3, 'LAST WORD', { size: 250, y: 540, track: 34, fadeIn: 0.12, fadeOut: 0.6, grow: 0.05 });
-T.move = shot(M.startup + 2.4, 2.5, NEAR, [230, 90, 1460]); say(T.move + 0.2, 2.1, 'YOU CAN\u2019T MOVE.');
-T.type = shot(M.lights + 0.65, 2.9, KEYS, KEYS2); say(T.type + 0.5, 2.3, 'YOU CAN TYPE.', { y: 135 });
+T.title = at; shot(M.startup + 0.1, 3.4, [0, 60, 590], [20, 80, 540], { dim: 0.62, fadeIn: 0.5, fadeOut: 0.5 }); say(T.title + 0.05, 3.3, 'LAST WORD', { size: 250, y: 540, track: 34, fadeIn: 0.12, fadeOut: 0.6, grow: 0.05 });
+T.move = shot(M.startup + 2.6, 2.3, [1090, 40, 800], [1130, 60, 720], { dim: 0.5 }); say(T.move + 0.15, 2.1, 'YOU CAN\u2019T MOVE.', { size: 120, y: 540 });
+T.type = shot(M.lights + 0.02, 0.95, KEYS, [488, 484, 988], { dim: 0.68 }); say(T.type, 0.95, 'YOU CAN TYPE.', { size: 120, y: 540, fadeOut: 0.05 }); shot(M.lights + 0.97, 2.1, [488, 484, 988], KEYS2);
 T.lamps = shot(M.falling + 1.3, 3.0, [1020, 0, 900], [1160, 30, 720]);
-T.air = shot(M.falling + 5.3, 2.3, SCREEN, CLOSE);
-shot(M.falling + 7.6, 1.5, [1120, 280, 800], [1200, 320, 660]);
+T.air = shot(M.falling + 5.85, 2.1, SCREEN, CLOSE);
+shot(M.falling + 7.6, 1.4, [1120, 280, 800], [1200, 320, 660]);
 T.oxygen = shot(M.oxygen + 0.75, 4.9, KEYS, KEYS2);
 T.red = shot(FAIL - 3.3, 3.3, NEAR, [330, 130, 1260]);
 T.fail = shot(FAIL, 2.2, WIDE, NEAR, { fadeOut: 0.3 });
 T.again = shot(AGAIN + 0.45, 2.7, CLOSE, [640, 420, 600]);
-T.pump = shot(M.pump + 1.3, 3.2, [860, 320, 1060], [960, 330, 900]);
+T.pump = shot(M.pump + 0.7, 3.8, [560, 290, 1330], [640, 340, 1160]);
 T.reveal = shot(M.reveal + 1.5, 4.9, WIDE, [220, 40, 1560]);
-T.two = shot(M.reveal + 8.45, 2.9, SCREEN, CLOSE); say(T.two + 0.7, 2.0, 'YOU ARE NOT ALONE.', { y: 900 });
-T.knocks = shot(M.knocks + 1.75, 5.1, CLOSE, [640, 380, 600]);
+T.two = shot(M.reveal + 8.6, 3.1, SCREEN, CLOSE); say(T.two + 1.0, 2.0, 'YOU ARE NOT ALONE.', { y: 900 });
+T.knocks = shot(M.knocks + 1.75, 5.1, [390, 330, 800], [430, 370, 690]);
 T.montage = at;
-shot(M.scan + 1.6, 1.2, KEYS2, [600, 590, 800]); shot(M.heat + 6.6, 1.4, WIDE, NEAR); shot(M.warming + 5.0, 1.3, CLOSE, [660, 420, 560]); shot(M.shared + 4.6, 1.2, [0, 30, 1000], [60, 60, 860]); shot(M.line + 1.2, 1.3, KEYS, KEYS2); shot(M.hold + 4.1, 1.9, SCREEN, [640, 390, 640]);
-T.shift = shot(M.answer + 1.75, 3.4, CLOSE, [640, 400, 620], { fadeIn: 0.25 }); T.note = shot(M.answer + 5.3, 1.9, [1230, 740, 604], [1290, 790, 500]);
+shot(M.scan + 1.4, 1.2, KEYS2, [600, 590, 800]); shot(M.heat + 6.7, 1.4, WIDE, NEAR); shot(M.warming + 5.0, 1.3, CLOSE, [660, 420, 560]); shot(M.shared + 4.6, 1.2, [0, 60, 700], [20, 90, 640]); shot(M.line + 1.5, 1.3, KEYS, KEYS2); shot(M.hold + 4.5, 1.9, SCREEN, [640, 390, 640]);
+T.shift = shot(M.answer + 1.75, 3.35, CLOSE, [640, 400, 620], { fadeIn: 0.25 }); T.note = shot(M.answer + 7.0, 1.6, [1060, 575, 620], [1110, 600, 500]);
 T.leave = shot(M.ending + 3.7, 6.2, NEAR, SCREEN, { fadeIn: 0.3 });
 T.door = shot(M.ending + 13.0, 4.0, WIDE, [240, 60, 1500]);
 T.end = at + 0.9; say(T.end, 5.6, 'LAST WORD', { size: 210, y: 440, track: 30, fadeIn: 0.12, fadeOut: 1.1, grow: 0.03 }); say(T.end + 0.7, 4.9, 'CHAPTER 01   THE AWAKENING', { size: 58, y: 620, track: 14, color: 'E8A33D', fadeOut: 1.1 });
@@ -50,6 +50,8 @@ const raw = readFileSync(join(DIR, 'take.wav')), dataAt = raw.indexOf('data') + 
 const game = bus(), music = bus(); const X = 0.09; // every cut in the game's sound overlaps a little
 for (const [k, s] of shots.entries()) { const last = k === shots.length - 1, a = Math.round((s.at - (k ? X : 0)) * SR), len = Math.round((s.dur + (k ? X : 0) + (last ? 1.6 : X)) * SR), f = Math.round((s.from - (k ? X : 0)) * SR);
   const g = s.at === T.title ? 0.35 : 1; for (let i = 0; i < len && a + i < N; i++) { const e = Math.sin(Math.PI / 2 * Math.min(1, i / (2 * X * SR), (len - i) / ((last ? 1.2 : 2 * X) * SR))) * g; for (const c of [0, 1]) game[c][a + i] += (src[(f + i) * 2 + c] ?? 0) / 32768 * e; } }
+// Under the last line, the keys that nobody pressed: three seconds from the ending.
+{ const a = Math.round((T.end + 2.3) * SR), f = Math.round((M.ending + 5.8) * SR), len = 3.2 * SR; for (let i = 0; i < len && a + i < N; i++) for (const c of [0, 1]) game[c][a + i] += src[(f + i) * 2 + c] / 32768 * Math.min(1, i / 4800, (len - i) / 9600); }
 let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2147483648 - 1;
 const put = (t, dur, gain, f, pan = 0) => { const o = Math.round(t * SR), n = Math.round(dur * SR), l = Math.cos((pan + 1) * Math.PI / 4), r = Math.sin((pan + 1) * Math.PI / 4); for (let i = 0; i < n && o + i < N; i++) if (o + i >= 0) { const v = f(i / SR, i / n) * gain; music[0][o + i] += v * l * 1.414; music[1][o + i] += v * r * 1.414; } };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12), arc = (u, a = 0.3, b = 0.3) => Math.min(1, u / a, (1 - u) / b) ** 1.5;
@@ -89,4 +91,4 @@ writeFileSync(join(DIR, 'cut.json'), JSON.stringify({ seconds, fonts: { title: f
 console.log(JSON.stringify({ seconds, lufsBefore: +before.toFixed(1), T }));
 if (process.env.SOUND_ONLY) process.exit();
 const args = [join(DIR, 'cut.json'), join(DIR, 'mix.wav'), OUT];
-if (CUT) execFileSync(CUT, args, { stdio: 'inherit' }); else execFileSync('swift', [fileURLToPath(new URL('./cut.swift', import.meta.url)), ...args], { stdio: 'inherit' });
+if (CUT) execFileSync(CUT, args, { stdio: 'inherit' }); else execFileSync('swift', ['-suppress-warnings', fileURLToPath(new URL('./cut.swift', import.meta.url)), ...args], { stdio: 'inherit' });

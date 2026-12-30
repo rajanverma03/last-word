@@ -1,10 +1,10 @@
 // Turns a raw recording into an even 60 frames a second, 1920 x 1080, H.264 and
 // AAC, ready to play while it downloads. Changes no picture and no sound level.
-// Usage: swift master.swift raw.mp4 out.mp4 [seconds to cut from the start]
+// Usage: swift master.swift raw.mp4 out.mp4 [from] [to] (seconds)
 import AVFoundation
-let a = CommandLine.arguments, src = AVURLAsset(url: URL(fileURLWithPath: a[1])), out = URL(fileURLWithPath: a[2]), skip = a.count > 3 ? Double(a[3])! : 0
+let a = CommandLine.arguments, src = AVURLAsset(url: URL(fileURLWithPath: a[1])), out = URL(fileURLWithPath: a[2]), skip = a.count > 3 ? Double(a[3])! : 0, until = a.count > 4 ? Double(a[4])! : 1e9
 try? FileManager.default.removeItem(at: out)
-let v = try await src.loadTracks(withMediaType: .video).first!, s = try await src.loadTracks(withMediaType: .audio).first!, dur = try await src.load(.duration)
+let v = try await src.loadTracks(withMediaType: .video).first!, s = try await src.loadTracks(withMediaType: .audio).first!, dur = min(try await src.load(.duration), CMTime(seconds: until, preferredTimescale: 48000))
 let r = try AVAssetReader(asset: src); r.timeRange = CMTimeRange(start: CMTime(seconds: skip, preferredTimescale: 48000), end: dur)
 let vo = AVAssetReaderTrackOutput(track: v, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
 let ao = AVAssetReaderTrackOutput(track: s, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsNonInterleaved: false, AVLinearPCMIsBigEndianKey: false, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2])

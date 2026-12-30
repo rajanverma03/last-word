@@ -1,0 +1,21 @@
+{
+ "last-word-awakening-trailer.mp4": {
+  "error": null,
+  "playedToTheEnd": true,
+  "seconds": 84.2,
+  "size": "1920x1080",
+  "frames": 5052,
+  "dropped": 0,
+  "halfSecondsWithSound": "168 of 168"
+ },
+ "last-word-chapter-01-full-gameplay.mp4": {
+  "error": null,
+  "playedToTheEnd": true,
+  "seconds": 225.377667,
+  "size": "1920x1080",
+  "frames": 13515,
+  "dropped": 0,
+  "halfSecondsWithSound": "450 of 450"
+ },
+ "date": "2026-12-30T13:44:20.608Z"
+}

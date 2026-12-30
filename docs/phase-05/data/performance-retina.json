@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-30T13:54:08.988Z",
+ "runs": [
+  {
+   "size": "1920x1080",
+   "scale": 2,
+   "wpm": 80,
+   "slowestSecond": 8.35,
+   "frame": {
+    "n": 20032,
+    "mean": 8.33,
+    "median": 8.3,
+    "p95": 9.8,
+    "p99": 10.2,
+    "max": 10.4
+   },
+   "fps": 120,
+   "over16_7": 0,
+   "over25": 0,
+   "scriptPerFrame": 1.088,
+   "mainThreadPerFrame": 1.337,
+   "keyToFrame": {
+    "n": 182,
+    "mean": 6.47,
+    "median": 6.4,
+    "p95": 10.2,
+    "p99": 10.6,
+    "max": 11.1
+   },
+   "keyToCore": {
+    "n": 182,
+    "mean": 0.03,
+    "median": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.2
+   },
+   "keydownEventTiming": {
+    "n": 182,
+    "mean": 23.82,
+    "median": 24,
+    "p95": 24,
+    "p99": 32,
+    "max": 32
+   },
+   "longTasks": [],
+   "console": 0
+  }
+ ],
+ "load": [
+  {
+   "mbps": "localhost",
+   "playableMs": 2582,
+   "bytes": 6818261,
+   "console": 0
+  }
+ ],
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+}

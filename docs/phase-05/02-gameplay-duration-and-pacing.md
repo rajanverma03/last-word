@@ -1,6 +1,6 @@
 # Phase 05.02. Gameplay length and pacing
 
-**Target reached for a clean run at ordinary typing speeds: 3 min 10 s at 40 words a minute and 3 min 41 s at 25.** Phase 04 lasted 82 s in the same kind of scripted run. A very fast typist (92 WPM, no mistakes) finishes in 2 min 41 s, below the target. How long real players take is not known yet.
+**Target reached for a clean run at ordinary typing speeds: 3 min 10 s at 40 words a minute and 3 min 40 s at 25.** Phase 04 lasted 82 s in the same kind of scripted run. A very fast typist (92 WPM, no mistakes) finishes in 2 min 41 s, below the target. How long real players take is not known yet.
 
 ## How it was measured
 
@@ -8,9 +8,9 @@
 
 | Scripted typing speed | Total | Story moments | Typing |
 |---|---|---|---|
-| 25 WPM | 220.5 s (3:41) | 135.2 s | 85.3 s |
+| 25 WPM | 220.4 s (3:40) | 135.2 s | 85.2 s |
 | 40 WPM | 190.0 s (3:10) | 135.2 s | 54.8 s |
-| 92 WPM | 161.4 s (2:41) | 135.2 s | 26.2 s |
+| 92 WPM | 161.3 s (2:41) | 135.2 s | 26.1 s |
 
 **These are scripts, not people.** A script never reads, hesitates, misses a key, counts knocks or fails. All of those add time, and the Enter key can skip story moments that were already seen, which removes it.
 
