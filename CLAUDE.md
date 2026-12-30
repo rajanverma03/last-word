@@ -31,6 +31,10 @@ Do not change these without the studio's approval.
 - Match typed characters with `event.key`. Move 3D keys with `event.code`.
 - Input, timer and pause rules are in [05](docs/research/05-ux-interaction-analysis.md). Change the document when a rule changes.
 
+## Licence
+
+[LICENSE.md](LICENSE.md): MIT for the listed program code, all rights reserved for the rest. Update its lists when files move.
+
 ## Rules
 
 - Do not build a generic typing website.

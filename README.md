@@ -67,4 +67,6 @@ The trailer and a full gameplay video are in `artifacts/phase-07/video/` on the 
 
 HOT KEYS is the work of Guido Rosso. It is studied here as a quality benchmark, and none of its assets are included.
 
-The fonts keep their own Open Font License. No licence has been chosen for the rest, so all rights stay with Vayu Studio.
+## Licence
+
+The program code is under the MIT License. The story, room, art, sound and names are not: all rights are reserved for Vayu Studio. The fonts keep their own Open Font License. [LICENSE.md](LICENSE.md) says which file belongs to which part.
