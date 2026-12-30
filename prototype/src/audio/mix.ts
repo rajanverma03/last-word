@@ -5,31 +5,64 @@ import type { ChapterEvent, ChapterSnapshot } from '../core/chapter.ts';
 /** The room's own values, so sound follows the same machines and lamps. */
 export interface RoomState { fan: number; frost: number; cor1: number; cor2: number; cor3: number; cor4: number }
 
-export type LoopName = 'drone' | 'vent' | 'wind' | 'line' | 'tension';
+export const LOOP_NAMES = ['drone', 'vent', 'wind', 'line', 'tension', 'hum', 'pad', 'dread'] as const;
+export type LoopName = (typeof LOOP_NAMES)[number];
 export type Levels = Record<LoopName, number> & { ventRate: number; tensionRate: number };
 
 /** Where a sound comes from. */
 export type Place = 'near' | 'room' | 'corridor';
 export interface Shot { name: string; gain?: number; rate?: number; pan?: number; place?: Place; delay?: number }
 
+/** Right letters in a row that earn a small answer. */
+export const STREAK = 10;
+
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+/** The score: how much of the warm and of the wrong chord each step has. */
+const SCORE: Record<string, [pad: number, dread: number]> = {
+  title: [0.30, 0.35], opening: [0, 0.35], wake: [0.12, 0.2], startup: [0.1, 0.15], lights: [0.22, 0.1], falling: [0.05, 0.45], oxygen: [0, 0.25], valve: [0.05, 0.3], pump: [0.15, 0.15],
+  reveal: [0.45, 0.2], scan: [0, 0.35], scanned: [0, 0.45], knocks: [0, 0.18], count: [0, 0.22], counted: [0.05, 0.4], heat: [0, 0.3], warming: [0.40, 0.1],
+  contact: [0.2, 0.2], answer: [0.25, 0.3], log: [0.2, 0.25], logread: [0.12, 0.5], share: [0.45, 0], shared: [0.35, 0.15], line: [0, 0.3], open: [0.3, 0.1], hold: [0.5, 0], ending: [0, 0.05], end: [0.4, 0.1],
+};
+const LINE_STEPS = new Set(['contact', 'answer', 'log', 'logread', 'share', 'shared', 'line', 'open', 'hold']);
 
 export function levels(s: ChapterSnapshot, room: RoomState, menuOpen: boolean): Levels {
   const g = s.game, playing = s.kind === 'challenge' && g.phase === 'active', lost = s.kind === 'challenge' && g.phase === 'failure';
   const danger = playing && g.timed ? 1 - g.timeLeft : 0;
   const out: Levels = {
     drone: 0.55, vent: 0.75 * clamp(room.fan / 1.2), wind: 0.10 + 0.75 * room.frost, line: 0, tension: 0.9 * clamp((danger - 0.35) / 0.5) ** 1.5,
+    hum: 0.55 * clamp((room.cor1 + room.cor2 + room.cor3 + room.cor4) / 4), pad: SCORE[s.id]?.[0] ?? 0, dread: SCORE[s.id]?.[1] ?? 0,
     ventRate: 0.70 + 0.34 * room.fan, tensionRate: 1 + 0.22 * clamp((danger - 0.5) * 2),
   };
-  if (s.id === 'contact' || s.id === 'answer' || s.id === 'line') { out.line = 0.7; out.drone = 0.35; out.tension *= 0.7; }
+  if (LINE_STEPS.has(s.id)) { out.line = 0.7; out.drone = 0.35; out.tension *= 0.7; }
   if (s.id === 'line') { out.line = 0.8 * (1 - 0.4 * danger); out.drone = 0.35 * (1 - 0.6 * danger); }
-  if (lost) { out.drone = 0.30; out.vent = 0; out.tension = 0; out.line = 0; }
+  // Every letter lifts the voice out of the noise. Waiting lets it sink.
+  if (s.id === 'hold') { out.line = 0.35 + 0.6 * danger; out.drone = 0.12; out.pad *= 0.4 + 0.6 * (1 - danger); }
+  if (s.id === 'open') out.drone = 0.14;
+  // Deaf rooms make knocks louder.
+  if (s.id === 'knocks' || s.id === 'count') { out.drone = 0.25; out.vent *= 0.5; out.wind = 0.12; }
+  if (s.id === 'opening' && s.ms < 3200) { out.drone = 0.22; out.vent = 0; }
+  if (lost) { out.drone = 0.30; out.vent = 0; out.tension = 0; out.line = 0; out.pad = 0; out.dread = 0.5; }
   // The quietest moment of the chapter, so that eight key presses can be heard.
   if (s.id === 'ending') Object.assign(out, { drone: 0.12, vent: 0, wind: 0.14, line: s.ms < 17_000 ? 0.10 : 0 });
   if (s.kind === 'end') Object.assign(out, { drone: 0.16, vent: 0, wind: 0.10, line: 0 });
   if (s.kind === 'title') Object.assign(out, { drone: 0.5, vent: 0.12, wind: 0.22 });
-  if (menuOpen || s.paused) for (const k of ['drone', 'vent', 'wind', 'line', 'tension'] as const) out[k] *= k === 'tension' ? 0 : 0.3;
+  if (menuOpen || s.paused) for (const k of LOOP_NAMES) out[k] *= k === 'tension' ? 0 : 0.3;
   return out;
+}
+
+/** Seconds between two calls of the warning horn, or 0 for none. */
+export function hornEvery(s: ChapterSnapshot): number {
+  if (s.kind !== 'challenge' || s.game.phase !== 'active' || !s.game.timed || (s.id !== 'oxygen' && s.id !== 'line')) return 0;
+  return s.game.stage === 'critical' ? 2.6 : s.game.stage === 'tense' ? 5.2 : 0;
+}
+
+/** Something elsewhere on the ship, and how long until the next. Never regular. */
+export function stray(s: ChapterSnapshot, rnd: () => number): { shot: Shot | null; wait: number } {
+  const quiet = s.id === 'ending' || s.id === 'end' || s.id === 'knocks' || s.id === 'count' || s.id === 'opening' || (s.kind === 'challenge' && s.game.phase === 'failure');
+  if (quiet) return { shot: null, wait: 3 };
+  const names = ['creak0', 'creak1', 'creak2', 'clank0', 'clank1', 'clank2', 'groan'], name = names[Math.floor(rnd() * names.length)]!;
+  return { shot: { name, gain: name.startsWith('clank') ? 0.34 : 0.45, pan: rnd() * 1.4 - 0.7, rate: 0.85 + rnd() * 0.3, place: 'corridor' }, wait: 13 + rnd() * 17 };
 }
 
 /** The sounds for one event. `n` counts events, for picking between takes. */
@@ -37,8 +70,8 @@ export function shots(e: ChapterEvent, s: ChapterSnapshot, n: number): Shot[] {
   const g = s.game;
   if (typeof e === 'object') {
     switch (e.do) {
-      case 'line': return s.id === 'warming' && e.slot === 2 && e.at > 3000 ? [{ name: 'tick', gain: 1.2 }] : [{ name: 'line' }];
-      case 'message': return [{ name: 'boot', gain: 0.35, rate: 0.8 }];
+      case 'line': return (s.id === 'warming' && e.slot === 2 && e.at > 3000) || (s.id === 'shared' && e.slot === 2) ? [{ name: 'tick', gain: 1.2, rate: s.id === 'shared' ? 1 - (e.at - 2700) / 9000 : 1 }] : [{ name: 'line' }];
+      case 'message': return s.id === 'knocks' ? [{ name: 'tick', gain: 0.8 }] : s.id === 'logread' ? [{ name: 'ghost1', gain: 0.35, rate: 1.2 }, { name: 'static', gain: 0.25, rate: 1.4 }] : [{ name: 'boot', gain: 0.35, rate: 0.8 }];
       case 'key': return e.char === ' ' ? [{ name: `ghost${n % 3}`, gain: 0.8, rate: 0.85, place: 'room' }] : [{ name: `ghost${n % 3}`, place: 'room' }];
       case 'clear': return [{ name: 'tick', gain: 0.6, rate: 0.7 }];
       case 'cue': return CUES[e.name]?.(n) ?? [];
@@ -48,16 +81,20 @@ export function shots(e: ChapterEvent, s: ChapterSnapshot, n: number): Shot[] {
     case 'charAccepted': {
       const pan = -0.12 + 0.24 * ((g.index * 7) % 5) / 4;
       // The tone climbs with an unbroken run, then stays: a streak you can hear.
-      return [{ name: `key${n % 8}`, pan }, { name: 'good', rate: 2 ** (Math.min(g.streak, 12) / 24) }];
+      return [{ name: `key${n % 8}`, pan }, { name: 'good', rate: 2 ** (Math.min(g.streak, 12) / 24) },
+        ...(s.id === 'pump' ? [{ name: 'stroke', rate: 0.8 + 0.4 * (g.command + g.index / 12) / 3, gain: 0.8, place: 'room' as const }] : []),
+        ...(s.id === 'hold' ? [{ name: 'hold', rate: 0.75 + 0.5 * g.timeLeft, place: 'room' as const }] : []),
+        ...(Array.from(g.phrase)[g.index - 1] === ' ' ? [{ name: 'word', gain: 0.55 }] : []),
+        ...(g.streak === STREAK ? [{ name: 'streak', delay: 0.06 }] : [])];
     }
     case 'charRejected': return [{ name: `key${n % 8}`, gain: 0.8, rate: 0.85 }, { name: 'bad' }];
     case 'commandDone': return [{ name: 'done' }];
-    case 'activated': return s.id === 'wake' ? [] : [{ name: 'boot', gain: g.attempts > 1 ? 0.6 : 0.8 }];
+    case 'activated': return s.id === 'wake' ? [] : g.attempts > 1 ? [{ name: 'retry' }, { name: 'boot', gain: 0.5, delay: 0.5 }] : [{ name: 'boot', gain: 0.8 }];
     case 'stageChanged': return g.stage === 'calm' ? [] : [{ name: g.stage }];
-    case 'failed': return [{ name: 'fail' }, ...(s.id === 'scan' ? [{ name: 'knock1', delay: 1.5, place: 'corridor' as const, gain: 0.8 }] : s.id === 'contact' ? [0, 1, 2].map((k) => ({ name: `knock${k}`, delay: 1.4 + k * 0.62, place: 'corridor' as const, gain: 0.8 })) : [])];
+    case 'failed': return [{ name: 'fail' }, ...(s.id === 'scan' ? [{ name: 'knock1', delay: 1.5, place: 'corridor' as const, gain: 0.8 }] : s.id === 'contact' ? [0, 1, 2].map((k) => ({ name: `knock${k}`, delay: 1.4 + k * 0.62, place: 'corridor' as const, gain: 0.8 })) : s.id === 'hold' || s.id === 'line' ? [{ name: 'static', delay: 0.1 }] : [])];
     case 'succeeded': return SUCCESS[s.id] ?? [{ name: 'done' }];
     case 'countdown': return [{ name: 'move', gain: 0.8 }];
-    case 'stepStarted': return s.id === 'opening' ? [{ name: 'powerDown', gain: 0.35, rate: 0.8 }] : [];
+    case 'stepStarted': return s.id === 'opening' ? [{ name: 'start' }] : s.id === 'end' ? [{ name: 'endCard', delay: 0.6 }] : [];
     default: return [];
   }
 }
@@ -65,7 +102,13 @@ export function shots(e: ChapterEvent, s: ChapterSnapshot, n: number): Shot[] {
 // Success is announced after the next step has begun, so these are keyed by it.
 const SUCCESS: Record<string, Shot[]> = {
   startup: [{ name: 'boot' }],
-  reveal: [{ name: 'done' }, { name: 'valve', delay: 0.15, pan: 0.35, place: 'room' }, { name: 'success', delay: 0.5 }],
+  falling: [{ name: 'done' }],
+  counted: [{ name: 'done' }, { name: 'knock0', delay: 0.9, place: 'corridor', pan: 0.42, gain: 0.7 }],
+  logread: [{ name: 'done', rate: 0.9 }, { name: 'logOpen', delay: 0.2, place: 'room' }],
+  shared: [{ name: 'done' }, { name: 'heater', delay: 0.1, pan: 0.4, place: 'corridor' }, { name: 'success', delay: 0.5, rate: 0.75, gain: 0.5 }],
+  open: [{ name: 'done' }, { name: 'lineOpen', delay: 0.15 }],
+  valve: [{ name: 'done' }, { name: 'valve', delay: 0.15, pan: 0.35, place: 'room' }],
+  reveal: [{ name: 'done' }, { name: 'success', delay: 0.5 }],
   scanned: [{ name: 'done' }],
   warming: [{ name: 'done' }, { name: 'heater', delay: 0.1, pan: -0.2, place: 'room' }, { name: 'success', delay: 0.5, rate: 0.89, gain: 0.7 }],
   answer: [{ name: 'done', rate: 0.84 }],
@@ -73,9 +116,14 @@ const SUCCESS: Record<string, Shot[]> = {
 };
 
 const CUES: Record<string, (n: number) => Shot[]> = {
-  breath: () => [{ name: 'breath', pan: 0.4, place: 'corridor', gain: 1.3 }],
+  stall: () => [{ name: 'powerDown', gain: 0.45, rate: 1.3, place: 'room' }, { name: 'boltStuck', gain: 0.35, rate: 1.2, place: 'room', delay: 0.2 }],
+  wakeUp: () => [{ name: 'wakeUp' }],
+  corridor: () => [{ name: 'reveal', pan: 0.3, place: 'room' }],
+  airLoss: () => [{ name: 'airLoss', pan: 0.35, place: 'room' }, { name: 'alert', delay: 0.9, place: 'corridor', pan: 0.3 }],
+  lifeSign: () => [{ name: 'lifeSign' }, { name: 'reveal', gain: 0.8, pan: 0.3, place: 'room', delay: 0.2 }],
+  breath: () => [{ name: 'breath', pan: 0.4, place: 'corridor', gain: 1.3 }, { name: 'column', pan: 0.35, delay: 0.05 }],
   scan: () => [{ name: 'scan', pan: 0.3, place: 'corridor' }],
-  knock: (n) => [{ name: `knock${n % 3}`, pan: 0.42, place: 'corridor' }],
+  knock: (n) => [{ name: `knock${n % 3}`, pan: 0.42, place: 'corridor', gain: 0.75 }],
   heatOff: () => [{ name: 'powerDown', gain: 0.8 }],
   note: () => [{ name: 'creak1', gain: 0.6, place: 'room' }],
   powerDip: () => [{ name: 'powerDown', rate: 1.15 }],

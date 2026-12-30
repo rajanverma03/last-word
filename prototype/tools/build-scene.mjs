@@ -24,7 +24,7 @@ const STRINGS = {
   title: 'LIFE SUPPORT FAILURE', subtitle: 'MANUAL OVERRIDE REQUIRED', instruction: 'TYPE COMMAND', done: 'REST', next: 'O', rest: 'RE OXYGEN', other: '', lineOf: '',
   left: 'RESERVE LEFT', timeText: '18.0', timeUnit: ' s', hint: '', message: '', cursor: '', text1: '', text2: '', text3: '', fail1: 'LIFE SUPPORT LOST', fail2: 'COMMAND NOT COMPLETED',
   again: 'PRESS ENTER TO TRY AGAIN', refuse: '', pauseText: '', foot: '', headRight: '',
-  menuTitle: 'PAUSED', menuLabel: 'CONTINUE', menuValue: '', ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].flatMap((i) => [[`row${i}`, ''], [`val${i}`, '']])),
+  menuTitle: 'PAUSED', menuLabel: 'CONTINUE', menuValue: '', ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [[`row${i}`, ''], [`val${i}`, '']])),
   cardTop: '', cardTitle: '', cardSub: '', cardA: '', cardB: '', cardFoot: '',
 };
 const COLORS = { otherColor: 'FF8A938F' };
@@ -67,10 +67,10 @@ const phrase = (size) => [{ color: C.done, of: 'done' }, { color: C.ink, of: 'ne
 
 const terminal = [
   node(N.menu, 'Menu', [
-    label(1190, 0, 48, C.ink, 'menuValue', { align: 1, y0: 'menuY' }),
-    label(90, 0, 48, C.ink, 'menuLabel', { y0: 'menuY' }),
-    box(60, 0, 1160, 62, 8, C.amber, { y0: 'menuY' }),
-    ...[1, 2, 3, 4, 5, 6, 7].flatMap((i) => [label(90, 106 + i * 64, 48, C.white, `row${i}`), label(1190, 106 + i * 64, 48, C.teal, `val${i}`, { align: 1 })]),
+    label(1190, 0, 46, C.ink, 'menuValue', { align: 1, y0: 'menuY' }),
+    label(90, 0, 46, C.ink, 'menuLabel', { y0: 'menuY' }),
+    box(60, 0, 1160, 56, 8, C.amber, { y0: 'menuY' }),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [label(90, 108 + i * 58, 46, C.white, `row${i}`), label(1190, 108 + i * 58, 46, C.teal, `val${i}`, { align: 1 })]),
     label(60, 84, 66, C.white, 'menuTitle', { spacing: 4 }),
     label(1220, 650, 32, C.grey, '', { fixed: 'ARROWS  CHOOSE AND CHANGE      ENTER  SELECT      ESC  BACK', align: 1 }),
     box(640, 355.5, 1280, 711, 0, 'FF050C0E', { align: 0.5 }),
@@ -84,9 +84,9 @@ const terminal = [
   // words left by a person: the opening, the reply and the ending share one place
   text(56, 196, 92, [{ color: C.white, of: 'message' }, { color: C.amber, of: 'cursor' }], { font: MONO, spacing: 0, name: 'Message' }),
   node(N.rows, 'Start-up', [
-    node(id(), 'Row 1', [label(60, 210, 48, C.grey, 'text1'), label(520, 210, 48, C.teal, 'val1')], { of: 'line1' }),
-    node(id(), 'Row 2', [label(60, 290, 48, C.grey, 'text2'), label(520, 290, 48, C.teal, 'val2')], { of: 'line2' }),
-    node(id(), 'Row 3', [label(60, 370, 48, C.grey, 'text3'), label(520, 370, 48, C.amber, 'val3')], { of: 'line3' }),
+    node(id(), 'Row 1', [label(60, 220, 62, C.grey, 'text1'), label(640, 220, 62, C.teal, 'val1')], { of: 'line1' }),
+    node(id(), 'Row 2', [label(60, 320, 62, C.grey, 'text2'), label(640, 320, 62, C.teal, 'val2')], { of: 'line2' }),
+    node(id(), 'Row 3', [label(60, 420, 62, C.grey, 'text3'), label(640, 420, 62, C.amber, 'val3')], { of: 'line3' }),
   ], { opacity: 0 }),
   node(N.active, 'Active', [
     node(id(), 'One line', [

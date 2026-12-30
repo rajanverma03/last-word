@@ -50,6 +50,12 @@ const loops = {
   line: () => { const h = filter(noise(L), 'band', 2600, 0.9, true), c = new Float32Array(L * SR); for (let k = 0; k < 90; k++) mixInto(c, make(0.004, (t) => white() * Math.exp(-t / 0.0008)), rnd() * (L - 0.01), 0.3 + rnd()); return loud(make(L, (t, i) => h[i] * 0.55 * (0.8 + 0.2 * Math.sin(TAU * 5 * t / L)) + 0.035 * Math.sin(TAU * 740 * t + 2.5 * Math.sin(TAU * 4 * t / L)) + c[i] * 0.6), 0.07); },
   // pressure: a soft double beat under a close, sour pair of notes
   tension: () => { const beat = (t) => { const p = t % 1; return (env(p, 0.012, 0.10) + 0.7 * env(p - 0.24, 0.012, 0.09)); }; return loud(make(L, (t) => beat(t) * (Math.sin(TAU * 56 * t) + 0.35 * Math.sin(TAU * 112 * t)) + 0.13 * (Math.sin(TAU * cyc(220) * t) + Math.sin(TAU * cyc(233.1) * t)) * (0.6 + 0.4 * Math.sin(TAU * t / 2)) + 0.05 * Math.sin(TAU * cyc(466.2) * t)), 0.15); },
+  // mains power in the lamps: thin, a little uneven, gone when the light goes
+  hum: () => { const n = filter(noise(L), 'band', 3000, 1.2, true); return loud(make(L, (t, i) => [100, 200, 300, 500, 700].reduce((s, f, k) => s + Math.sin(TAU * f * t + k) / (1 + k * 0.9), 0) * (0.85 + 0.15 * Math.sin(TAU * 5 * t / L)) + n[i] * 0.8 * (0.5 + 0.5 * Math.sin(TAU * 100 * t))), 0.05); },
+  // music, very low: an open fifth that breathes, for safety and other people
+  pad: () => loud(make(L, (t) => [73.4, 110, 146.8, 174.6, 220, 329.6].reduce((s, f, k) => s + (Math.sin(TAU * cyc(f) * t + 0.5 * Math.sin(TAU * t / L + k)) + 0.5 * Math.sin(TAU * cyc(f * 1.003 + 0.09) * t)) * (0.55 + 0.45 * Math.sin(TAU * ((k % 3) + 1) * t / L + k * 1.7)) / (1 + k * 0.45), 0)), 0.10),
+  // music for what is behind the door: the same root with a note that does not belong
+  dread: () => { const n = filter(noise(L), 'band', 240, 2, true); return loud(make(L, (t, i) => [36.7, 73.4, 77.8, 110, 155.6].reduce((s, f, k) => s + Math.sin(TAU * cyc(f) * t + 1.2 * Math.sin(TAU * 2 * t / L + k)) * (0.6 + 0.4 * Math.sin(TAU * ((k % 2) + 1) * t / L + k * 2.1)) / (1 + k * 0.35), 0) + n[i] * 1.5), 0.11); },
 };
 
 // ---- single sounds ----------------------------------------------------------------------
@@ -93,6 +99,34 @@ for (let k = 0; k < 3; k++) { let p = 0; const len = 1.7 + k * 0.4, base = 74 + 
 // One breath, not yours
 { const n = noise(2.0), a = filter(n, 'band', (t) => (t < 0.9 ? 1100 + 500 * t : 800 - 180 * (t - 0.9)), 1.5); hits.breath = level(ends(make(2.0, (t, i) => a[i] * (0.65 * swell(t, 0.8) + swell(t - 0.95, 1.0))), 5, 100), 0.26); }
 hits.ending = level(ends(make(7, (t) => [73.4, 110, 146.8, 155.6, 220].reduce((s, f, k) => s + Math.sin(TAU * f * t + Math.sin(TAU * 0.31 * t + k) * 0.6) / (1 + k * 0.4), 0) * (t / 5.2) ** 2 * Math.exp(-Math.max(0, t - 5.2) / 0.35)), 5, 400), 0.55);
+
+// ---- added in Phase 05: the ship around the player, and the story's moments --------------
+// Coming to: two heartbeats, then one breath in. It is the player's own.
+{ const n = noise(4), a = filter(n, 'band', (t) => 700 + 1500 * Math.min(1, Math.max(0, t - 1.9) / 0.8), 1.2), beat = (t) => Math.sin(TAU * (58 - 14 * Math.min(1, t / 0.12)) * t) * env(t, 0.006, 0.075); hits.wakeUp = level(ends(make(4, (t, i) => 1.1 * (beat(t - 0.1) + 0.7 * beat(t - 0.38) + beat(t - 1.15) + 0.7 * beat(t - 1.43)) + a[i] * 1.0 * swell(t - 1.9, 0.95) + a[i] * 0.4 * swell(t - 3.0, 0.9)), 5, 100), 0.6); }
+// Somewhere else on the ship. Low, dull, and only now and then.
+for (let k = 0; k < 3; k++) { const f = 88 + k * 31, c = filter(metal(3.2, f, [1, 1.52, 2.27, 3.4, 4.9], 0.75, 0.004), 'low', 900); if (k) mixInto(c, metal(1.5, f * 1.21, [1, 1.9, 2.8], 0.3, 0.004), 0.35 + k * 0.2, 0.4); hits[`clank${k}`] = level(ends(c, 2, 500), 0.5); }
+{ let p = 0, q = 0; hits.groan = level(ends(filter(make(4.6, (t) => { const f = 46 + 16 * Math.sin(TAU * 0.23 * t) + 5 * Math.sin(TAU * 0.9 * t); p += f / SR; q += f * 1.47 / SR; return ((p % 1) - 0.5 + 0.6 * ((q % 1) - 0.5)) * swell(t, 4.6); }), 'band', (t) => 240 + 120 * Math.sin(TAU * 0.31 * t), 2.4), 10, 500), 0.42); }
+// A warning horn at the far end of the corridor. Two notes, soft edges.
+hits.alert = level(ends(filter(make(1.3, (t) => { const f = t < 0.45 ? 466.2 : 349.2, u = t < 0.45 ? t : t - 0.45; return (Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * 2 * f * t) + 0.25 * Math.sin(TAU * 3 * f * t)) * Math.min(1, u / 0.03) * (t < 0.45 ? Math.min(1, (0.45 - t) / 0.04) : Math.exp(-u / 0.28)); }), 'low', 1300), 2, 200), 0.34);
+// Air leaving, and the machines noticing
+{ const n = noise(3.4), a = filter(n, 'band', (t) => 2600 * Math.exp(-t / 1.6) + 300, 0.9); let p = 0; hits.airLoss = level(ends(make(3.4, (t, i) => { p += TAU * (240 * Math.exp(-t / 1.4) + 50) / SR; return a[i] * 1.5 * env(t, 0.08, 1.1) + 0.5 * Math.sin(p) * env(t, 0.03, 0.9); }), 2, 500), 0.52); }
+// The view turns to the door: air through a long corridor, and one far bell-like ring
+{ const a = filter(noise(4.6), 'band', (t) => 160 + 420 * swell(t, 4), 1.4), m = metal(3.4, 146.8, [1, 2.76, 5.4], 0.9, 0.02); const b = make(4.6, (t, i) => a[i] * 2.4 * swell(t, 3.4) + 0.5 * Math.sin(TAU * 55 * t) * swell(t, 3.6)); mixInto(b, m, 1.15, 0.30); hits.reveal = level(ends(b, 5, 700), 0.55); }
+// A life sign: the monitor finds a pulse that is not the player's
+hits.lifeSign = level(ends(make(2.6, (t) => [0, 0.26, 1.2, 1.46].reduce((s, at, k) => s + (Math.sin(TAU * (k % 2 ? 622.3 : 740) * t) + 0.3 * Math.sin(TAU * (k % 2 ? 1244.5 : 1480) * t)) * env(t - at, 0.005, 0.12) * (k > 1 ? 0.75 : 1), 0) + 0.8 * Math.sin(TAU * 52 * t) * (env(t - 0, 0.008, 0.09) + env(t - 1.2, 0.008, 0.09))), 1, 400), 0.36);
+// Air taken from the column by somebody else
+{ const c = new Float32Array(0.9 * SR); for (let k = 0; k < 7; k++) { let p = 0; const f0 = 210 + rnd() * 260; mixInto(c, make(0.12, (t) => { p += TAU * (f0 + 1500 * t) / SR; return Math.sin(p) * env(t, 0.004, 0.028); }), 0.02 + k * 0.075 + rnd() * 0.04, 0.5 + rnd() * 0.5); } hits.column = level(ends(c, 1, 150), 0.30); }
+// The line: connecting, dropping out, and each letter that holds it
+{ const n = filter(noise(1.8), 'band', 2300, 0.8); hits.lineOpen = level(ends(make(1.8, (t, i) => n[i] * 1.2 * env(t, 0.002, 0.25) * (Math.sin(TAU * 31 * t) > -0.3 ? 1 : 0.15) + 0.5 * Math.sin(TAU * (740 + 8 * Math.sin(TAU * 6 * t)) * t) * swell(t - 0.35, 1.3)), 1, 300), 0.34); hits.static = level(ends(make(1.8, (t, i) => n[i] * (Math.sin(TAU * 17 * t) * Math.sin(TAU * 6.3 * t) > -0.2 ? 1 : 0.1) * Math.exp(-t / 0.7)), 1, 300), 0.42); }
+{ const n = filter(noise(0.45), 'low', 500); hits.stroke = level(ends(make(0.45, (t, i) => n[i] * 2.2 * swell(t, 0.32) + 0.7 * Math.sin(TAU * (92 - 50 * t) * t) * env(t - 0.02, 0.012, 0.07)), 1, 80), 0.42); }
+hits.hold = level(ends(make(0.7, (t) => (Math.sin(TAU * 440 * t) + 0.35 * Math.sin(TAU * 660 * t)) * env(t, 0.012, 0.16)), 1, 100), 0.20);
+// An old recorder starting: reels, then a click
+{ const n = filter(noise(2.0), 'band', (t) => 300 + 900 * Math.min(1, t / 1.1), 2); hits.logOpen = level(ends(make(2.0, (t, i) => n[i] * 1.3 * swell(t, 1.9) * (0.7 + 0.3 * Math.sin(TAU * (6 + 10 * Math.min(1, t)) * t)) + 1.4 * n[i] * env(t - 0.02, 0.0006, 0.006) + 0.12 * Math.sin(TAU * 196 * t) * swell(t, 1.9)), 1, 300), 0.42); }
+// Start, retry, an unbroken run, and the last card
+hits.start = level(ends(make(3.2, (t) => Math.sin(TAU * (38 + 34 * Math.exp(-t / 0.18)) * t) * env(t, 0.008, 0.7) + 0.10 * (Math.sin(TAU * 293.7 * t) + Math.sin(TAU * 440 * t)) * env(t - 0.02, 0.02, 0.8)), 1, 500), 0.62);
+{ const n = filter(noise(0.8), 'band', (t) => 400 + 2200 * t, 1.0); hits.retry = level(ends(make(0.8, (t, i) => (n[i] * 1.2 + 0.4 * Math.sin(TAU * (180 + 260 * t) * t)) * (t / 0.62) ** 2 * (t < 0.62 ? 1 : Math.exp(-(t - 0.62) / 0.03))), 2, 60), 0.36); }
+hits.streak = level(ends(make(1.1, (t) => [1174.7, 1480, 1760].reduce((s, f, k) => s + Math.sin(TAU * f * t) * env(t - k * 0.05, 0.004, 0.16), 0)), 1, 200), 0.13);
+hits.endCard = level(ends(make(8, (t) => [73.4, 110, 146.8, 220, 293.7, 349.2].reduce((s, f, k) => s + (Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * f * 1.004 * t)) * Math.min(1, Math.max(0, t - k * 0.28) / 1.2) * Math.exp(-Math.max(0, t - 2.6) / 1.9) / (1 + k * 0.4), 0)), 5, 1500), 0.40);
 
 // ---- files ---------------------------------------------------------------------------------
 const OUT = fileURLToPath(new URL('../public/audio/', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'lastword-audio-'));

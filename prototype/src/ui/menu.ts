@@ -24,7 +24,8 @@ export class Menu {
     this.rows = [
       { id: 'continue', label: () => this.first },
       { id: 'sound', label: () => 'SOUND', value: () => onOff(s.sound), change: () => { s.sound = !s.sound; } },
-      { id: 'effects', label: () => 'KEYS AND EFFECTS', value: () => `${s.effects * 10}%`, change: (d) => { s.effects = clamp(s.effects + d); } },
+      { id: 'master', label: () => 'MASTER VOLUME', value: () => `${s.master * 10}%`, change: (d) => { s.master = clamp(s.master + d); } },
+      { id: 'effects', label: () => 'SOUND EFFECTS', value: () => `${s.effects * 10}%`, change: (d) => { s.effects = clamp(s.effects + d); } },
       { id: 'ambience', label: () => 'SHIP AMBIENCE', value: () => `${s.ambience * 10}%`, change: (d) => { s.ambience = clamp(s.ambience + d); } },
       { id: 'deadline', label: () => 'TIME LIMITS', value: () => onOff(s.deadline), change: () => { s.deadline = !s.deadline; } },
       { id: 'calm', label: () => 'REDUCED MOTION', value: () => onOff(s.calm), change: () => { s.calm = !s.calm; } },

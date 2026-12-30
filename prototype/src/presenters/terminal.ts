@@ -20,7 +20,7 @@ export const HOLD_MS = 400;
 export const NUDGE_MS = 8000;
 const FADE_MS = 260;
 const TEAL = 0xff4fae9f, GREY = 0xff8a938f;
-const MENU_ROW = 64, MENU_TOP = 106;
+const MENU_ROW = 58, MENU_TOP = 108;
 
 const seen = (c: string) => (c === ' ' ? '\u00b7' : c); // a required space needs a visible mark
 const part = (char: string) => CHAR_PART[char.toUpperCase()] ?? 0;
@@ -45,7 +45,7 @@ export class Terminal {
         this.errors++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0;
         if (!calm) this.shakeFlip = !this.shakeFlip;
         const want = Array.from(s.game.phrase)[s.game.index] ?? '';
-        this.hint = `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
+        this.hint = s.game.masked ? (CHALLENGES[s.id]?.clue ?? 'WRONG KEY') : `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
       } else if (e === 'phraseStarted' || e === 'stepStarted') this.hint = '';
       else if (e === 'failed') this.knocks += s.id === 'scan' || s.id === 'contact' ? 1 : 0;
       else if (typeof e === 'object') {
@@ -62,7 +62,7 @@ export class Terminal {
     const typing = s.kind === 'challenge' && g.phase !== 'failure';
     const failed = s.kind === 'challenge' && g.phase === 'failure';
     const id = held ? this.heldId(s) : s.id;
-    const screen = typing || held ? SCREEN.active : failed ? SCREEN.failure : s.kind !== 'story' || s.id === 'opening' || s.id === 'ending' ? SCREEN.message : s.id === 'startup' ? SCREEN.startup : SCREEN.story;
+    const screen = typing || held ? SCREEN.active : failed ? SCREEN.failure : s.kind !== 'story' || s.id === 'opening' || s.id === 'ending' ? SCREEN.message : s.id === 'startup' || s.id === 'falling' ? SCREEN.startup : SCREEN.story;
     const out: View = { ...atmosphere(s, settings.calm) };
 
     out.screen = screen;
@@ -86,13 +86,15 @@ export class Terminal {
     const two = lines.length > 1, at = two ? Math.min(lineAt(lines, g.index), lines.length - 1) : 0, line = lines[at]!;
     const own = Array.from(line.text), from = held ? own.length : g.index - line.start;
     out.title = t?.title ?? '';
-    out.subtitle = g.commands > 1 ? `COMMAND ${g.command + 1} OF ${g.commands}` : (t?.subtitle ?? '');
+    out.subtitle = g.commands > 1 && !s.message ? `COMMAND ${g.command + 1} OF ${g.commands}` : (t?.subtitle ?? '');
     out.instruction = t?.instruction ?? 'TYPE COMMAND';
     out.one = two ? 0 : 1;
     out.two = two ? 1 : 0;
     out.done = own.slice(0, from).join('');
     out.next = from < own.length ? seen(own[from]!) : '';
-    out.rest = own.slice(from + 1).join('');
+    // Some characters are not shown, because the player has to know them.
+    out.rest = own.slice(from + 1).map((c, i) => (line.start + from + 1 + i >= g.hideFrom ? '?' : c)).join('');
+    if (typing && g.masked) out.next = '?';
     out.lineOf = two ? `LINE ${at + 1} OF ${lines.length}` : '';
     // The line being typed stays in one place on the way down, and the finished
     // or coming line sits beside it. Letters keep their size and never move.
@@ -107,7 +109,7 @@ export class Terminal {
     out.left = t?.left || 'TIME LEFT';
     out.timeText = (Math.ceil(g.remainingMs / 100) / 10).toFixed(1);
     const live = typing && !s.paused;
-    out.nextKey = live ? part(chars[g.index] ?? '') : 0;
+    out.nextKey = live && !g.masked ? part(chars[g.index] ?? '') : 0;
     out.nudge = live && g.idleMs > NUDGE_MS ? 1 : 0;
   }
 
@@ -137,7 +139,7 @@ export class Terminal {
 
   private menu(out: View, menu: Menu): void {
     if (!menu.open) return;
-    for (let i = 0; i < 7; i++) { out[`row${i + 1}`] = menu.label(i); out[`val${i + 1}`] = menu.value(i); }
+    for (let i = 0; i < 8; i++) { out[`row${i + 1}`] = menu.label(i); out[`val${i + 1}`] = menu.value(i); }
     out.menuTitle = menu.heading;
     out.menuLabel = menu.label(menu.selected);
     out.menuValue = menu.value(menu.selected);
@@ -159,4 +161,4 @@ export class Terminal {
   }
 }
 
-const HELD: Record<string, string> = { startup: 'wake', reveal: 'oxygen', scanned: 'scan', warming: 'heat', answer: 'contact', ending: 'line' };
+const HELD: Record<string, string> = { startup: 'wake', falling: 'lights', valve: 'oxygen', reveal: 'pump', scanned: 'scan', counted: 'count', warming: 'heat', answer: 'contact', logread: 'log', shared: 'share', open: 'line', ending: 'hold' };

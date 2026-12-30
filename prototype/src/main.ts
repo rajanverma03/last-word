@@ -21,7 +21,7 @@ let steps = phrase ? practice(phrase, 18_000) : AWAKENING;
 if (seconds > 0) steps = withTime(steps, seconds * 1000);
 
 const box = (() => { try { return localStorage; } catch { return null; } })();
-const settings = loadSettings({ sound: true, effects: 8, ambience: 7, deadline: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }, box);
+const settings = loadSettings({ sound: true, master: 8, effects: 8, ambience: 7, deadline: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }, box);
 if (query.get('deadline') === 'off') settings.deadline = false;
 if (query.get('motion') === 'reduced') settings.calm = true;
 if (query.get('sound') === 'off') settings.sound = false;
@@ -161,6 +161,8 @@ function contextLost(): void {
 }
 
 retry.addEventListener('click', () => void start());
+addEventListener('pointerdown', () => audio.unlock()); // a click on the title is enough for sound
+document.addEventListener('visibilitychange', () => audio.hide(document.hidden));
 new ResizeObserver(() => bridge.resize()).observe(stage);
 if (query.has('debug')) Object.assign(window, { lastWord: { chapter, bridge, audio, menu, settings, terminal, get game() { return chapter.snapshot.game; } } });
 

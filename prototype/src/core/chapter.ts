@@ -17,7 +17,8 @@ export type Entry = { at: number } & (
 export type Step =
   | { kind: 'title'; id: string }
   | { kind: 'story'; id: string; ms: number; entries: readonly Entry[]; canSkip?: boolean }
-  | { kind: 'challenge'; id: string; beat: Beat; message?: string }
+  // `loop` repeats for as long as the command is being typed
+  | { kind: 'challenge'; id: string; beat: Beat; message?: string; loop?: { ms: number; entries: readonly Entry[] } }
   | { kind: 'end'; id: string };
 
 export type ChapterEvent = GameEvent | Entry | 'stepStarted' | 'skipArmed';
@@ -64,6 +65,7 @@ export class Chapter {
   private game: Game;
   private at = 0;
   private entry = 0;
+  private loopMs = 0;
   private skipLeft = 0;
   private scale = 0;
   private failedFor = 0;
@@ -143,9 +145,19 @@ export class Chapter {
     if (this.skipLeft > 0 && (this.skipLeft -= dt) <= 0) s.skipArmed = false;
     if (s.game.phase === 'failure') this.failedFor += dt;
     const step = this.steps[this.at]!;
+    if (step.kind === 'challenge' && step.loop && s.game.phase === 'active') {
+      this.loopMs += dt;
+      if (this.loopMs >= step.loop.ms) { this.loopMs -= step.loop.ms; this.entry = 0; }
+      this.due(step.loop.entries, this.loopMs, out);
+    }
     if (step.kind !== 'story') return;
-    while (this.entry < step.entries.length && step.entries[this.entry]!.at <= s.ms) this.show(step.entries[this.entry++]!, out);
+    this.due(step.entries, s.ms, out);
     if (s.ms >= step.ms) this.next(at, out);
+  }
+
+  /** Shows every entry whose time has come. */
+  private due(entries: readonly Entry[], ms: number, out: ChapterEvent[]): void {
+    while (this.entry < entries.length && entries[this.entry]!.at <= ms) this.show(entries[this.entry++]!, out);
   }
 
   private show(e: Entry, out: ChapterEvent[]): void {
@@ -179,6 +191,8 @@ export class Chapter {
     if (confirm) { if (s.offer) this.scale++; }
     else if (!(s.offer && event.type === 'char' && event.char === ' ' && this.failedFor >= REFUSE_GUARD_MS)) return;
     s.offer = false;
+    this.entry = 0;
+    this.loopMs = 0;
     this.game.setTimeScale(TIME_SCALES[this.scale]!);
     this.play((sink) => this.game.start(event.at, sink), event.at, out);
   }
@@ -209,6 +223,7 @@ export class Chapter {
     const s = this.snapshot, step = this.steps[index]!;
     this.at = index;
     this.entry = 0;
+    this.loopMs = 0;
     this.skipLeft = 0;
     this.scale = 0;
     Object.assign(s, { id: step.id, kind: step.kind, ms: 0, paused: false, failures: 0, offer: false, skipArmed: false });

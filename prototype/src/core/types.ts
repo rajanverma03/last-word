@@ -26,6 +26,10 @@ export interface Beat {
   phrase: string;
   /** More commands on the same clock. Each appears as soon as the last is done. */
   then?: readonly string[];
+  /** Characters from this place on are not shown: the player has to know them. */
+  hideFrom?: number;
+  /** Each right letter puts this much time back, up to the full time. */
+  gainMs?: number;
   /** Match upper and lower case exactly. Off by default. */
   exactCase?: boolean;
   /** Time allowed for the phrase in ms. 0 means no deadline. */
@@ -51,6 +55,10 @@ export interface Snapshot {
   timeLeft: number;
   /** False when nothing can run out. */
   timed: boolean;
+  /** The next character is not shown. It appears after two misses or a long wait. */
+  masked: boolean;
+  /** Characters from this place on are kept from the player. Infinity for none. */
+  hideFrom: number;
   /** Time since the last typed character, or since the command appeared. */
   idleMs: number;
   accepted: number;

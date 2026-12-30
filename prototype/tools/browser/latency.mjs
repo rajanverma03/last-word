@@ -42,7 +42,7 @@ for (const [name, w, h, scale, query] of CASES) {
   const b = await launch({ width: w, height: h, scale });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE });
   await b.open(`${BASE}?debug${query}`); await b.press('x'); await sleep(5500);
-  await b.evaluate('__l.on = true'); await rounds(b, SECONDS, ['oxygen', 'scan', 'heat', 'contact', 'line']);
+  await b.evaluate('__l.on = true'); await rounds(b, SECONDS, ['lights', 'oxygen', 'pump', 'scan', 'count', 'heat', 'contact', 'line', 'hold']);
   const d = await b.evaluate('(__l.on = false, { events: __l.events, frames: __l.frames })');
   await b.evaluate(PIXELS); await rounds(b, 10, ['oxygen']);
   const px = await b.evaluate('__l.pixel');

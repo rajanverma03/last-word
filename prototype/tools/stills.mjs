@@ -14,13 +14,13 @@ import { Menu } from '../src/ui/menu.ts';
 import { CHAR_PART } from '../src/generated/keys.ts';
 
 const OUT = resolve(process.argv[2] ?? 'stills'), FILTER = process.argv[3] ?? '', SIZE = process.argv[4] ?? '1920x1080';
-const settings = { sound: true, effects: 8, ambience: 7, deadline: true, calm: false };
+const settings = { sound: true, master: 8, effects: 8, ambience: 7, deadline: true, calm: false };
 mkdirSync(OUT, { recursive: true });
 
 // name, step, [ms to wait | text to type | '!' to press a wrong key | 'menu'], ...
 const SHOTS = [
   ['01-title', 'title', 2500], ['02-opening', 'opening', 2500], ['03-wake', 'wake', 600], ['04-wake-half', 'wake', 300, 'WA', 900], ['05-startup', 'startup', 3800],
-  ['06-oxygen', 'oxygen', 900], ['07-oxygen-space', 'oxygen', 600, 'RESTORE', 300], ['08-oxygen-wrong', 'oxygen', 600, 'RESTORE', 200, '!', 150], ['09-oxygen-critical', 'oxygen', 600, 'RESTORE OX', 15300], ['10-oxygen-failed', 'oxygen', 21500],
+  ['49-valve', 'valve', 3000], ['50-pump', 'pump', 500, 'PUSH', 200, 'PUSH AG', 900], ['51-pump-failed', 'pump', 20500], ['34-lights', 'lights', 500, 'LIGHT', 900], ['35-falling-door', 'falling', 4600], ['36-falling', 'falling', 8600], ['37-knocks', 'knocks', 7000], ['38-count', 'count', 900], ['39-count-wrong', 'count', 700, '2', 200, '!', 200], ['40-counted', 'counted', 5000], ['41-log', 'log', 600, 'OPEN LOG ', 700], ['42-logread', 'logread', 8400], ['43-logread-end', 'logread', 13200], ['44-share', 'share', 600, 'SEND HEAT TO DE', 900], ['45-shared', 'shared', 7000], ['46-open', 'open', 8400], ['47-hold', 'hold', 500, 'I AM HERE', 200, 'STAY ', 2500], ['48-hold-failed', 'hold', 12500], ['06-oxygen', 'oxygen', 900], ['07-oxygen-space', 'oxygen', 600, 'RESTORE', 300], ['08-oxygen-wrong', 'oxygen', 600, 'RESTORE', 200, '!', 150], ['09-oxygen-critical', 'oxygen', 600, 'RESTORE OX', 15300], ['10-oxygen-failed', 'oxygen', 21500],
   ['11-reveal', 'reveal', 5500], ['12-reveal-two', 'reveal', 10200], ['13-scan', 'scan', 600, 'SCAN DECK ', 900], ['14-scan-failed', 'scan', 16500], ['15-scanned', 'scanned', 2600], ['16-scanned-end', 'scanned', 7500],
   ['17-heat', 'heat', 2000], ['18-heat-line-two', 'heat', 2000, 'SEND HEAT TO ', 12500], ['19-heat-failed', 'heat', 23500], ['20-warming', 'warming', 3000], ['21-cold', 'warming', 12000],
   ['22-contact', 'contact', 600, 'WHO ARE', 6500], ['23-answer', 'answer', 5000], ['24-note', 'answer', 7600], ['25-line', 'line', 600, 'BOOST', 1200], ['26-line-two', 'line', 400, 'BOOST SIGNAL', 200, 'KEEP LI', 1800], ['27-line-failed', 'line', 21000],
@@ -36,7 +36,7 @@ for (const [name, from, ...acts] of SHOTS) {
     if (ghost) held.set(ghost, now + 150);
     const masks = [0, 0, 0]; for (const [p, until] of held) if (until > now) masks[Math.floor((p - 1) / 20)] |= 1 << ((p - 1) % 20);
     const view = { ...terminal.view(chapter.snapshot, settings, menu), keysA: masks[0], keysB: masks[1], keysC: masks[2] };
-    for (const [k, v] of Object.entries(view)) if (last[k] !== v) { last[k] = v; lines.push(`data ${k}=${k === 'otherColor' ? (v >>> 0).toString(16).toUpperCase() : v}`); }
+    for (const [k, v] of Object.entries(view)) if (last[k] !== v) { last[k] = v; lines.push(`data ${k}=${k === 'otherColor' ? (v >>> 0).toString(16).toUpperCase() : typeof v === 'string' ? v.replace(/ $/, '\u00a0') : v}`); }
   };
   const wait = (ms) => { for (let t = 0; t < ms; t += 100) { now += 100; chapter.tick(now, events); write(); lines.push('advance 100ms'); } };
   const type = (c, wrong) => { chapter.handle({ type: 'char', char: wrong ? '#' : c, code: `Key${wrong ? 'K' : c}`, at: now }, events); held.set(CHAR_PART[wrong ? 'K' : c], now + 90); write(); };

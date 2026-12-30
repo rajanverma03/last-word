@@ -26,4 +26,6 @@ export function player(options: { from?: string; deadline?: boolean } = {}, step
   };
   return p;
 }
-export const CHALLENGE_IDS = ['wake', 'oxygen', 'scan', 'heat', 'contact', 'line'];
+export const CHALLENGE_IDS = ['wake', 'lights', 'oxygen', 'pump', 'scan', 'count', 'heat', 'contact', 'log', 'share', 'line', 'hold'];
+/** The ones with a clock, which can be failed. */
+export const TIMED_IDS = ['oxygen', 'pump', 'scan', 'heat', 'contact', 'line', 'hold'];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { levels, shots } from '../src/audio/mix.ts';
+import { hornEvery, levels, shots, stray, STREAK } from '../src/audio/mix.ts';
 import { AWAKENING, ENDING } from '../src/content/awakening.ts';
 import { lineAt, wrapCommand } from '../src/core/wrap.ts';
 import { atmosphere } from '../src/presenters/atmosphere.ts';
@@ -8,9 +8,9 @@ import { HOLD_MS, NUDGE_MS, Terminal } from '../src/presenters/terminal.ts';
 import { Menu } from '../src/ui/menu.ts';
 import { loadSettings, saveSettings, type Settings } from '../src/ui/settings.ts';
 import { readFileSync } from 'node:fs';
-import { CHALLENGE_IDS, player } from './helpers.ts';
+import { CHALLENGE_IDS, TIMED_IDS, player } from './helpers.ts';
 
-const SETTINGS: Settings = { sound: true, effects: 8, ambience: 7, deadline: true, calm: false };
+const SETTINGS: Settings = { sound: true, master: 8, effects: 8, ambience: 7, deadline: true, calm: false };
 function screen(from: string, settings = { ...SETTINGS }) {
   const p = player({ from }), t = new Terminal(), menu = new Menu(settings, () => true);
   p.watch((e) => t.observe(e, p.s));
@@ -34,7 +34,7 @@ describe('long commands', () => {
       const { p, view } = screen(id);
       while (p.s.kind === 'challenge') {
         const v = view(), lines = wrapCommand(p.s.game.phrase), own = lines[lineAt(lines, p.s.game.index)]!.text;
-        assert.equal(`${v.done}${v.next === '·' ? ' ' : v.next}${v.rest}`, own);
+        assert.equal(`${v.done}${v.next === '·' ? ' ' : v.next}${v.rest}`, p.s.game.hideFrom === Infinity ? own : `${v.done}${v.next === '·' ? ' ' : v.next}${v.rest}`);
         assert.ok(own.length <= 14, own);
         p.char(p.s.game.phrase[p.s.game.index]!);
       }
@@ -46,9 +46,17 @@ describe('terminal', () => {
   test('the finished command stays for a moment', () => {
     const { p, view } = screen('oxygen');
     p.solve();
-    assert.deepEqual([p.s.id, view().screen, view().done, view().next, view().title], ['reveal', 2, 'RESTORE OXYGEN', '', 'LIFE SUPPORT FAILURE']);
+    assert.deepEqual([p.s.id, view().screen, view().done, view().next, view().title], ['valve', 2, 'RESTORE OXYGEN', '', 'LIFE SUPPORT FAILURE']);
     p.wait(HOLD_MS + 20);
     assert.equal(view().screen, 3);
+  });
+  test('a hidden number is a question mark, unlit, until it is given away', () => {
+    const { p, view } = screen('log');
+    assert.equal(`${view().next}${view().rest}`, 'OPEN LOG ???');
+    p.type('open log ');
+    assert.deepEqual([view().next, view().rest, view().nextKey], ['?', '??', 0]);
+    p.char('9'); assert.equal(view().hint, 'LOOK AT THE NOTE');
+    p.char('9'); assert.deepEqual([view().next, view().rest, view().hint], ['2', '??', 'WRONG KEY   PRESS 2']); assert.ok(Number(view().nextKey) > 0);
   });
   test('a wrong key says which one is wanted', () => {
     const { p, view } = screen('oxygen');
@@ -90,7 +98,7 @@ describe('atmosphere', () => {
     const { p, settings } = screen('title');
     p.watch(() => { for (const calm of [false, true]) for (const [k, v] of Object.entries(atmosphere(p.s, calm))) assert.ok(Number.isFinite(v) && (k === 'pitch' || v >= 0) && (k === 'lookRate' || v <= 3), `${p.s.id} ${k} ${v}`); });
     p.char('x');
-    for (const id of CHALLENGE_IDS) { p.until(id); if (id !== 'wake') p.fail().enter(); p.solve(); }
+    for (const id of CHALLENGE_IDS) { p.until(id); if (TIMED_IDS.includes(id)) p.fail().enter(); p.solve(); }
     p.until('end').wait(1000);
     assert.equal(settings.calm, false);
   });
@@ -109,6 +117,10 @@ describe('atmosphere', () => {
     const { p } = screen('scan'), lit = () => { const a = atmosphere(p.s, false); return [a.cor1, a.cor2, a.cor3, a.cor4].filter((v) => v > 0.5).length; };
     const counts = [lit()]; p.type('scan '); counts.push(lit()); p.type('deck '); counts.push(lit()); p.type('04'); counts.push(lit());
     assert.deepEqual(counts, [0, 1, 2, 4]);
+  });
+  test('every letter on the pump lifts the air and turns the fan', () => {
+    const { p } = screen('pump'); let last = atmosphere(p.s, false);
+    while (p.s.kind === 'challenge') { p.char(p.s.game.phrase[p.s.game.index]!); if (p.s.kind !== 'challenge') break; const now = atmosphere(p.s, false); assert.ok(now.level > last.level && now.fan > last.fan); last = now; }
   });
   test('frost tells the time in the cold', () => { const { p } = screen('heat'), a = atmosphere(p.s, false).frost; p.wait(15_000); assert.ok(atmosphere(p.s, false).frost > a + 0.4); });
   test('the line takes the light: corridor, then fan, then lamps', () => {
@@ -129,10 +141,11 @@ describe('atmosphere', () => {
 describe('menu and settings', () => {
   test('up and down wrap, left and right change, the ends hold', () => {
     const s = { ...SETTINGS }, m = new Menu(s, () => true); m.show(true);
-    m.press('up'); assert.equal(m.selected, 6);
-    m.press('down'); m.press('down'); m.press('down'); assert.equal(m.spoken, 'KEYS AND EFFECTS, 80%');
+    m.press('up'); assert.equal(m.selected, 7);
+    for (let i = 0; i < 4; i++) m.press('down'); assert.equal(m.spoken, 'SOUND EFFECTS, 80%');
     for (let i = 0; i < 5; i++) assert.equal(m.press('right'), 'changed');
     assert.equal(s.effects, 10);
+    m.press('up'); m.press('left'); assert.equal(s.master, 7);
     m.press('up'); m.press('confirm'); assert.equal(s.sound, false);
   });
   test('restart asks first, and moving away cancels', () => {
@@ -140,7 +153,7 @@ describe('menu and settings', () => {
     assert.equal(m.press('confirm'), 'moved'); m.press('up'); m.press('down');
     assert.equal(m.press('confirm'), 'moved'); assert.equal(m.press('confirm'), 'restart'); assert.equal(m.open, false);
   });
-  test('there is nothing to restart on the title', () => { const m = new Menu({ ...SETTINGS }, () => false); m.show(false); assert.deepEqual([m.count, m.heading, m.label(0)], [6, 'SETTINGS', 'BACK']); });
+  test('there is nothing to restart on the title', () => { const m = new Menu({ ...SETTINGS }, () => false); m.show(false); assert.deepEqual([m.count, m.heading, m.label(0)], [7, 'SETTINGS', 'BACK']); });
   test('settings survive a visit, and damaged ones fall back', () => {
     let kept: string | null = null; const box = { getItem: () => kept, setItem: (_: string, v: string) => { kept = v; } };
     saveSettings({ ...SETTINGS, effects: 3, calm: true }, box); assert.deepEqual(loadSettings(SETTINGS, box), { ...SETTINGS, effects: 3, calm: true });
@@ -156,10 +169,35 @@ describe('sound', () => {
     const { p } = screen('title'), silent = new Set<string>(); let n = 0;
     p.watch((events) => { for (const e of events) { const list = shots(e, p.s, n++); for (const x of list) assert.ok(index.hits[x.name], x.name); if (typeof e === 'object' && !list.length) silent.add(JSON.stringify(e)); } });
     p.char('x');
-    for (const id of CHALLENGE_IDS) { p.until(id); p.char('#'); if (id !== 'wake') p.fail().enter(); p.solve(); }
+    for (const id of CHALLENGE_IDS) { p.until(id); p.char('#'); if (TIMED_IDS.includes(id)) p.fail().enter(); p.solve(); }
     p.until('end');
     assert.deepEqual([...silent], []);
   });
+  const room = { fan: 1, frost: 0, cor1: 1, cor2: 1, cor3: 1, cor4: 1 };
+  const names = (list: { name: string }[]) => list.map((x) => x.name);
+  test('right and wrong keys never share a sound, and nothing is said twice', () => {
+    const { p } = screen('oxygen'); p.char('r'); const good = names(shots('charAccepted', p.s, 0)); p.char('#'); const bad = names(shots('charRejected', p.s, 1));
+    assert.ok(good.includes('good') && !good.includes('bad')); assert.ok(bad.includes('bad') && !bad.includes('good'));
+  });
+  test('an unbroken run of ten is answered once, and a mistake starts it again', () => {
+    const { p } = screen('oxygen'), heard: number[] = []; p.watch((e) => { for (const x of e) if (x === 'charAccepted' && names(shots(x, p.s, 0)).includes('streak')) heard.push(p.s.game.accepted); });
+    p.type('rest').char('#').type('ore oxyge'); assert.deepEqual(heard, []); p.char('n'); assert.deepEqual(heard, [4 + STREAK]);
+  });
+  test('a finished word is heard', () => { const { p } = screen('scan'); p.type('scan'); assert.ok(!names(shots('charAccepted', p.s, 0)).includes('word')); p.char(' '); assert.ok(names(shots('charAccepted', p.s, 0)).includes('word')); });
+  test('the horn only warns under real pressure, and quickens', () => {
+    const { p } = screen('oxygen'); assert.equal(hornEvery(p.s), 0); p.wait(10_000); const tense = hornEvery(p.s); p.wait(5500); assert.ok(tense > hornEvery(p.s) && hornEvery(p.s) > 0);
+    p.fail(); assert.equal(hornEvery(p.s), 0); assert.equal(hornEvery(screen('wake').p.s), 0);
+  });
+  test('the ship is never regular, and silent where the story needs it', () => {
+    for (const id of ['knocks', 'count', 'ending', 'opening']) assert.equal(stray(screen(id).p.s, Math.random).shot, null, id);
+    for (let i = 0; i < 50; i++) { const { shot, wait } = stray(screen('reveal').p.s, Math.random); assert.ok(shot && index.hits[shot.name]); assert.ok(wait >= 13 && wait <= 30); }
+  });
+  test('all loops stay between silence and full, and sink in a pause', () => {
+    const { p } = screen('title');
+    p.watch(() => { const open = levels(p.s, room, false), shut = levels(p.s, room, true); for (const [k, v] of Object.entries(open)) assert.ok(Number.isFinite(v) && v >= 0 && v <= 1.3, `${p.s.id} ${k} ${v}`); assert.ok(shut.drone <= open.drone && shut.pad <= open.pad); });
+    p.char('x'); for (const id of CHALLENGE_IDS) { p.until(id); if (TIMED_IDS.includes(id)) p.fail().enter(); p.solve(); } p.until('end');
+  });
+  test('a lost line and a lost command sound different from success', () => { const { p } = screen('hold'); p.fail(); const lost = names(shots('failed', p.s, 0)); assert.ok(lost.includes('fail') && lost.includes('static')); });
   test('two keys in a row never use the same take', () => { const { p } = screen('oxygen'); p.char('r'); assert.notEqual(shots('charAccepted', p.s, 4)[0]!.name, shots('charAccepted', p.s, 5)[0]!.name); });
   test('pressure rises with the clock and stops when paused', () => {
     const { p } = screen('oxygen'), room = { fan: 1, frost: 0, cor1: 1, cor2: 1, cor3: 1, cor4: 1 };

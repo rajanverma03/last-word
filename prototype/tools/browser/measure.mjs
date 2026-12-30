@@ -2,10 +2,9 @@
 // Each frame-pacing run is the whole chapter, played once.
 // Usage: node tools/browser/measure.mjs [output.json]
 import { writeFileSync } from 'node:fs';
-import { launch, sleep } from './chrome.mjs';
+import { launch, sleep, CHALLENGES } from './chrome.mjs';
 
 const OUT = process.argv[2] ?? 'performance.json', BASE = process.env.URL ?? 'http://localhost:4173/';
-const CHALLENGES = ['wake', 'oxygen', 'scan', 'heat', 'contact', 'line'];
 const q = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
 const stats = (list) => { const s = [...list].sort((a, b) => a - b); const r = (x) => Math.round(x * 100) / 100; return s.length ? { n: s.length, mean: r(s.reduce((a, b) => a + b, 0) / s.length), median: r(q(s, 0.5)), p95: r(q(s, 0.95)), p99: r(q(s, 0.99)), max: r(s.at(-1)) } : { n: 0 }; };
 

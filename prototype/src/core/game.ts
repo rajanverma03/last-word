@@ -7,6 +7,9 @@ export const CRITICAL_AT = 0.2;
 export const RESUME_MS = 3000;
 /** Results ignore the confirm key briefly, so a stray press cannot skip them. */
 export const RESULT_GUARD_MS = 400;
+/** A hidden character is shown after this many misses, or this long without a key. */
+export const REVEAL_AFTER = 2;
+export const REVEAL_MS = 14_000;
 
 /** One typing emergency, from the sleeping terminal to success or failure. */
 export class Game {
@@ -17,13 +20,14 @@ export class Game {
   private readonly clock = new Clock();
   private phaseMs = 0;
   private resumeMs = 0;
+  private missed = 0;
 
   constructor(beat: Beat) {
     this.beat = beat;
     this.timeMs = beat.timeMs;
     this.checkers = [beat.phrase, ...(beat.then ?? [])].map((p) => new PhraseChecker(p, beat.exactCase));
     this.snapshot = {
-      phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
+      phase: 'ready', stage: 'calm', phrase: beat.phrase, command: 0, commands: this.checkers.length, timed: beat.timeMs > 0, masked: false, hideFrom: beat.hideFrom ?? Infinity, idleMs: 0, index: 0, paused: false, countdown: 0, remainingMs: beat.timeMs, timeLeft: 1,
       accepted: 0, rejected: 0, streak: 0, lastCode: '', attempts: 0,
     };
   }
@@ -105,6 +109,7 @@ export class Game {
     if (s.phase === 'boot' && this.phaseMs >= this.beat.bootMs) return this.beginPhrase(out);
     if (s.phase !== 'active') return;
     s.idleMs += dt;
+    if (s.masked && s.idleMs >= REVEAL_MS) s.masked = false;
     if (s.timed) {
       const left = s.remainingMs - dt;
       s.remainingMs = Math.max(0, left);
@@ -130,12 +135,19 @@ export class Game {
     if (!checker.type(char)) {
       s.rejected++;
       s.streak = 0;
+      if (++this.missed >= REVEAL_AFTER) s.masked = false;
       out.push('charRejected');
       return;
     }
     s.accepted++;
     s.streak++;
     s.index = checker.index;
+    this.missed = 0;
+    this.mask();
+    if (s.timed && this.beat.gainMs) {
+      s.remainingMs = Math.min(this.timeMs, s.remainingMs + this.beat.gainMs);
+      s.timeLeft = s.remainingMs / this.timeMs;
+    }
     out.push('charAccepted');
     if (!checker.complete) return;
     if (s.command + 1 < s.commands) {
@@ -171,6 +183,12 @@ export class Game {
     s.phrase = command === 0 ? this.beat.phrase : this.beat.then![command - 1]!;
     s.index = 0;
     s.idleMs = 0;
+    this.missed = 0;
+    this.mask();
+  }
+
+  private mask(): void {
+    this.snapshot.masked = this.snapshot.index >= this.snapshot.hideFrom;
   }
 
   private beginPhrase(out: GameEvent[]): void {

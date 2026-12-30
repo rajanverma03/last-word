@@ -3,7 +3,7 @@
 // it is there, balanced and free of clipping.
 // Usage: node tools/browser/audio.mjs [output.json]
 import { writeFileSync } from 'node:fs';
-import { launch, sleep, CHALLENGES } from './chrome.mjs';
+import { launch, sleep, CHALLENGES, TIMED } from './chrome.mjs';
 
 const OUT = process.argv[2] ?? 'audio.json', BASE = process.env.URL ?? 'http://localhost:4173/';
 const b = await launch();
@@ -20,7 +20,7 @@ await b.evaluate(`(() => {
     pre.getFloatTimeDomainData(x); for (const v of x) r.before = Math.max(r.before, Math.abs(v)); }, 100);
 })()`);
 await b.press('x');
-for (const id of CHALLENGES) { await b.step(id); await sleep(300); if (id !== 'wake') { await b.type('z', 100); await b.phase('failure'); await sleep(3500); await b.press('Enter'); await b.phase('active'); } await b.solve(140); }
+for (const id of CHALLENGES) { await b.step(id); await sleep(300); if (TIMED.includes(id)) { await b.type('z', 100); await b.phase('failure'); await sleep(3500); await b.press('Enter'); await b.phase('active'); } await b.solve(140); }
 await b.step('end'); await sleep(3000);
 const db = (v) => +(20 * Math.log10(Math.max(1e-6, v))).toFixed(1);
 const raw = await b.evaluate('__a'), report = { date: new Date().toISOString(), browser: await b.evaluate('navigator.userAgent'), steps: Object.fromEntries(Object.entries(raw).map(([k, r]) => [k, { rmsDb: db(Math.sqrt(r.sum / r.n)), peakDb: db(r.peak), beforeLimiterDb: db(r.before) }])) };

@@ -33,6 +33,7 @@ export async function launch({ width = 1920, height = 1080, scale = 1, sound = f
   };
   const send = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); });
   await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable'); await send('Network.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // using the Mac meanwhile must not pause the game
   const size = (w, h, s = scale) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: s, mobile: false });
   await size(width, height);
 
@@ -61,4 +62,5 @@ export async function launch({ width = 1920, height = 1080, scale = 1, sound = f
 }
 export const STATE = `({ ...lastWord.game })`;
 export const CHAPTER = `(() => { const { game, ...s } = lastWord.chapter.snapshot; return s; })()`;
-export const CHALLENGES = ['wake', 'oxygen', 'scan', 'heat', 'contact', 'line'];
+export const CHALLENGES = ['wake', 'lights', 'oxygen', 'pump', 'scan', 'count', 'heat', 'contact', 'log', 'share', 'line', 'hold'];
+export const TIMED = ['oxygen', 'pump', 'scan', 'heat', 'contact', 'line', 'hold'];

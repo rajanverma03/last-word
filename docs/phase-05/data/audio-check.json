@@ -1,0 +1,286 @@
+{
+ "date": "2026-12-30T11:53:25.072Z",
+ "checks": {
+  "the wrong-key sound is in the output after wrong keys, and only then": {
+   "ok": true,
+   "detail": [
+    "charAccepted 0.12",
+    "charRejected 0.96",
+    "charAccepted 0.08",
+    "charRejected 0.97",
+    "charAccepted 0.12"
+   ]
+  },
+  "right keys ask for the right sound": {
+   "ok": true,
+   "detail": [
+    "key6+good",
+    "key0+bad",
+    "key2+good",
+    "key4+bad",
+    "key6+good"
+   ]
+  },
+  "a key is audible in the output within 25 ms": {
+   "ok": true,
+   "detail": [
+    8.8,
+    6.1,
+    6.1,
+    6.1,
+    6.1
+   ]
+  },
+  "sound off is silence, and on brings it back": {
+   "ok": true,
+   "detail": {
+    "on": -18.2,
+    "mute": -120,
+    "back": -18.4
+   }
+  },
+  "master volume lowers everything, down to silence": {
+   "ok": true,
+   "detail": {
+    "at80": -18.2,
+    "at30": -31.7,
+    "at0": -120
+   }
+  },
+  "effects and ambience are separate": {
+   "ok": true,
+   "detail": {
+    "withoutEffects": -25.3,
+    "withoutAmbience": -19.4
+   }
+  },
+  "eight loops, one of each": {
+   "ok": true,
+   "detail": 8
+  },
+  "no clipping": {
+   "ok": true,
+   "detail": {
+    "peakDb": -2.1,
+    "clipped": 0
+   }
+  },
+  "no hole of half a second or more": {
+   "ok": true,
+   "detail": []
+  },
+  "never near the limit of 28 voices": {
+   "ok": true,
+   "detail": 12
+  },
+  "the audio clock and the game clock stay together": {
+   "ok": true,
+   "detail": {
+    "driftMs": 0.6,
+    "overS": 297
+   }
+  }
+ },
+ "levels": {
+  "opening": {
+   "lufs": -21.2,
+   "rmsDb": -21.6,
+   "peakDb": -4.1
+  },
+  "wake": {
+   "lufs": -20.7,
+   "rmsDb": -22.5,
+   "peakDb": -2.5
+  },
+  "startup": {
+   "lufs": -21.7,
+   "rmsDb": -23.8,
+   "peakDb": -2.1
+  },
+  "lights": {
+   "lufs": -17.5,
+   "rmsDb": -19.9,
+   "peakDb": -2.5
+  },
+  "falling": {
+   "lufs": -16.6,
+   "rmsDb": -20,
+   "peakDb": -3.1
+  },
+  "oxygen": {
+   "lufs": -18.4,
+   "rmsDb": -20,
+   "peakDb": -2.6
+  },
+  "valve": {
+   "lufs": -18,
+   "rmsDb": -20.4,
+   "peakDb": -2.6
+  },
+  "pump": {
+   "lufs": -17.9,
+   "rmsDb": -19.1,
+   "peakDb": -2.3
+  },
+  "reveal": {
+   "lufs": -16.6,
+   "rmsDb": -19.8,
+   "peakDb": -2.4
+  },
+  "scan": {
+   "lufs": -17.6,
+   "rmsDb": -19,
+   "peakDb": -2.7
+  },
+  "scanned": {
+   "lufs": -17,
+   "rmsDb": -20.9,
+   "peakDb": -2.6
+  },
+  "knocks": {
+   "lufs": -15.2,
+   "rmsDb": -21.1,
+   "peakDb": -2.7
+  },
+  "count": {
+   "lufs": -21,
+   "rmsDb": -21.8,
+   "peakDb": -3.6
+  },
+  "counted": {
+   "lufs": -17.5,
+   "rmsDb": -19.5,
+   "peakDb": -3.6
+  },
+  "heat": {
+   "lufs": -18.7,
+   "rmsDb": -20,
+   "peakDb": -2.5
+  },
+  "warming": {
+   "lufs": -19.5,
+   "rmsDb": -20.3,
+   "peakDb": -2.5
+  },
+  "contact": {
+   "lufs": -16.7,
+   "rmsDb": -18.3,
+   "peakDb": -2.2
+  },
+  "answer": {
+   "lufs": -20.6,
+   "rmsDb": -23,
+   "peakDb": -2.6
+  },
+  "log": {
+   "lufs": -17.6,
+   "rmsDb": -20.1,
+   "peakDb": -2.8
+  },
+  "logread": {
+   "lufs": -22.3,
+   "rmsDb": -24.6,
+   "peakDb": -2.8
+  },
+  "share": {
+   "lufs": -17.1,
+   "rmsDb": -20,
+   "peakDb": -2.7
+  },
+  "shared": {
+   "lufs": -16.2,
+   "rmsDb": -18.4,
+   "peakDb": -2.5
+  },
+  "line": {
+   "lufs": -18.2,
+   "rmsDb": -20.6,
+   "peakDb": -2.6
+  },
+  "open": {
+   "lufs": -18.4,
+   "rmsDb": -21.6,
+   "peakDb": -2.8
+  },
+  "hold": {
+   "lufs": -17.2,
+   "rmsDb": -19.5,
+   "peakDb": -2.4
+  },
+  "ending": {
+   "lufs": -16.9,
+   "rmsDb": -20.7,
+   "peakDb": -2.4
+  },
+  "end": {
+   "lufs": -16.4,
+   "rmsDb": -18.4,
+   "peakDb": -6.8
+  }
+ },
+ "integratedLufs": -17.9,
+ "soundsHeard": {
+  "airLoss": 1,
+  "alert": 5,
+  "bad": 7,
+  "bolt": 1,
+  "boltStuck": 2,
+  "boot": 21,
+  "breath": 4,
+  "clank1": 2,
+  "clank2": 3,
+  "column": 4,
+  "creak0": 1,
+  "creak1": 6,
+  "creak2": 1,
+  "critical": 7,
+  "done": 15,
+  "endCard": 1,
+  "ending": 1,
+  "fail": 7,
+  "frost": 8,
+  "ghost0": 11,
+  "ghost1": 14,
+  "ghost2": 11,
+  "good": 181,
+  "groan": 1,
+  "heater": 2,
+  "hold": 20,
+  "key0": 20,
+  "key1": 31,
+  "key2": 18,
+  "key3": 29,
+  "key4": 17,
+  "key5": 28,
+  "key6": 20,
+  "key7": 25,
+  "knock0": 5,
+  "knock1": 6,
+  "knock2": 4,
+  "lampOff": 43,
+  "lampOn": 38,
+  "lifeSign": 1,
+  "line": 26,
+  "lineOpen": 1,
+  "logOpen": 1,
+  "powerDown": 4,
+  "retry": 7,
+  "reveal": 2,
+  "scan": 1,
+  "start": 1,
+  "static": 5,
+  "streak": 9,
+  "stroke": 25,
+  "success": 3,
+  "tense": 7,
+  "tick": 27,
+  "up0": 62,
+  "up1": 39,
+  "up2": 56,
+  "up3": 39,
+  "valve": 1,
+  "wakeUp": 1,
+  "word": 25
+ },
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+}
