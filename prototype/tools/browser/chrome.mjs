@@ -9,12 +9,12 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const PUNCT = { ' ': ['Space', 32], "'": ['Quote', 222], '-': ['Minus', 189], '.': ['Period', 190], ',': ['Comma', 188], '/': ['Slash', 191] };
-const NAMED = { Enter: ['Enter', 13], Escape: ['Escape', 27], Backspace: ['Backspace', 8], Shift: ['ShiftLeft', 16] };
+const NAMED = { ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], Enter: ['Enter', 13], Escape: ['Escape', 27], Backspace: ['Backspace', 8], Shift: ['ShiftLeft', 16] };
 
-export async function launch({ width = 1920, height = 1080, scale = 1, args = [] } = {}) {
+export async function launch({ width = 1920, height = 1080, scale = 1, sound = false, args = [] } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'lastword-chrome-'));
   const proc = spawn(CHROME, [`--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
-    '--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion,MacWebContentsOcclusion', '--window-position=0,0', `--window-size=${width},${height + 90}`, ...args, 'about:blank'], { stdio: 'ignore' });
+    ...(sound ? [] : ['--mute-audio']), '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion,MacWebContentsOcclusion', '--window-position=0,0', `--window-size=${width},${height + 90}`, ...args, 'about:blank'], { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
   await sleep(200);
@@ -50,6 +50,15 @@ export async function launch({ width = 1920, height = 1080, scale = 1, args = []
   const shot = async (path) => { const { data } = await send('Page.captureScreenshot', { format: 'png' }); const { writeFileSync } = await import('node:fs'); writeFileSync(path, Buffer.from(data, 'base64')); };
   const open = async (url) => { await send('Page.navigate', { url }); await until(`window.lastWord && document.querySelector('#notice').hidden`); };
   const close = async () => { await Promise.race([send('Browser.close').catch(() => {}), sleep(1500)]); proc.kill(); await sleep(500); rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
-  return { send, evaluate, press, down, up, type, until, shot, open, size, close, log, listeners };
+  // The chapter, as a player goes through it.
+  const step = (id, ms = 40_000) => until(`lastWord.chapter.snapshot.id==='${id}'`, ms);
+  const phase = (p, ms = 40_000) => until(`lastWord.game.phase==='${p}'`, ms);
+  /** Types every command of the current challenge. */
+  const solve = async (gap = 90) => { const all = await evaluate("(() => { const c = lastWord.chapter.steps[lastWord.chapter.at].beat; return [c.phrase, ...(c.then ?? [])].map((x, i) => i ? x : x.slice(lastWord.game.index)).join('') })()"); await type(all.toLowerCase(), gap); };
+  /** Goes straight to a step, for measuring the same thing many times. */
+  const jump = (id) => evaluate(`(() => { const c = lastWord.chapter; c.enter(c.steps.findIndex((s) => s.id === '${id}'), performance.now(), []); })()`);
+  return { step, phase, solve, jump, send, evaluate, press, down, up, type, until, shot, open, size, close, log, listeners };
 }
-export const STATE = `(() => { const s = lastWord.game.snapshot; return { ...s }; })()`;
+export const STATE = `({ ...lastWord.game })`;
+export const CHAPTER = `(() => { const { game, ...s } = lastWord.chapter.snapshot; return s; })()`;
+export const CHALLENGES = ['wake', 'oxygen', 'scan', 'heat', 'contact', 'line'];

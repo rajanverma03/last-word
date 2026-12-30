@@ -20,7 +20,7 @@
 <p><button id="copy">Copy as CSV</button><button id="clear">Delete all notes</button> <span id="said" role="status"></span></p>
 <script>
   const STORE = 'last-word-playtest', $ = (id) => document.getElementById(id);
-  const FIELDS = [['player', 'Player'], ['attempt', 'Round'], ['started', 'Started'], ['waitedS', 'Waited before starting (s)'], ['firstKeyS', 'First key after (s)'], ['firstKeyRight', 'First key right'], ['result', 'Result'], ['typed', 'Right keys'], ['wrong', 'Wrong keys'], ['mistakes', 'Mistakes (position:expected<key)'], ['timeLeftS', 'Time left (s)'], ['pauses', 'Pauses']];
+  const FIELDS = [['player', 'Player'], ['challenge', 'Challenge'], ['attempt', 'Try'], ['started', 'Started'], ['waitedS', 'Waited before starting (s)'], ['firstKeyS', 'First key after (s)'], ['firstKeyRight', 'First key right'], ['result', 'Result'], ['typed', 'Right keys'], ['wrong', 'Wrong keys'], ['mistakes', 'Mistakes (position:expected<key)'], ['timeLeftS', 'Time left (s)'], ['pauses', 'Pauses']];
   const read = () => JSON.parse(localStorage.getItem(STORE) || '[]');
   const show = (v) => v === null || v === undefined ? '' : Array.isArray(v) ? v.join(' ') : v === true ? 'yes' : v === false ? 'no' : String(v);
   for (let i = 1; i <= 5; i++) { const a = document.createElement('a'); a.className = 'start'; a.href = './?player=P' + i; a.textContent = 'Start player P' + i; $('starts').append(a); }

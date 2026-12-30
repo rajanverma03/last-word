@@ -225,8 +225,8 @@ fn shade(i: VOut) -> vec4f {
         n = normalize(n + (nB - 0.5) * 0.14);
     }
     // Rime settles on whatever faces up once the station is really cold.
-    let rime = smoothstep(0.55, 1.0, u.gauge.w) * smoothstep(0.15, 0.85, i.nrm.y * 0.7 + (nB.y - 0.5) * 1.5 + (nA.z - 0.5) * 0.8 + i.nrm.w * 0.25) * smoothstep(0.75, 1.35, dist);
-    let rimed = rime * (solid + select(0.0, 1.0, cloth)) * 0.75;
+    let rime = smoothstep(0.50, 1.0, u.gauge.w) * smoothstep(0.35, 1.25, i.nrm.y + i.nrm.w * 0.25 + (nB.y - 0.5) * 0.9 + (nC - 0.5) * 0.5) * smoothstep(0.70, 1.7, dist);
+    let rimed = rime * (solid + select(0.0, 1.0, cloth)) * 0.50;
     alb = mix(alb, vec3f(0.62, 0.72, 0.76), rimed); metal *= 1.0 - rimed; rough = mix(rough, 0.75, rimed);
 
     let lCor = (b1.w * u.corridor.x + b2.x * u.corridor.y + b2.y * u.corridor.z + b2.z * u.corridor.w) * u.cCorridor.rgb;

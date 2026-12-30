@@ -1,0 +1,101 @@
+{
+ "date": "2026-12-30T10:33:52.160Z",
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+ "steps": {
+  "opening": {
+   "rmsDb": -26.4,
+   "peakDb": -13.8,
+   "beforeLimiterDb": -18
+  },
+  "wake": {
+   "rmsDb": -21.8,
+   "peakDb": -3.4,
+   "beforeLimiterDb": -6.3
+  },
+  "startup": {
+   "rmsDb": -22.7,
+   "peakDb": -3.2,
+   "beforeLimiterDb": -4.3
+  },
+  "oxygen": {
+   "rmsDb": -21.1,
+   "peakDb": -2.7,
+   "beforeLimiterDb": -5.1
+  },
+  "oxygen failed": {
+   "rmsDb": -16.5,
+   "peakDb": -2.8,
+   "beforeLimiterDb": -4.5
+  },
+  "reveal": {
+   "rmsDb": -19.4,
+   "peakDb": -3.2,
+   "beforeLimiterDb": -4.1
+  },
+  "scan": {
+   "rmsDb": -20.5,
+   "peakDb": -3.1,
+   "beforeLimiterDb": -5.1
+  },
+  "scan failed": {
+   "rmsDb": -16.1,
+   "peakDb": -2.6,
+   "beforeLimiterDb": -4.5
+  },
+  "scanned": {
+   "rmsDb": -18.2,
+   "peakDb": -3.8,
+   "beforeLimiterDb": -7.4
+  },
+  "heat": {
+   "rmsDb": -20.9,
+   "peakDb": -2.6,
+   "beforeLimiterDb": -4
+  },
+  "heat failed": {
+   "rmsDb": -16.6,
+   "peakDb": -2.8,
+   "beforeLimiterDb": -4.6
+  },
+  "warming": {
+   "rmsDb": -20.3,
+   "peakDb": -3.2,
+   "beforeLimiterDb": -5.8
+  },
+  "contact": {
+   "rmsDb": -21.6,
+   "peakDb": -3.2,
+   "beforeLimiterDb": -5.4
+  },
+  "contact failed": {
+   "rmsDb": -14.9,
+   "peakDb": -2.9,
+   "beforeLimiterDb": -3.8
+  },
+  "answer": {
+   "rmsDb": -19.6,
+   "peakDb": -3.2,
+   "beforeLimiterDb": -6.6
+  },
+  "line": {
+   "rmsDb": -22.1,
+   "peakDb": -2.9,
+   "beforeLimiterDb": -5.1
+  },
+  "line failed": {
+   "rmsDb": -16.4,
+   "peakDb": -3,
+   "beforeLimiterDb": -5.8
+  },
+  "ending": {
+   "rmsDb": -20.5,
+   "peakDb": -3,
+   "beforeLimiterDb": -4.8
+  },
+  "end": {
+   "rmsDb": -35.6,
+   "peakDb": -23.3,
+   "beforeLimiterDb": -27.5
+  }
+ }
+}

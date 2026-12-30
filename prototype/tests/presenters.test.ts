@@ -59,6 +59,12 @@ describe('terminal', () => {
     p.char(' ');
     assert.equal(view().hint, '');
   });
+  test('reduced motion keeps the hint for a wrong key and drops the shake', () => {
+    const { p, t, view } = screen('oxygen');
+    p.watch((e) => t.observe(e, p.s, true));
+    p.char('z');
+    assert.deepEqual([view().errorFlip, view().shakeFlip, view().hint], [true, false, 'WRONG KEY   PRESS R']);
+  });
   test('the lit key is the next letter, and pulses harder after a while', () => {
     const { p, view } = screen('wake');
     const w = view().nextKey;

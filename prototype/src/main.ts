@@ -46,7 +46,7 @@ let challenge = ''; // the last one played, for the playtest notes
 function publish(now: number): void {
   const s = chapter.snapshot;
   if (events.includes('paused') && !menu.open) menu.show(true); // focus loss, or Escape during play
-  const ghost = terminal.observe(events, s);
+  const ghost = terminal.observe(events, s, settings.calm);
   if (ghost) bridge.ghost(ghost, now);
   const view = terminal.view(s, settings, menu);
   bridge.present(view, now);

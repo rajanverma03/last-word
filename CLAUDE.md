@@ -2,7 +2,9 @@
 
 First-person narrative typing survival game for desktop browsers, by Vayu Studio.
 
-**Current state:** Phase 03 (player validation and Chapter 01 plan) is ready for review. The playable prototype is in `prototype/`. Do not start Chapter 01 production until the studio approves the [Phase 03 summary](docs/phase-03/09-phase-03-summary.md). There is no Git repository yet.
+**Current state:** Phase 04, Chapter 01 production, is complete and ready for review. The game is in `prototype/`. Start with the [completion report](docs/phase-04/08-phase-04-completion-report.md). Do not start Chapter 02 until the studio approves it. No player session has been recorded yet.
+
+Git is local to this Mac: `main` holds the Phase 03 state, `phase-04` the chapter. Do not add a remote or push without being asked.
 
 ## Locked direction
 
@@ -16,11 +18,14 @@ Do not change these without the studio's approval.
 
 ## Architecture
 
-- Recommended: Rive-first, subject to the 3D proof in [09](docs/research/09-architecture-comparison.md). Fallback: Three.js scene with Rive interface.
+- Rive-first, proven in [Phase 02](docs/phase-02/06-architecture-decision.md). Fallback: Three.js scene with Rive interface.
 - Flow is one way: input adapter, game core, events, presenters.
 - The game core has no rendering, DOM or Rive imports, and is tested on its own.
 - Only the Rive bridge may import the Rive runtime.
 - Gameplay state decides visuals. An animation never decides gameplay.
+- Story, commands and times are data in `prototype/src/content/awakening.ts`. `src/core/chapter.ts` plays them.
+- Words on screen: `src/presenters/terminal.ts`. Light, machines and camera: `atmosphere.ts`. Sound: `src/audio/mix.ts`. All three are pure and tested in Node.
+- `scene.rml`, `room_data.as`, `room.glb`, `src/generated/` and `public/audio/` are generated. Edit the tools, not the files.
 - Match typed characters with `event.key`. Move 3D keys with `event.code`.
 - Input, timer and pause rules are in [05](docs/research/05-ux-interaction-analysis.md). Change the document when a rule changes.
 
@@ -33,12 +38,13 @@ Do not change these without the studio's approval.
 - Do not make destructive changes to existing work.
 - Check the current official Rive docs before using an API. GPU Canvas is experimental and changes between minor releases.
 - Pin exact Rive versions.
+- `npm run build:rive` uses one of 50 monthly signed builds. Tune with `npm run stills` first, then judge frost and wear in Chrome, where the noise looks rougher.
 - `rive push` overwrites Editor changes and `rive pull` overwrites local files. Check which side is newer first.
 - Do not claim a test, frame rate or browser result that was not measured. Record the machine, browser and date.
 - Do not sacrifice the visual benchmark for convenience, or reliability for effects.
 
 ## Working style
 
-- Work in the order and checkpoints of the Phase 02 plan in [12](docs/research/12-phase-01-summary.md).
+- Work in small checkpoints. Run `npm test` after each change and `npm run test:browser` before a hand-over.
 - Record decisions in `docs/`, with the reason.
 - In research documents, keep verified facts, inferences and proposals labelled as in [01](docs/research/01-project-overview.md).

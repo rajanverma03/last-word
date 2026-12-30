@@ -36,15 +36,18 @@
 | Default actions | Prevented only for keys the game uses, such as Space, Backspace, `'` and `/` |
 | Dead keys and IME | Ignore events while composing. First content uses unaccented letters only |
 | Focus lost or tab hidden | Pause at once, clear held keys, show "Paused" |
-| Resume | On a key press, then a three-second countdown. The key that resumes is not counted |
-| Escape | Pause |
+| Resume | CONTINUE in the menu (Enter or Escape), then a three-second countdown. The key that resumes is not counted. *Changed in Phase 04: before, any key resumed* |
+| Escape | Opens the settings menu anywhere, and pauses what can be paused. *Changed in Phase 04: before, it only paused* |
+| Story moments | Typing is ignored. Enter asks, a second Enter within 2.5 s skips. The ending cannot be skipped the first time. *Added in Phase 04* |
+| Failure | Enter restarts the same challenge. After two failures it gives 1.5 times the time, then twice; Space keeps the old time. *Added in Phase 04* |
+| Long commands | Up to 14 characters on one line. Longer ones break between words and are typed line by line at the same letter size. The space that ends a line is typed. *Added in Phase 04* |
 | Fast typing | Each event is processed in order when it arrives, never once per frame |
 
 ### Timer rules
 
 - The clock is a monotonic value the game core advances. It is never read from an animation.
 - It starts when the phrase becomes typeable, not when its entrance animation begins.
-- It stops in every pause state and during story moments.
+- It stops in every pause state and during story moments. *Phase 04: a story moment that is paused goes straight on, with no countdown.*
 - If a frame takes longer than 250 ms the excess is dropped, so a stall does not cost the player.
 - If the last correct key and the expiry fall in the same step, the event with the earlier timestamp wins. A tie goes to the player.
 

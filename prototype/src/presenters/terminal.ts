@@ -32,16 +32,18 @@ export class Terminal {
   private ghosts = 0;
   private knocks = 0;
   private lastKey = 0;
+  private shakeFlip = false;
   private hint = '';
   private readonly lineAt = [0, 0, 0];
 
   /** Notes what happened. Returns the key a ghost pressed, or 0. */
-  observe(events: readonly ChapterEvent[], s: ChapterSnapshot): number {
+  observe(events: readonly ChapterEvent[], s: ChapterSnapshot, calm = false): number {
     let ghost = 0;
     for (const e of events) {
       if (e === 'charAccepted') { this.correct++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0; this.hint = ''; }
       else if (e === 'charRejected') {
         this.errors++; this.lastKey = KEY_PART[s.game.lastCode] ?? 0;
+        if (!calm) this.shakeFlip = !this.shakeFlip;
         const want = Array.from(s.game.phrase)[s.game.index] ?? '';
         this.hint = `WRONG KEY   PRESS ${want === ' ' ? 'SPACE' : want}`;
       } else if (e === 'phraseStarted' || e === 'stepStarted') this.hint = '';
@@ -69,7 +71,7 @@ export class Terminal {
     // The menu covers the terminal. Only the countdown after it needs the pause screen.
     out.paused = s.paused && !menu.open;
     out.pauseText = g.countdown > 0 ? `RESUMING IN ${g.countdown}` : 'PRESS ANY KEY TO CONTINUE';
-    Object.assign(out, { correct: this.correct, errors: this.errors, errorFlip: this.errors % 2 === 1, ghosts: this.ghosts, knocks: this.knocks, lastKey: this.lastKey, hint: this.hint });
+    Object.assign(out, { correct: this.correct, errors: this.errors, errorFlip: this.errors % 2 === 1, shakeFlip: this.shakeFlip, ghosts: this.ghosts, knocks: this.knocks, lastKey: this.lastKey, hint: this.hint });
 
     this.command(out, s, id, held, typing);
     this.words(out, s, screen, settings, menu);

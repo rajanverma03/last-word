@@ -7,7 +7,6 @@ import { writeFileSync } from 'node:fs';
 import { launch, sleep } from './chrome.mjs';
 
 const SECONDS = Number(process.argv[2] ?? 20), OUT = process.argv[3] ?? 'latency.json', FILTER = process.argv[4] ?? '', BASE = process.env.URL ?? 'http://localhost:4173/';
-const PHRASE = process.env.PHRASE ?? 'restore oxygen';
 const stats = (list) => { const s = [...list].sort((a, b) => a - b), q = (p) => +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(1); return s.length ? { n: s.length, median: q(0.5), p95: q(0.95), p99: q(0.99), max: +s.at(-1).toFixed(1) } : { n: 0 }; };
 
 const PROBE = `
@@ -21,16 +20,12 @@ const PIXELS = `(() => {
   __l.pixel = []; let base = null, at = 0, n = 0;
   const loop = () => { if (at) { n++; const now = read(); let d = 0; for (let i = 0; i < now.length; i += 4) d = Math.max(d, Math.abs(now[i] - base[i]) + Math.abs(now[i + 1] - base[i + 1])); if (d > 120) { __l.pixel.push(n); at = 0; } else if (n > 30) { __l.pixel.push(99); at = 0; } } base = at ? base : read(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  addEventListener('keydown', (e) => { if (lastWord.game.snapshot.phase === 'active' && base) { at = e.timeStamp; n = 0; } }, true);
+  addEventListener('keydown', (e) => { if (lastWord.game.phase === 'active' && base) { at = e.timeStamp; n = 0; } }, true);
 })()`;
 
-async function rounds(b, seconds, wpm = 80) {
+async function rounds(b, seconds, ids, wpm = 80) {
   const end = Date.now() + seconds * 1000;
-  while (Date.now() < end) {
-    if (await b.evaluate("['ready','success','failure'].includes(lastWord.game.snapshot.phase)")) { await b.press('Enter'); await sleep(60); }
-    await b.press('Enter'); await b.until("lastWord.game.snapshot.phase==='active'"); await sleep(120);
-    await b.type(PHRASE, 12_000 / wpm); await sleep(500);
-  }
+  while (Date.now() < end) for (const id of ids) { await b.jump(id); await sleep(500); await b.solve(12_000 / wpm); await sleep(300); }
 }
 
 const CASES = [
@@ -46,10 +41,10 @@ const report = { date: new Date().toISOString(), secondsPerCase: SECONDS, cases:
 for (const [name, w, h, scale, query] of CASES) {
   const b = await launch({ width: w, height: h, scale });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE });
-  await b.open(`${BASE}?debug${query}`); await sleep(1500);
-  await b.evaluate('__l.on = true'); await rounds(b, SECONDS);
+  await b.open(`${BASE}?debug${query}`); await b.press('x'); await sleep(5500);
+  await b.evaluate('__l.on = true'); await rounds(b, SECONDS, ['oxygen', 'scan', 'heat', 'contact', 'line']);
   const d = await b.evaluate('(__l.on = false, { events: __l.events, frames: __l.frames })');
-  await b.evaluate(PIXELS); await rounds(b, 6);
+  await b.evaluate(PIXELS); await rounds(b, 10, ['oxygen']);
   const px = await b.evaluate('__l.pixel');
   const r = { name, page: `${w}x${h}`, scale, query, event: stats(d.events), frame: stats(d.frames), fps: Math.round(1000 * d.frames.length / d.frames.reduce((p, c) => p + c, 0)), framesToChange: stats(px) };
   report.browser ??= await b.evaluate('navigator.userAgent');

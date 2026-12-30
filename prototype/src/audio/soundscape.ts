@@ -21,7 +21,8 @@ export class Soundscape {
   private places!: Record<Place, AudioNode>;
   private hits: AudioBuffer | null = null;
   private index: Index | null = null;
-  private readonly loops = new Map<LoopName, { gain: GainNode; source: AudioBufferSourceNode }>();
+  private readonly loops = new Map<LoopName, { gain: GainNode; source: AudioBufferSourceNode; from: number }>();
+  private rolling = false;
   private readonly target = new Map<AudioParam, number>();
   private readonly base: string;
   private readonly settings: Settings;
@@ -56,10 +57,10 @@ export class Soundscape {
         gain.gain.value = 0;
         pan.pan.value = LOOP_PAN[name];
         source.connect(gain).connect(pan).connect(this.ambience);
-        source.start(0, start + Math.random() * length);
-        this.loops.set(name, { gain, source });
+        this.loops.set(name, { gain, source, from: start + Math.random() * length });
       }
       this.state = 'ready';
+      if (ctx.state === 'running') this.roll(); // the player was faster than the download
     } catch (error) {
       this.state = 'failed';
       console.warn('Playing without sound.', error);
@@ -68,7 +69,16 @@ export class Soundscape {
 
   /** Browsers only allow sound after a key press or click, so call this from one. */
   unlock(): void {
+    if (!navigator.userActivation.hasBeenActive) return; // Escape does not count as permission in Chrome
     if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => {});
+    if (this.state === 'ready') this.roll();
+  }
+
+  /** Starts the loops. Doing it before a key press only fills the console with warnings. */
+  private roll(): void {
+    if (this.rolling) return;
+    this.rolling = true;
+    for (const { source, from } of this.loops.values()) source.start(0, from);
   }
 
   /** Applies changed volume settings. */

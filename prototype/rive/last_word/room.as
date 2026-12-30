@@ -526,10 +526,10 @@ export class Room extends Layout {
         Mat4.multiply(this.vp, proj, view);
 
         let g = v[L.health], sc = v[L.screenLight] * (1 - this.dip * 0.25), lost = v[L.lost];
-        let danger = v[L.danger], critical = v[L.alarm], warm = v[L.warmth], shock = 1 - 0.45 * jolt;
+        let danger = v[L.danger], critical = v[L.alarm], warm = v[L.warmth], shock = 1 - 0.45 * jolt * br;
         let em = v[L.emergency] * (0.62 + 0.38 * pulse);
         let bc = v[L.beacon] * (0.35 + 0.65 * pulse);
-        let ov = v[L.over] * (1 - this.dip * 0.35), fl = v[L.fanLight], dr = v[L.door] * (1 + 1.1 * jolt);
+        let ov = v[L.over] * (1 - this.dip * 0.35), fl = v[L.fanLight], dr = v[L.door] * (1 + 1.1 * jolt * br);
         u.begin();
         u.mat(this.vp);
         u.put(ex, ey, ez, t);

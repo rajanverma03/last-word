@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-30T10:26:55.408Z",
+ "unit": "ms per frame, display limit off",
+ "1920x1080 1x": {
+  "title": 4.83,
+  "opening": 4.78,
+  "wake": 4.99,
+  "oxygen late": 4.67,
+  "reveal": 4.57,
+  "scan": 4.67,
+  "heat": 4.66,
+  "heat late": 4.74,
+  "warming": 4.75,
+  "contact": 4.74,
+  "answer": 4.36,
+  "line": 4.72,
+  "ending": 4.32,
+  "end": 4.13
+ },
+ "1366x768 1x": {
+  "title": 2.93,
+  "opening": 2.85,
+  "wake": 2.99,
+  "oxygen late": 2.9,
+  "reveal": 2.82,
+  "scan": 2.86,
+  "heat": 2.88,
+  "heat late": 2.88,
+  "warming": 2.89,
+  "contact": 2.88,
+  "answer": 2.72,
+  "line": 2.85,
+  "ending": 2.6,
+  "end": 2.55
+ },
+ "1920x1080 2x": {
+  "title": 7.54,
+  "opening": 7.57,
+  "wake": 7.77,
+  "oxygen late": 7.53,
+  "reveal": 7.4,
+  "scan": 7.55,
+  "heat": 7.53,
+  "heat late": 7.59,
+  "warming": 7.59,
+  "contact": 7.54,
+  "answer": 7.26,
+  "line": 7.58,
+  "ending": 7.02,
+  "end": 6.43
+ }
+}

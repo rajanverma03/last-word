@@ -19,7 +19,7 @@ const NUMBERS = {
   door: 0.05, back: 0.25, health: 0, danger: 0, alarm: 0, lost: 0, cor1: 0.55, cor2: 0.8, cor3: 0.8, cor4: 0.8,
   yaw: 0, pitch: 0, zoom: 1, lookRate: 0.9, bolt1: 0, bolt2: 0, knocks: 0, fade: 1, card: 0, pixelBudget: 3700000,
 };
-const BOOLEANS = { paused: false, menu: false, errorFlip: false, calm: false, ready: false };
+const BOOLEANS = { paused: false, menu: false, errorFlip: false, shakeFlip: false, calm: false, ready: false };
 const STRINGS = {
   title: 'LIFE SUPPORT FAILURE', subtitle: 'MANUAL OVERRIDE REQUIRED', instruction: 'TYPE COMMAND', done: 'REST', next: 'O', rest: 'RE OXYGEN', other: '', lineOf: '',
   left: 'RESERVE LEFT', timeText: '18.0', timeUnit: ' s', hint: '', message: '', cursor: '', text1: '', text2: '', text3: '', fail1: 'LIFE SUPPORT LOST', fail2: 'COMMAND NOT COMPLETED',
@@ -141,7 +141,9 @@ const paused = flag(N.paused, 'Paused'), menu = flag(N.menu, 'Menu');
 const still = [N.jolt, N.jolt2].map((n) => track(n, KEY.x, [[0, 0]]));
 const shake = [N.jolt, N.jolt2].map((n) => track(n, KEY.x, [[0, -15], [2, 13], [4, -9], [6, 5], [9, 0]]));
 const hint = track(N.hint, KEY.opacity, [[0, 1], [50, 1], [70, 0]]);
-const errors = [animation('No error', 1, [...still, track(N.hint, KEY.opacity, [[0, 0]])]), animation('Error A', 70, [...shake, hint]), animation('Error B', 70, [...shake, hint])];
+const errors = [animation('No error', 1, [track(N.hint, KEY.opacity, [[0, 0]])]), animation('Error A', 70, [hint]), animation('Error B', 70, [hint])];
+// The shake is a layer of its own, so that reduced motion can leave it out and keep the words.
+const shakes = [animation('Still', 1, still), animation('Shake A', 9, shake), animation('Shake B', 9, shake)];
 const tone = (bar, title, frame) => [track(COLOR.bar, KEY.color, bar, 'Color'), track(COLOR.title, KEY.color, title, 'Color'), track(COLOR.title2, KEY.color, title, 'Color'), track(N.alarm, KEY.opacity, frame)];
 const stages = [
   animation('Calm', 1, tone([[0, C.teal]], [[0, C.white]], [[0, 0]])),
@@ -161,6 +163,7 @@ const machine = [
   layer('Pause', paused, [[0, 1, 60, 'paused', true], [1, 0, 120, 'paused', false]]),
   layer('Menu', menu, [[0, 1, 60, 'menu', true], [1, 0, 80, 'menu', false]]),
   layer('Error', errors, [[0, 1, 0, 'errorFlip', true], [1, 2, 0, 'errorFlip', false], [2, 1, 0, 'errorFlip', true]]),
+  layer('Shake', shakes, [[0, 1, 0, 'shakeFlip', true], [1, 2, 0, 'shakeFlip', false], [2, 1, 0, 'shakeFlip', true]]),
   layer('Alarm', stages, each(3, [200, 200, 200], 'stage')),
 ];
 
