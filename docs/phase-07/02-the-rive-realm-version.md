@@ -51,3 +51,7 @@ The comparison leaves out sounds that are random by design, and the color of the
 On 31 December 2026 the title went live at <https://rive.app/realm/posts/last-word-4im08b>. The first version ignored typed letters: the Realm page sends key presses but no text input, which our own test page does send. `game.as` now types the letter printed on a key when no text has arrived by the next frame. `realm-compare` plays without text input for the same reason, and both endings again show 0 differences.
 
 Checked on the live page the same day in headless Chrome on this Mac, 1440x900, by a script: title, settings, WAKE, LIGHTS ON, and RESTORE OXYGEN with one wrong key, with sound at the output. The rest of the game was not played on the live page. Without text input, a keyboard layout other than QWERTY may type by key code, and this was not tested.
+
+## The animated title
+
+`rive/last_word_title/` is a separate Rive file, so that it can be edited in the Rive Editor. A cursor types LAST WORD, a line draws under it, and the D flickers now and then. The starter was written with the Rive CLI on 31 December 2026. After an edit in the Editor, run `rive pull` in that folder, then `npm run build:realm`, which copies the artboard into `title.rml` and makes `room.as` draw it on the title card and the end card. With reduced motion the title is finished and still.

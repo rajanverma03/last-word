@@ -1,0 +1,470 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" spaceId="2:1" width="1920" height="1080" styleId="0:5" opacity="0.99000001" name="Title" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+        <Node x="269.60001" y="520" name="LAST L" id="0:20">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter L" id="0:21">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:22">
+                    <Fill name="Fill" id="0:91">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:23"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:22" text="L" name="Run" id="0:92"/>
+            </Text>
+        </Node>
+        <Node x="432.20001" y="520" name="LAST A" id="0:25">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter A" id="0:26">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:27">
+                    <Fill name="Fill" id="0:93">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:28"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:27" text="A" name="Run" id="0:94"/>
+            </Text>
+        </Node>
+        <Node x="604.09998" y="520" name="LAST S" id="0:30">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter S" id="0:31">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:32">
+                    <Fill name="Fill" id="0:95">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:33"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:32" text="S" name="Run" id="0:96"/>
+            </Text>
+        </Node>
+        <Node x="764.20001" y="520" name="LAST T" id="0:35">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter T" id="0:36">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:37">
+                    <Fill name="Fill" id="0:97">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:38"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:37" text="T" name="Run" id="0:98"/>
+            </Text>
+        </Node>
+        <Node x="1057" y="520" name="WORD W" id="0:40">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter W" id="0:41">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:42">
+                    <Fill name="Fill" id="0:99">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:43"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:42" text="W" name="Run" id="0:100"/>
+            </Text>
+        </Node>
+        <Node x="1273.7" y="520" name="WORD O" id="0:45">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter O" id="0:46">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:47">
+                    <Fill name="Fill" id="0:101">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:48"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:47" text="O" name="Run" id="0:102"/>
+            </Text>
+        </Node>
+        <Node x="1454.6" y="520" name="WORD R" id="0:50">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter R" id="0:51">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:52">
+                    <Fill name="Fill" id="0:103">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:53"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:52" text="R" name="Run" id="0:104"/>
+            </Text>
+        </Node>
+        <Node x="1633.4" y="520" name="WORD D" id="0:55">
+            <Text originX="0.5" originY="0.5" opacity="0" name="Letter D" id="0:56">
+                <TextStylePaint fontSize="290" fontAssetId="0:90" familyName="Saira Condensed" styleName="SemiBold" isCustomFont="true" name="Style" id="0:57">
+                    <Fill name="Fill" id="0:105">
+                        <SolidColor colorValue="FFE9EFE6" name="Color" id="0:58"/>
+                    </Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:57" text="D" name="Run" id="0:106"/>
+            </Text>
+        </Node>
+        <Shape x="269.60001" y="520" name="Cursor" id="0:70">
+            <Rectangle cornerRadiusTL="8" width="104" height="220" name="Block" id="0:107"/>
+            <Fill name="Fill" id="0:108">
+                <SolidColor colorValue="FFF2B632" name="Color" id="0:109"/>
+            </Fill>
+        </Shape>
+        <Shape x="960" y="690" scaleX="0" name="Line" id="0:75">
+            <Rectangle width="1490" height="5" name="Path" id="0:110"/>
+            <Fill name="Fill" id="0:111">
+                <SolidColor colorValue="FF6FC9BE" name="Color" id="0:112"/>
+            </Fill>
+        </Shape>
+        <StateMachine name="Main" id="0:7">
+            <StateMachineLayer name="Title" id="0:8">
+                <AnimationState animationId="0:80" x="200" id="0:12">
+                    <StateTransition stateToId="0:13" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100" id="0:117"/>
+                </AnimationState>
+                <AnimationState animationId="0:81" x="440" id="0:13"/>
+                <AnyState y="-120" id="0:113"/>
+                <ExitState x="600" y="-120" id="0:114"/>
+                <EntryState id="0:115">
+                    <StateTransition stateToId="0:12" id="0:116"/>
+                </EntryState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation duration="180" name="Type on" id="0:80">
+            <KeyedObject objectId="0:21" id="0:118">
+                <KeyedProperty property="opacity" id="0:119">
+                    <KeyFrameDouble id="0:120"/>
+                    <KeyFrameDouble value="1" frame="20" id="0:121"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:122">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="20" id="0:123">
+                        <CubicEaseInterpolator x1="0" id="0:124"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="25" id="0:125">
+                        <CubicEaseInterpolator id="0:126"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="32" id="0:127"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23" id="0:128">
+                <KeyedProperty property="colorValue" id="0:129">
+                    <KeyFrameColor value="FFF2B632" frame="20" id="0:130"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="26" id="0:131">
+                        <CubicEaseInterpolator x1="0" id="0:132"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="44" id="0:133"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:26" id="0:134">
+                <KeyedProperty property="opacity" id="0:135">
+                    <KeyFrameDouble id="0:136"/>
+                    <KeyFrameDouble value="1" frame="28" id="0:137"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:138">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="28" id="0:139">
+                        <CubicEaseInterpolator x1="0" id="0:140"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="33" id="0:141">
+                        <CubicEaseInterpolator id="0:142"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="40" id="0:143"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:28" id="0:144">
+                <KeyedProperty property="colorValue" id="0:145">
+                    <KeyFrameColor value="FFF2B632" frame="28" id="0:146"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="34" id="0:147">
+                        <CubicEaseInterpolator x1="0" id="0:148"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="52" id="0:149"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:31" id="0:150">
+                <KeyedProperty property="opacity" id="0:151">
+                    <KeyFrameDouble id="0:152"/>
+                    <KeyFrameDouble value="1" frame="36" id="0:153"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:154">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="36" id="0:155">
+                        <CubicEaseInterpolator x1="0" id="0:156"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="41" id="0:157">
+                        <CubicEaseInterpolator id="0:158"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="48" id="0:159"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:33" id="0:160">
+                <KeyedProperty property="colorValue" id="0:161">
+                    <KeyFrameColor value="FFF2B632" frame="36" id="0:162"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="42" id="0:163">
+                        <CubicEaseInterpolator x1="0" id="0:164"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="60" id="0:165"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:36" id="0:166">
+                <KeyedProperty property="opacity" id="0:167">
+                    <KeyFrameDouble id="0:168"/>
+                    <KeyFrameDouble value="1" frame="46" id="0:169"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:170">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="46" id="0:171">
+                        <CubicEaseInterpolator x1="0" id="0:172"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="51" id="0:173">
+                        <CubicEaseInterpolator id="0:174"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="58" id="0:175"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:38" id="0:176">
+                <KeyedProperty property="colorValue" id="0:177">
+                    <KeyFrameColor value="FFF2B632" frame="46" id="0:178"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="52" id="0:179">
+                        <CubicEaseInterpolator x1="0" id="0:180"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="70" id="0:181"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:41" id="0:182">
+                <KeyedProperty property="opacity" id="0:183">
+                    <KeyFrameDouble id="0:184"/>
+                    <KeyFrameDouble value="1" frame="66" id="0:185"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:186">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="66" id="0:187">
+                        <CubicEaseInterpolator x1="0" id="0:188"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="71" id="0:189">
+                        <CubicEaseInterpolator id="0:190"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="78" id="0:191"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:43" id="0:192">
+                <KeyedProperty property="colorValue" id="0:193">
+                    <KeyFrameColor value="FFF2B632" frame="66" id="0:194"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="72" id="0:195">
+                        <CubicEaseInterpolator x1="0" id="0:196"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="90" id="0:197"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:46" id="0:198">
+                <KeyedProperty property="opacity" id="0:199">
+                    <KeyFrameDouble id="0:200"/>
+                    <KeyFrameDouble value="1" frame="74" id="0:201"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:202">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="74" id="0:203">
+                        <CubicEaseInterpolator x1="0" id="0:204"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="79" id="0:205">
+                        <CubicEaseInterpolator id="0:206"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="86" id="0:207"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:48" id="0:208">
+                <KeyedProperty property="colorValue" id="0:209">
+                    <KeyFrameColor value="FFF2B632" frame="74" id="0:210"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="80" id="0:211">
+                        <CubicEaseInterpolator x1="0" id="0:212"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="98" id="0:213"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:51" id="0:214">
+                <KeyedProperty property="opacity" id="0:215">
+                    <KeyFrameDouble id="0:216"/>
+                    <KeyFrameDouble value="1" frame="82" id="0:217"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:218">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="82" id="0:219">
+                        <CubicEaseInterpolator x1="0" id="0:220"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="87" id="0:221">
+                        <CubicEaseInterpolator id="0:222"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="94" id="0:223"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:53" id="0:224">
+                <KeyedProperty property="colorValue" id="0:225">
+                    <KeyFrameColor value="FFF2B632" frame="82" id="0:226"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="88" id="0:227">
+                        <CubicEaseInterpolator x1="0" id="0:228"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="106" id="0:229"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:56" id="0:230">
+                <KeyedProperty property="opacity" id="0:231">
+                    <KeyFrameDouble id="0:232"/>
+                    <KeyFrameDouble value="1" frame="112" id="0:233"/>
+                    <KeyFrameDouble value="0.25" frame="117" id="0:234"/>
+                    <KeyFrameDouble value="1" frame="120" id="0:235"/>
+                    <KeyFrameDouble value="0.44999999" frame="126" id="0:236"/>
+                    <KeyFrameDouble value="1" frame="129" id="0:237"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:238">
+                    <KeyFrameDouble value="22" interpolationType="cubic" frame="112" id="0:239">
+                        <CubicEaseInterpolator x1="0" id="0:240"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-7" interpolationType="cubic" frame="117" id="0:241">
+                        <CubicEaseInterpolator id="0:242"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble frame="124" id="0:243"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:58" id="0:244">
+                <KeyedProperty property="colorValue" id="0:245">
+                    <KeyFrameColor value="FFF2B632" frame="112" id="0:246"/>
+                    <KeyFrameColor value="FFF2B632" interpolationType="cubic" frame="118" id="0:247">
+                        <CubicEaseInterpolator x1="0" id="0:248"/>
+                    </KeyFrameColor>
+                    <KeyFrameColor value="FFE9EFE6" frame="136" id="0:249"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:70" id="0:250">
+                <KeyedProperty property="x" id="0:251">
+                    <KeyFrameDouble value="269.60001" id="0:252"/>
+                    <KeyFrameDouble value="432.20001" frame="20" id="0:253"/>
+                    <KeyFrameDouble value="604.09998" frame="28" id="0:254"/>
+                    <KeyFrameDouble value="764.20001" frame="36" id="0:255"/>
+                    <KeyFrameDouble value="1057" frame="46" id="0:256"/>
+                    <KeyFrameDouble value="1273.7" frame="66" id="0:257"/>
+                    <KeyFrameDouble value="1454.6" frame="74" id="0:258"/>
+                    <KeyFrameDouble value="1633.4" frame="82" id="0:259"/>
+                    <KeyFrameDouble value="1791.2" frame="112" id="0:260"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity" id="0:261">
+                    <KeyFrameDouble value="1" id="0:262"/>
+                    <KeyFrameDouble frame="9" id="0:263"/>
+                    <KeyFrameDouble value="1" frame="15" id="0:264"/>
+                    <KeyFrameDouble frame="92" id="0:265"/>
+                    <KeyFrameDouble value="1" frame="100" id="0:266"/>
+                    <KeyFrameDouble frame="128" id="0:267"/>
+                    <KeyFrameDouble value="1" frame="140" id="0:268"/>
+                    <KeyFrameDouble frame="152" id="0:269"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:75" id="0:270">
+                <KeyedProperty property="scaleX" id="0:271">
+                    <KeyFrameDouble interpolationType="cubic" frame="124" id="0:272">
+                        <CubicEaseInterpolator x1="0.2" x2="0.1" id="0:273"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="166" id="0:274"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="300" loopValue="loop" name="Idle" id="0:81">
+            <KeyedObject objectId="0:21" id="0:275">
+                <KeyedProperty property="opacity" id="0:276">
+                    <KeyFrameDouble value="1" id="0:277"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:278">
+                    <KeyFrameDouble id="0:279"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23" id="0:280">
+                <KeyedProperty property="colorValue" id="0:281">
+                    <KeyFrameColor value="FFE9EFE6" id="0:282"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:26" id="0:283">
+                <KeyedProperty property="opacity" id="0:284">
+                    <KeyFrameDouble value="1" id="0:285"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:286">
+                    <KeyFrameDouble id="0:287"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:28" id="0:288">
+                <KeyedProperty property="colorValue" id="0:289">
+                    <KeyFrameColor value="FFE9EFE6" id="0:290"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:31" id="0:291">
+                <KeyedProperty property="opacity" id="0:292">
+                    <KeyFrameDouble value="1" id="0:293"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:294">
+                    <KeyFrameDouble id="0:295"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:33" id="0:296">
+                <KeyedProperty property="colorValue" id="0:297">
+                    <KeyFrameColor value="FFE9EFE6" id="0:298"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:36" id="0:299">
+                <KeyedProperty property="opacity" id="0:300">
+                    <KeyFrameDouble value="1" id="0:301"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:302">
+                    <KeyFrameDouble id="0:303"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:38" id="0:304">
+                <KeyedProperty property="colorValue" id="0:305">
+                    <KeyFrameColor value="FFE9EFE6" id="0:306"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:41" id="0:307">
+                <KeyedProperty property="opacity" id="0:308">
+                    <KeyFrameDouble value="1" id="0:309"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:310">
+                    <KeyFrameDouble id="0:311"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:43" id="0:312">
+                <KeyedProperty property="colorValue" id="0:313">
+                    <KeyFrameColor value="FFE9EFE6" id="0:314"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:46" id="0:315">
+                <KeyedProperty property="opacity" id="0:316">
+                    <KeyFrameDouble value="1" id="0:317"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:318">
+                    <KeyFrameDouble id="0:319"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:48" id="0:320">
+                <KeyedProperty property="colorValue" id="0:321">
+                    <KeyFrameColor value="FFE9EFE6" id="0:322"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:51" id="0:323">
+                <KeyedProperty property="opacity" id="0:324">
+                    <KeyFrameDouble value="1" id="0:325"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:326">
+                    <KeyFrameDouble id="0:327"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:53" id="0:328">
+                <KeyedProperty property="colorValue" id="0:329">
+                    <KeyFrameColor value="FFE9EFE6" id="0:330"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:56" id="0:331">
+                <KeyedProperty property="opacity" id="0:332">
+                    <KeyFrameDouble value="1" id="0:333"/>
+                    <KeyFrameDouble value="0.34999999" frame="196" id="0:334"/>
+                    <KeyFrameDouble value="1" frame="200" id="0:335"/>
+                    <KeyFrameDouble value="0.60000002" frame="208" id="0:336"/>
+                    <KeyFrameDouble value="1" frame="211" id="0:337"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:338">
+                    <KeyFrameDouble id="0:339"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:58" id="0:340">
+                <KeyedProperty property="colorValue" id="0:341">
+                    <KeyFrameColor value="FFE9EFE6" id="0:342"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:70" id="0:343">
+                <KeyedProperty property="opacity" id="0:344">
+                    <KeyFrameDouble id="0:345"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:75" id="0:346">
+                <KeyedProperty property="scaleX" id="0:347">
+                    <KeyFrameDouble value="1" id="0:348"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity" id="0:349">
+                    <KeyFrameDouble value="1" interpolationType="cubic" id="0:350">
+                        <CubicEaseInterpolator id="0:351"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="0.55000001" interpolationType="cubic" frame="150" id="0:352">
+                        <CubicEaseInterpolator id="0:353"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="300" id="0:354"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <FontAsset file="SairaCondensed.ttf" assetId="4230283" name="SairaCondensed" id="0:90"/>
+    <Space name="Space 1" id="2:1"/>
+</Rive>

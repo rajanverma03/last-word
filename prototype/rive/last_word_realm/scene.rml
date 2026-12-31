@@ -12,6 +12,7 @@
     <ScriptedLayout scriptAssetId="0:81" name="Game" id="0:14"><FocusData name="Keys" id="0:15"/></ScriptedLayout>
     <ScriptedLayout scriptAssetId="0:80" name="Scene" id="0:12">
       <ScriptInputArtboard artboardId="0:30" name="terminal" id="0:13"/>
+      <ScriptInputArtboard artboardId="0:1002" name="titleCard" id="0:16"/>
     </ScriptedLayout>
   </LayoutComponent>
   <!-- A click anywhere gives the keys back to the game. -->

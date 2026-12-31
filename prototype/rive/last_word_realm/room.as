@@ -112,6 +112,8 @@ function makeNoise(size: i32): ArrayBuffer {
 
 export class Room extends Layout {
     @input terminal: Artboard? = null;
+    @input titleCard: Artboard? = null;
+    titleShown: Artboard? = null;
     screen: Artboard? = null;
     context: Context? = null;
 
@@ -502,6 +504,14 @@ export class Room extends Layout {
         let calm = this.calm != null && this.calm!.value;
         let screen = this.screen;
         if (screen != null) { screen.advance(seconds); }
+        // The animated title starts again each time its card appears. With reduced motion it is finished and still.
+        let words = this.cardText.length > 1 ? this.cardText[1] : null;
+        let card = this.titleCard;
+        if (card != null && words != null && words.value == "LAST WORD" && this.v[L.card] >= 0.004) {
+            let still = this.calm != null && this.calm!.value;
+            if (this.titleShown == null) { this.titleShown = card.instance(); if (still) { for (let i = 0; i < 190; i++) { this.titleShown!.advance(1.0 / 60); } } }
+            if (!still) { this.titleShown!.advance(seconds); }
+        } else { this.titleShown = null; }
         this.keys(dt, calm);
         if (!paused) { this.time += dt; }
         let live: f32 = paused ? 0 : dt;
@@ -752,6 +762,14 @@ export class Room extends Layout {
             }
             let text = this.cardDrawn[i];
             if (words.length == 0 || text == null) { continue; }
+            let title = this.titleShown;
+            if (i == 1 && title != null) {
+                renderer.save();
+                renderer.transform(Mat2D(0.74, 0, 0, 0.74, -710.4, 5.2));
+                title.draw(renderer);
+                renderer.restore();
+                continue;
+            }
             let b = text.bounds();
             renderer.save();
             renderer.transform(Mat2D(1, 0, 0, 1, -(b.v0.x + b.v1.x - spacing[i]) / 2, ys[i] - (b.v0.y + b.v1.y) / 2));

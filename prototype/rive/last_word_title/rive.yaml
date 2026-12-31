@@ -1,0 +1,12 @@
+name: Last Word Title
+workspace: 1359270  # Rajan Verma
+main: "Title"
+artboard:
+  width: 1920
+  height: 1080
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+push:
+  projectId: 1690798
+  fileId: 2832382
