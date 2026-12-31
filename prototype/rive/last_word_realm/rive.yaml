@@ -9,6 +9,7 @@ logs:
   file: build/rive.log
   problems: build/problems.log
 realm:
+  titleId: "last-word-4im08b"
   title: Last Word
   category: game
   description: >-

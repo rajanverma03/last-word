@@ -45,3 +45,9 @@ The comparison leaves out sounds that are random by design, and the color of the
 - Where a page cannot run audio threads, only the single sounds play, without background sound or echo. Rive's documentation says that Realm runs games with threads where the browser can.
 - It needs a real keyboard. Phones are not supported.
 - On the free Rive plan the file shows Rive's splash screen, and visitors may remix it.
+
+## Published
+
+On 31 December 2026 the title went live at <https://rive.app/realm/posts/last-word-4im08b>. The first version ignored typed letters: the Realm page sends key presses but no text input, which our own test page does send. `game.as` now types the letter printed on a key when no text has arrived by the next frame. `realm-compare` plays without text input for the same reason, and both endings again show 0 differences.
+
+Checked on the live page the same day in headless Chrome on this Mac, 1440x900, by a script: title, settings, WAKE, LIGHTS ON, and RESTORE OXYGEN with one wrong key, with sound at the output. The rest of the game was not played on the live page. Without text input, a keyboard layout other than QWERTY may type by key code, and this was not tested.

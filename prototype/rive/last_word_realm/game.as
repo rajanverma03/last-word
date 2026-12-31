@@ -33,6 +33,10 @@ export class Game extends Layout {
     /** The last key went down for the first time, so its letter counts. Repeats do not. */
     fresh: bool = true;
     code: i32 = 0;
+    /** Rive Realm sends keys but no text (seen on 31 December 2026). A key whose
+     *  text has not come by the next frame types the letter printed on it. */
+    waiting: string = "";
+    hasText: bool = false;
     idleKey: i32 = 0;
     isDown: StaticArray<bool> = new StaticArray<bool>(64);
     heldUntil: StaticArray<f64> = new StaticArray<f64>(64);
@@ -49,6 +53,7 @@ export class Game extends Layout {
     }
 
     override advance(seconds: f64): bool {
+        if (this.waiting != "") { let letter = this.waiting; this.waiting = ""; this.letter(letter); }
         this.now += seconds * 1000;
         this.sound.tick(seconds);
         if (this.board == null) { return true; }
@@ -99,17 +104,23 @@ export class Game extends Layout {
         }
         else if (this.menu.open) {
             if (key == UP) { this.pressMenu(Nav.up); } else if (key == DOWN) { this.pressMenu(Nav.down); } else if (key == LEFT) { this.pressMenu(Nav.left); } else if (key == RIGHT) { this.pressMenu(Nav.right); }
-        } else { this.keys(); return ours; } // a letter follows as text, and is published there or in the next frame
+        } else { if (!this.hasText && key >= 32 && key < 128) { this.waiting = String.fromCharCode(key); } this.keys(); return ours; } // a letter follows as text, and is published there or in the next frame
         this.publish();
         return ours;
     }
 
     override textEvent(e: TextInput): bool {
         if (!this.live || !this.fresh || this.menu.open || e.text.length != 1 || e.text.charCodeAt(0) < 32) { return false; }
-        if (this.chapter.s.kind == Kind.title) { this.begin(e.text); }
-        else { this.chapter.char(e.text, this.code, this.now, this.events); }
-        this.publish();
+        this.hasText = true;
+        this.waiting = "";
+        this.letter(e.text);
         return true;
+    }
+
+    private letter(char: string): void {
+        if (this.chapter.s.kind == Kind.title) { this.begin(char); }
+        else { this.chapter.char(char, this.code, this.now, this.events); }
+        this.publish();
     }
 
     /** The title: a number picks a chapter, any other key goes on from the last place. */

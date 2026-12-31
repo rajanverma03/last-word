@@ -44,9 +44,8 @@ function press(key) {
   const char = key.length === 1, code = key === ' ' ? 'Space' : /\d/.test(key) ? `Digit${key}` : char ? `Key${key.toUpperCase()}` : key;
   const name = NAME[key] ?? (/\d/.test(key) ? key.charCodeAt(0) : key.toLowerCase());
   tapped = code;
-  // The CLI plays one frame after every key command, so a letter clicks once before it is typed.
+  // The CLI plays one frame after every key command. No text is sent, as on Rive Realm.
   lines.push(`key ${name}:down`);
-  if (char) { frame(); lines.push(`text ${key.toLowerCase()}`); }
   if (menu.open) {
     const r = NAV[key] ? menu.press(NAV[key]) : 'none';
     if (r !== 'none') sound({ name: r === 'moved' ? 'move' : 'change' });
