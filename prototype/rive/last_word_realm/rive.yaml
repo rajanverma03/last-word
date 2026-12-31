@@ -1,0 +1,21 @@
+name: last_word_realm
+main: Room
+scripting: wasm
+artboard:
+  width: 1920
+  height: 1080
+  background: "#020405"
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+realm:
+  title: Last Word
+  category: game
+  description: >-
+    You wake alone on a dead spacecraft. You cannot move, but one terminal still
+    takes orders. Type real commands to bring back the light and the air, and to
+    answer whoever is knocking on the other side of the door. Two chapters and two
+    endings. Needs a keyboard. Best with sound.
+  cover: cover.png
+  controls: [keyboard]
+  remixable: true

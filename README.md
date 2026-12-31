@@ -40,6 +40,7 @@ The trailer and a full gameplay video are in `artifacts/phase-07/video/` on the 
 
 | If you want | Open |
 |---|---|
+| The version for Rive Realm | [Phase 07](docs/phase-07/02-the-rive-realm-version.md) |
 | How the story ends, with spoilers | [Phase 07](docs/phase-07/01-the-end-of-the-story.md) |
 | What Chapter 01 contains | [Story and gameplay](docs/phase-04/02-chapter-01-story-and-gameplay.md) |
 | How it is built | [Implementation](docs/phase-04/01-implementation-summary.md), [Rive and renderer](docs/phase-04/03-rive-and-renderer-integration.md), [sound and interface](docs/phase-04/04-audio-and-ui-implementation.md) |

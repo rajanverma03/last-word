@@ -1,0 +1,623 @@
+<Rive version="1" kind="fragment">
+<!-- Written by hand from here on: it began as a copy of ../last_word/scene.rml.
+     "Game" (game.as) runs the story. It comes first, so the room draws what it decided in the same frame.
+     "Room" is the page: one scripted layout (room.as) that draws the 3D scene.
+     "Terminal" is the in-world screen, driven only by the Room view model. The
+     script draws it into a canvas, and the 3D screen samples that canvas. -->
+<Artboard defaultStateMachineId="0:7" viewModelId="0:100" viewModelInstanceId="0:101" clip="true" width="1920" height="1080" styleId="0:5" name="Room" id="0:2">
+  <Fill name="Background"><SolidColor colorValue="FF020405" name="Color"/></Fill>
+  <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+  <LayoutComponent width="1920" height="1080" styleId="0:11" name="Root" id="0:10">
+    <LayoutComponentStyle layoutWidthScaleType="1" layoutHeightScaleType="1" widthUnitsValue="3" heightUnitsValue="3" name="Layout Style" id="0:11"/>
+    <ScriptedLayout scriptAssetId="0:81" name="Game" id="0:14"><FocusData name="Keys" id="0:15"/></ScriptedLayout>
+    <ScriptedLayout scriptAssetId="0:80" name="Scene" id="0:12">
+      <ScriptInputArtboard artboardId="0:30" name="terminal" id="0:13"/>
+    </ScriptedLayout>
+  </LayoutComponent>
+  <!-- A click anywhere gives the keys back to the game. -->
+  <Shape x="960" y="540" name="Click area" id="0:20"><Rectangle width="1920" height="1080" name="Path" id="0:21"/><Fill name="Fill"><SolidColor colorValue="FF020405" name="Color"/></Fill></Shape>
+  <LinearAnimation fps="60" duration="60" name="Idle" id="0:22"/>
+  <StateMachine name="Main" id="0:7">
+    <StateMachineLayer name="Layer" id="0:8"><AnyState x="200" y="-120"/><ExitState x="400" y="-120"/><EntryState x="0" y="0"><StateTransition stateToId="0:23"/></EntryState><AnimationState x="200" y="0" animationId="0:22" id="0:23"><FocusActionTarget targetId="0:14"/></AnimationState></StateMachineLayer>
+    <StateMachineListenerSingle targetId="0:20" listenerTypeValue="down" name="Click for keys" id="0:24"><FocusActionTarget targetId="0:14"/></StateMachineListenerSingle>
+  </StateMachine>
+</Artboard>
+
+<Artboard defaultStateMachineId="0:37" viewModelId="0:100" viewModelInstanceId="0:101" x="2100" width="1280" height="711" styleId="0:35" name="Terminal" id="0:30">
+<Fill name="Glass"><SolidColor colorValue="FF061113" name="Color"/></Fill>
+<LayoutComponentStyle name="Terminal Style" id="0:35"/>
+<Node x="0" y="0" opacity="0" name="Menu" id="0:400">
+<Text x="1190" y="0" originX="1" originY="0.5" name="Text" id="0:421"><DataBindContext sourcePathIds="0:100-0:115" propertyKey="14"/><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:419"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:420"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:419" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:225" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="0" originX="0" originY="0.5" name="Text" id="0:424"><DataBindContext sourcePathIds="0:100-0:115" propertyKey="14"/><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:422"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:423"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:422" text="CONTINUE" name="Run"><DataBindContext sourcePathIds="0:100-0:224" propertyKey="268"/></TextValueRun></Text>
+<Shape x="60" y="0" name="Box" id="0:426"><DataBindContext sourcePathIds="0:100-0:115" propertyKey="14"/><Rectangle originX="0" originY="0.5" width="1160" height="56" cornerRadiusTL="8" cornerRadiusTR="8" cornerRadiusBL="8" cornerRadiusBR="8" name="Path" id="0:427"></Rectangle><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:425"/></Fill></Shape>
+<Text x="90" y="166" originX="0" originY="0.5" name="Text" id="0:430"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:428"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:429"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:428" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:226" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="166" originX="1" originY="0.5" name="Text" id="0:433"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:431"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:432"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:431" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:227" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="224" originX="0" originY="0.5" name="Text" id="0:436"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:434"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:435"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:434" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:228" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="224" originX="1" originY="0.5" name="Text" id="0:439"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:437"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:438"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:437" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:229" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="282" originX="0" originY="0.5" name="Text" id="0:442"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:440"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:441"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:440" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:230" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="282" originX="1" originY="0.5" name="Text" id="0:445"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:443"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:444"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:443" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:231" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="340" originX="0" originY="0.5" name="Text" id="0:448"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:446"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:447"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:446" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:232" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="340" originX="1" originY="0.5" name="Text" id="0:451"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:449"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:450"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:449" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:233" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="398" originX="0" originY="0.5" name="Text" id="0:454"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:452"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:453"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:452" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:234" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="398" originX="1" originY="0.5" name="Text" id="0:457"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:455"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:456"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:455" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:235" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="456" originX="0" originY="0.5" name="Text" id="0:460"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:458"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:459"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:458" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:236" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="456" originX="1" originY="0.5" name="Text" id="0:463"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:461"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:462"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:461" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:237" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="514" originX="0" originY="0.5" name="Text" id="0:466"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:464"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:465"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:464" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:238" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="514" originX="1" originY="0.5" name="Text" id="0:469"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:467"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:468"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:467" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:239" propertyKey="268"/></TextValueRun></Text>
+<Text x="90" y="572" originX="0" originY="0.5" name="Text" id="0:472"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:470"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:471"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:470" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:240" propertyKey="268"/></TextValueRun></Text>
+<Text x="1190" y="572" originX="1" originY="0.5" name="Text" id="0:475"><TextStylePaint fontSize="46" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:473"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:474"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:473" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:241" propertyKey="268"/></TextValueRun></Text>
+<Text x="60" y="84" originX="0" originY="0.5" name="Text" id="0:478"><TextStylePaint fontSize="66" letterSpacing="4" fontAssetId="0:90" name="Style" id="0:476"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:477"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:476" text="PAUSED" name="Run"><DataBindContext sourcePathIds="0:100-0:223" propertyKey="268"/></TextValueRun></Text>
+<Text x="1220" y="650" originX="1" originY="0.5" name="Text" id="0:481"><TextStylePaint fontSize="32" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:479"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:480"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:479" text="ARROWS  CHOOSE AND CHANGE      ENTER  SELECT      ESC  BACK" name="Run"></TextValueRun></Text>
+<Shape x="640" y="355.5" name="Box" id="0:483"><Rectangle originX="0.5" originY="0.5" width="1280" height="711" cornerRadiusTL="0" cornerRadiusTR="0" cornerRadiusBL="0" cornerRadiusBR="0" name="Path" id="0:484"></Rectangle><Fill name="Fill"><SolidColor colorValue="FF050C0E" name="C" id="0:482"/></Fill></Shape>
+</Node>
+<Node x="0" y="0" opacity="0" name="Paused" id="0:401">
+<Text x="640" y="300" originX="0.5" originY="0.5" name="Text" id="0:487"><TextStylePaint fontSize="130" letterSpacing="12" fontAssetId="0:90" name="Style" id="0:485"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:486"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:485" text="PAUSED" name="Run"></TextValueRun></Text>
+<Text x="640" y="420" originX="0.5" originY="0.5" name="Text" id="0:490"><TextStylePaint fontSize="50" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:488"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:489"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:488" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:220" propertyKey="268"/></TextValueRun></Text>
+<Shape x="640" y="355.5" name="Box" id="0:492"><Rectangle originX="0.5" originY="0.5" width="1280" height="711" cornerRadiusTL="0" cornerRadiusTR="0" cornerRadiusBL="0" cornerRadiusBR="0" name="Path" id="0:493"></Rectangle><Fill name="Fill"><SolidColor colorValue="F2050C0E" name="C" id="0:491"/></Fill></Shape>
+</Node>
+<Node x="0" y="0" opacity="0" name="Alarm frame" id="0:402">
+<Shape x="640" y="355.5" name="Box" id="0:495"><Rectangle originX="0.5" originY="0.5" width="1256" height="687" cornerRadiusTL="16" cornerRadiusTR="16" cornerRadiusBL="16" cornerRadiusBR="16" name="Path" id="0:496"></Rectangle><Stroke thickness="10" name="Stroke"><SolidColor colorValue="FFFF4A33" name="C" id="0:494"/></Stroke></Shape>
+</Node>
+<Node x="640" y="446" name="Letter" id="0:497"><DataBindContext sourcePathIds="0:100-0:128" propertyKey="13"/><DataBindContext sourcePathIds="0:100-0:129" propertyKey="14"/>
+<Node name="Landed" opacity="0" id="0:412"><Text x="0" y="0" originX="0.5" originY="0.5" name="Landed letter" id="0:500"><TextStylePaint fontSize="106" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:498"><Fill name="Fill"><SolidColor colorValue="FFD8FFF4" name="C" id="0:499"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:498" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:211" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node name="Refused" opacity="0" id="0:413"><Text x="0" y="0" originX="0.5" originY="0.5" name="Refused letter" id="0:503"><TextStylePaint fontSize="106" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:501"><Fill name="Fill"><SolidColor colorValue="FFFF4A33" name="C" id="0:502"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:501" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:212" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+<Node x="620" y="650" opacity="0" name="Chain place" id="0:504"><DataBindContext sourcePathIds="0:100-0:130" propertyKey="18"/><Node name="Chain" id="0:414"><Node x="0" y="0" opacity="0" name="Hot" id="0:505"><DataBindContext sourcePathIds="0:100-0:131" propertyKey="18"/>
+<Text x="0" y="0" originX="0.5" originY="0.5" name="Chain hot" id="0:510"><TextStylePaint fontSize="54" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:506"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:507"></SolidColor></Fill></TextStylePaint><TextStylePaint fontSize="54" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:508"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:509"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:506" text="CHAIN  " name="Run"></TextValueRun><TextValueRun styleId="0:508" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:213" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Text x="0" y="0" originX="0.5" originY="0.5" name="Chain count" id="0:515"><TextStylePaint fontSize="54" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:511"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:512"></SolidColor></Fill></TextStylePaint><TextStylePaint fontSize="54" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:513"><Fill name="Fill"><SolidColor colorValue="FF8CF0D8" name="C" id="0:514"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:511" text="CHAIN  " name="Run"></TextValueRun><TextValueRun styleId="0:513" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:213" propertyKey="268"/></TextValueRun></Text>
+</Node></Node>
+<Node x="0" y="0" opacity="0" name="Accepted" id="0:415">
+<Shape x="640" y="355.5" name="Box" id="0:517"><Rectangle originX="0.5" originY="0.5" width="1280" height="711" cornerRadiusTL="0" cornerRadiusTR="0" cornerRadiusBL="0" cornerRadiusBR="0" name="Path" id="0:518"></Rectangle><Fill name="Fill"><SolidColor colorValue="FF7FE8D2" name="C" id="0:516"/></Fill></Shape>
+</Node>
+<Text x="56" y="196" originX="0" originY="0.5" name="Message" id="0:523"><TextStylePaint fontSize="92" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:519"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:520"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextStylePaint fontSize="92" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:521"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:522"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:519" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:204" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:521" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:205" propertyKey="268"/></TextValueRun></Text>
+<Node x="0" y="0" opacity="0" name="Start-up" id="0:403">
+<Node x="0" y="0" opacity="1" name="Row 1" id="0:524"><DataBindContext sourcePathIds="0:100-0:111" propertyKey="18"/>
+<Text x="60" y="220" originX="0" originY="0.5" name="Text" id="0:527"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:525"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:526"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:525" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:206" propertyKey="268"/></TextValueRun></Text>
+<Text x="640" y="220" originX="0" originY="0.5" name="Text" id="0:530"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:528"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:529"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:528" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:227" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="1" name="Row 2" id="0:531"><DataBindContext sourcePathIds="0:100-0:112" propertyKey="18"/>
+<Text x="60" y="320" originX="0" originY="0.5" name="Text" id="0:534"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:532"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:533"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:532" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:207" propertyKey="268"/></TextValueRun></Text>
+<Text x="640" y="320" originX="0" originY="0.5" name="Text" id="0:537"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:535"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:536"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:535" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:229" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="1" name="Row 3" id="0:538"><DataBindContext sourcePathIds="0:100-0:113" propertyKey="18"/>
+<Text x="60" y="420" originX="0" originY="0.5" name="Text" id="0:541"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:539"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:540"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:539" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:208" propertyKey="268"/></TextValueRun></Text>
+<Text x="640" y="420" originX="0" originY="0.5" name="Text" id="0:544"><TextStylePaint fontSize="62" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:542"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:543"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:542" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:231" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+<Node x="0" y="0" opacity="0" name="Active" id="0:404">
+<Node x="0" y="0" opacity="0" name="Choice" id="0:545"><DataBindContext sourcePathIds="0:100-0:116" propertyKey="18"/>
+<Text x="640" y="442" originX="0.5" originY="0.5" name="Choice 1" id="0:550"><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:546"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:547"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/><TextStyleBackground cornerRadius="8" name="Block"><Fill name="BF"><SolidColor colorValue="FFFF9E1C" name="C"/></Fill></TextStyleBackground></TextStylePaint><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:548"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:549"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:546" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:214" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:548" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:215" propertyKey="268"/></TextValueRun></Text>
+<Text x="640" y="572" originX="0.5" originY="0.5" name="Choice 2" id="0:555"><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:551"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:552"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/><TextStyleBackground cornerRadius="8" name="Block"><Fill name="BF"><SolidColor colorValue="FFFF9E1C" name="C"/></Fill></TextStyleBackground></TextStylePaint><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:553"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:554"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:551" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:216" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:553" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:217" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="1" name="One line" id="0:556"><DataBindContext sourcePathIds="0:100-0:106" propertyKey="18"/>
+<Text x="56" y="152" originX="0" originY="0.5" name="Title" id="0:558"><TextStylePaint fontSize="96" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:557"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:417"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:557" text="LIFE SUPPORT FAILURE" name="Run"><DataBindContext sourcePathIds="0:100-0:172" propertyKey="268"/></TextValueRun></Text>
+<Text x="60" y="238" originX="0" originY="0.5" name="Text" id="0:561"><TextStylePaint fontSize="50" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:559"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:560"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:559" text="MANUAL OVERRIDE REQUIRED" name="Run"><DataBindContext sourcePathIds="0:100-0:173" propertyKey="268"/></TextValueRun></Text>
+<Text x="60" y="340" originX="0" originY="0.5" name="Text" id="0:564"><TextStylePaint fontSize="38" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:562"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:563"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:562" text="TYPE COMMAND" name="Run"><DataBindContext sourcePathIds="0:100-0:174" propertyKey="268"/></TextValueRun></Text>
+<Node x="0" y="0" opacity="1" name="Phrase" id="0:408">
+<Node x="0" y="0" opacity="1" name="Dim" id="0:565"><DataBindContext sourcePathIds="0:100-0:110" propertyKey="18"/>
+<Text x="640" y="446" originX="0.5" originY="0.5" name="Phrase text" id="0:572"><TextStylePaint fontSize="106" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:566"><Fill name="Fill"><SolidColor colorValue="FF5FD8C4" name="C" id="0:567"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextStylePaint fontSize="106" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:568"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:569"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/><TextStyleBackground cornerRadius="8" name="Block"><Fill name="BF"><SolidColor colorValue="FFFF9E1C" name="C"/></Fill></TextStyleBackground></TextStylePaint><TextStylePaint fontSize="106" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:570"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:571"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:566" text="REST" name="Run"><DataBindContext sourcePathIds="0:100-0:175" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:568" text="O" name="Run"><DataBindContext sourcePathIds="0:100-0:176" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:570" text="RE OXYGEN" name="Run"><DataBindContext sourcePathIds="0:100-0:177" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+</Node>
+<Node x="0" y="0" opacity="0" name="Two lines" id="0:573"><DataBindContext sourcePathIds="0:100-0:107" propertyKey="18"/>
+<Text x="57" y="132" originX="0" originY="0.5" name="Title" id="0:575"><TextStylePaint fontSize="78" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:574"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:418"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:574" text="LIFE SUPPORT FAILURE" name="Run"><DataBindContext sourcePathIds="0:100-0:172" propertyKey="268"/></TextValueRun></Text>
+<Text x="60" y="202" originX="0" originY="0.5" name="Text" id="0:578"><TextStylePaint fontSize="44" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:576"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:577"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:576" text="MANUAL OVERRIDE REQUIRED" name="Run"><DataBindContext sourcePathIds="0:100-0:173" propertyKey="268"/></TextValueRun></Text>
+<Text x="60" y="268" originX="0" originY="0.5" name="Text" id="0:581"><TextStylePaint fontSize="38" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:579"><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:580"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:579" text="TYPE COMMAND" name="Run"><DataBindContext sourcePathIds="0:100-0:174" propertyKey="268"/></TextValueRun></Text>
+<Text x="1220" y="268" originX="1" originY="0.5" name="Text" id="0:584"><TextStylePaint fontSize="38" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:582"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:583"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:582" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:179" propertyKey="268"/></TextValueRun></Text>
+<Node x="0" y="0" opacity="1" name="Phrase" id="0:409">
+<Text x="56" y="0" originX="0" originY="0.5" name="Active line" id="0:591"><DataBindContext sourcePathIds="0:100-0:108" propertyKey="14"/><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:585"><Fill name="Fill"><SolidColor colorValue="FF5FD8C4" name="C" id="0:586"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:587"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:588"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/><TextStyleBackground cornerRadius="8" name="Block"><Fill name="BF"><SolidColor colorValue="FFFF9E1C" name="C"/></Fill></TextStyleBackground></TextStylePaint><TextStylePaint fontSize="104" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:589"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:590"></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:585" text="REST" name="Run"><DataBindContext sourcePathIds="0:100-0:175" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:587" text="O" name="Run"><DataBindContext sourcePathIds="0:100-0:176" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:589" text="RE OXYGEN" name="Run"><DataBindContext sourcePathIds="0:100-0:177" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Text x="58" y="0" originX="0" originY="0.5" name="Other line" id="0:594"><DataBindContext sourcePathIds="0:100-0:109" propertyKey="14"/><TextStylePaint fontSize="64" letterSpacing="0" fontAssetId="0:91" name="Style" id="0:592"><Fill name="Fill"><SolidColor colorValue="FF8A938F" name="C" id="0:593"><DataBindContext sourcePathIds="0:100-0:248" propertyKey="37"/></SolidColor></Fill><TextStyleAxis tag="2003265652" axisValue="640" name="Weight"/></TextStylePaint><TextValueRun styleId="0:592" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:178" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="1" name="Time" id="0:595"><DataBindContext sourcePathIds="0:100-0:105" propertyKey="18"/>
+<Shape x="60" y="590" name="Box" id="0:596"><Rectangle originX="0" originY="0.5" width="1160" height="34" cornerRadiusTL="6" cornerRadiusTR="6" cornerRadiusBL="6" cornerRadiusBR="6" name="Path" id="0:597"><DataBindContext sourcePathIds="0:100-0:104" propertyKey="20"/></Rectangle><Fill name="Fill"><SolidColor colorValue="FF6FC9BE" name="C" id="0:416"/></Fill></Shape>
+<Shape x="60" y="590" name="Box" id="0:599"><Rectangle originX="0" originY="0.5" width="1160" height="34" cornerRadiusTL="6" cornerRadiusTR="6" cornerRadiusBL="6" cornerRadiusBR="6" name="Path" id="0:600"></Rectangle><Fill name="Fill"><SolidColor colorValue="FF14282A" name="C" id="0:598"/></Fill></Shape>
+<Text x="60" y="650" originX="0" originY="0.5" name="Time" id="0:609"><TextStylePaint fontSize="38" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:601"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:602"></SolidColor></Fill></TextStylePaint><TextStylePaint fontSize="38" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:603"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:604"></SolidColor></Fill></TextStylePaint><TextStylePaint fontSize="38" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:605"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:606"></SolidColor></Fill></TextStylePaint><TextStylePaint fontSize="38" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:607"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:608"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:601" text="RESERVE LEFT" name="Run"><DataBindContext sourcePathIds="0:100-0:200" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:603" text="     " name="Run"></TextValueRun><TextValueRun styleId="0:605" text="18.0" name="Run"><DataBindContext sourcePathIds="0:100-0:201" propertyKey="268"/></TextValueRun><TextValueRun styleId="0:607" text=" s" name="Run"><DataBindContext sourcePathIds="0:100-0:202" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="0" name="Hint" id="0:410">
+<Text x="1220" y="650" originX="1" originY="0.5" name="Text" id="0:612"><TextStylePaint fontSize="40" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:610"><Fill name="Fill"><SolidColor colorValue="FFFF4A33" name="C" id="0:611"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:610" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:203" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+<Node x="0" y="0" opacity="0" name="Story" id="0:405">
+<Node x="0" y="0" opacity="1" name="Line 1" id="0:613"><DataBindContext sourcePathIds="0:100-0:111" propertyKey="18"/>
+<Text x="640" y="215" originX="0.5" originY="0.5" name="Text" id="0:616"><TextStylePaint fontSize="120" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:614"><Fill name="Fill"><SolidColor colorValue="FF8CF0D8" name="C" id="0:615"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:614" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:206" propertyKey="268"/></TextValueRun></Text>
+<Shape x="60" y="315" name="Box" id="0:618"><Rectangle originX="0" originY="0.5" width="1160" height="3" cornerRadiusTL="0" cornerRadiusTR="0" cornerRadiusBL="0" cornerRadiusBR="0" name="Path" id="0:619"></Rectangle><Fill name="Fill"><SolidColor colorValue="FF2C6A62" name="C" id="0:617"/></Fill></Shape>
+</Node>
+<Node x="0" y="0" opacity="1" name="Line 2" id="0:620"><DataBindContext sourcePathIds="0:100-0:112" propertyKey="18"/>
+<Text x="640" y="392" originX="0.5" originY="0.5" name="Text" id="0:623"><TextStylePaint fontSize="70" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:621"><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:622"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:621" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:207" propertyKey="268"/></TextValueRun></Text>
+</Node>
+<Node x="0" y="0" opacity="1" name="Line 3" id="0:624"><DataBindContext sourcePathIds="0:100-0:113" propertyKey="18"/>
+<Text x="640" y="492" originX="0.5" originY="0.5" name="Text" id="0:627"><TextStylePaint fontSize="70" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:625"><Fill name="Fill"><SolidColor colorValue="FFE9EFE6" name="C" id="0:626"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:625" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:208" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+<Node x="0" y="0" opacity="0" name="Failure" id="0:406">
+<Text x="640" y="235" originX="0.5" originY="0.5" name="Text" id="0:630"><TextStylePaint fontSize="124" letterSpacing="3" fontAssetId="0:90" name="Style" id="0:628"><Fill name="Fill"><SolidColor colorValue="FFFF4A33" name="C" id="0:629"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:628" text="LIFE SUPPORT LOST" name="Run"><DataBindContext sourcePathIds="0:100-0:209" propertyKey="268"/></TextValueRun></Text>
+<Text x="640" y="340" originX="0.5" originY="0.5" name="Text" id="0:633"><TextStylePaint fontSize="50" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:631"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:632"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:631" text="COMMAND NOT COMPLETED" name="Run"><DataBindContext sourcePathIds="0:100-0:210" propertyKey="268"/></TextValueRun></Text>
+<Node x="0" y="0" opacity="0" name="Button" id="0:407">
+<Text x="640" y="490" originX="0.5" originY="0.5" name="Text" id="0:636"><TextStylePaint fontSize="50" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:634"><Fill name="Fill"><SolidColor colorValue="FF120900" name="C" id="0:635"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:634" text="PRESS ENTER TO TRY AGAIN" name="Run"><DataBindContext sourcePathIds="0:100-0:218" propertyKey="268"/></TextValueRun></Text>
+<Shape x="640" y="490" name="Box" id="0:638"><Rectangle originX="0.5" originY="0.5" width="760" height="92" cornerRadiusTL="10" cornerRadiusTR="10" cornerRadiusBL="10" cornerRadiusBR="10" name="Path" id="0:639"></Rectangle><Fill name="Fill"><SolidColor colorValue="FFFF9E1C" name="C" id="0:637"/></Fill></Shape>
+<Text x="640" y="588" originX="0.5" originY="0.5" name="Text" id="0:642"><TextStylePaint fontSize="42" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:640"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:641"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:640" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:219" propertyKey="268"/></TextValueRun></Text>
+</Node>
+</Node>
+<Text x="640" y="672" originX="0.5" originY="0.5" name="Text" id="0:645"><TextStylePaint fontSize="34" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:643"><Fill name="Fill"><SolidColor colorValue="FF9FB8B2" name="C" id="0:644"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:643" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:221" propertyKey="268"/></TextValueRun></Text>
+<Node x="0" y="0" opacity="1" name="Header" id="0:646"><DataBindContext sourcePathIds="0:100-0:114" propertyKey="18"/>
+<Text x="60" y="48" originX="0" originY="0.5" name="Text" id="0:649"><TextStylePaint fontSize="30" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:647"><Fill name="Fill"><SolidColor colorValue="FF6F8C87" name="C" id="0:648"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:647" text="STATION 03" name="Run"></TextValueRun></Text>
+<Text x="1220" y="48" originX="1" originY="0.5" name="Text" id="0:652"><TextStylePaint fontSize="30" letterSpacing="2" fontAssetId="0:90" name="Style" id="0:650"><Fill name="Fill"><SolidColor colorValue="FF6F8C87" name="C" id="0:651"></SolidColor></Fill></TextStylePaint><TextValueRun styleId="0:650" text="" name="Run"><DataBindContext sourcePathIds="0:100-0:222" propertyKey="268"/></TextValueRun></Text>
+<Shape x="60" y="82" name="Box" id="0:654"><Rectangle originX="0" originY="0.5" width="1160" height="3" cornerRadiusTL="0" cornerRadiusTR="0" cornerRadiusBL="0" cornerRadiusBR="0" name="Path" id="0:655"></Rectangle><Fill name="Fill"><SolidColor colorValue="FF23403D" name="C" id="0:653"/></Fill></Shape>
+</Node>
+
+<LinearAnimation fps="60" duration="90" name="Message" id="0:656">
+  <KeyedObject objectId="0:403"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:404"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:405"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:406"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="90" name="Start-up" id="0:657">
+  <KeyedObject objectId="0:403"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:404"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:405"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:406"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="90" name="Active" id="0:658">
+  <KeyedObject objectId="0:403"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:404"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:405"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:406"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="90" name="Story" id="0:659">
+  <KeyedObject objectId="0:403"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:404"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:405"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:406"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="90" name="Failure" id="0:660">
+  <KeyedObject objectId="0:403"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:404"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:405"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:406"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:407"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="30" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="40" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Paused off" id="0:661">
+  <KeyedObject objectId="0:401"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Paused on" id="0:662">
+  <KeyedObject objectId="0:401"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Menu off" id="0:663">
+  <KeyedObject objectId="0:400"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Menu on" id="0:664">
+  <KeyedObject objectId="0:400"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="No error" id="0:665">
+  <KeyedObject objectId="0:410"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="70" name="Error A" id="0:666">
+  <KeyedObject objectId="0:410"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="50" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="70" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="70" name="Error B" id="0:667">
+  <KeyedObject objectId="0:410"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="50" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="70" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Still" id="0:668">
+  <KeyedObject objectId="0:408"><KeyedProperty propertyKey="13"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:409"><KeyedProperty propertyKey="13"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="9" name="Shake A" id="0:669">
+  <KeyedObject objectId="0:408"><KeyedProperty propertyKey="13"><KeyFrameDouble value="-15.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="13.00" frame="2" interpolationType="linear"/><KeyFrameDouble value="-9.00" frame="4" interpolationType="linear"/><KeyFrameDouble value="5.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="9" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:409"><KeyedProperty propertyKey="13"><KeyFrameDouble value="-15.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="13.00" frame="2" interpolationType="linear"/><KeyFrameDouble value="-9.00" frame="4" interpolationType="linear"/><KeyFrameDouble value="5.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="9" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="9" name="Shake B" id="0:670">
+  <KeyedObject objectId="0:408"><KeyedProperty propertyKey="13"><KeyFrameDouble value="-15.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="13.00" frame="2" interpolationType="linear"/><KeyFrameDouble value="-9.00" frame="4" interpolationType="linear"/><KeyFrameDouble value="5.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="9" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:409"><KeyedProperty propertyKey="13"><KeyFrameDouble value="-15.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="13.00" frame="2" interpolationType="linear"/><KeyFrameDouble value="-9.00" frame="4" interpolationType="linear"/><KeyFrameDouble value="5.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="9" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Nothing landed" id="0:671">
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="16" name="Landed A" id="0:672">
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.95" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.05" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.35" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.50" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.05" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.35" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.50" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="14"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="-26.00" frame="5" interpolationType="linear"/><KeyFrameDouble value="-74.00" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.32" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.08" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="11" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.32" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.08" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="11" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="16" name="Landed B" id="0:673">
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.95" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.05" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.35" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.50" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.05" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.35" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.50" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:412"><KeyedProperty propertyKey="14"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="-26.00" frame="5" interpolationType="linear"/><KeyFrameDouble value="-74.00" frame="16" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.32" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.08" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="11" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:414"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.32" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.08" frame="5" interpolationType="linear"/><KeyFrameDouble value="1.00" frame="11" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Nothing refused" id="0:674">
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="22" name="Refused A" id="0:675">
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.90" frame="8" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="14"><KeyFrameDouble value="52.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="70.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="150.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="13"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="10.00" frame="3" interpolationType="linear"/><KeyFrameDouble value="-8.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="22.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="22" name="Refused B" id="0:676">
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="18"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.90" frame="8" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="16"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="17"><KeyFrameDouble value="1.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="5" interpolationType="linear"/><KeyFrameDouble value="0.70" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="14"><KeyFrameDouble value="52.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="70.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="150.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:413"><KeyedProperty propertyKey="13"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/><KeyFrameDouble value="10.00" frame="3" interpolationType="linear"/><KeyFrameDouble value="-8.00" frame="6" interpolationType="linear"/><KeyFrameDouble value="22.00" frame="22" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Nothing accepted" id="0:677">
+  <KeyedObject objectId="0:415"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="20" name="Accepted A" id="0:678">
+  <KeyedObject objectId="0:415"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.18" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.13" frame="4" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="20" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="20" name="Accepted B" id="0:679">
+  <KeyedObject objectId="0:415"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.18" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.13" frame="4" interpolationType="linear"/><KeyFrameDouble value="0.00" frame="20" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Calm" id="0:680">
+  <KeyedObject objectId="0:416"><KeyedProperty propertyKey="37"><KeyFrameColor value="FF6FC9BE" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:417"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFE9EFE6" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:418"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFE9EFE6" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:402"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="1" name="Tense" id="0:681">
+  <KeyedObject objectId="0:416"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFF9E1C" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:417"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFFC98A" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:418"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFFC98A" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:402"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.00" frame="0" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation fps="60" duration="50" loopValue="loop" name="Critical" id="0:682">
+  <KeyedObject objectId="0:416"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFF4A33" frame="0" interpolationType="linear"/><KeyFrameColor value="FFFF8A6E" frame="25" interpolationType="linear"/><KeyFrameColor value="FFFF4A33" frame="50" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:417"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFF4A33" frame="0" interpolationType="linear"/><KeyFrameColor value="FFFF9C86" frame="25" interpolationType="linear"/><KeyFrameColor value="FFFF4A33" frame="50" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:418"><KeyedProperty propertyKey="37"><KeyFrameColor value="FFFF4A33" frame="0" interpolationType="linear"/><KeyFrameColor value="FFFF9C86" frame="25" interpolationType="linear"/><KeyFrameColor value="FFFF4A33" frame="50" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="0:402"><KeyedProperty propertyKey="18"><KeyFrameDouble value="0.85" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.30" frame="25" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="50" interpolationType="linear"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<StateMachine name="Terminal" id="0:37">
+<StateMachineLayer name="Screen" id="0:688">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:683"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:656" id="0:683"><StateTransition stateToId="0:684" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:685" duration="100"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:686" duration="160"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:687" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:657" id="0:684"><StateTransition stateToId="0:683" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:685" duration="100"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:686" duration="160"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:687" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:658" id="0:685"><StateTransition stateToId="0:683" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:684" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:686" duration="160"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:687" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="760" y="0" animationId="0:659" id="0:686"><StateTransition stateToId="0:683" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:684" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:685" duration="100"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:687" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="960" y="0" animationId="0:660" id="0:687"><StateTransition stateToId="0:683" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:684" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:685" duration="100"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:686" duration="160"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:102" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Pause" id="0:691">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:689"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:661" id="0:689"><StateTransition stateToId="0:690" duration="60"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:164" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:662" id="0:690"><StateTransition stateToId="0:689" duration="120"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:164" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Menu" id="0:694">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:692"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:663" id="0:692"><StateTransition stateToId="0:693" duration="60"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:165" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:664" id="0:693"><StateTransition stateToId="0:692" duration="80"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:165" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Error" id="0:698">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:695"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:665" id="0:695"><StateTransition stateToId="0:696" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:666" id="0:696"><StateTransition stateToId="0:697" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:667" id="0:697"><StateTransition stateToId="0:696" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Shake" id="0:702">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:699"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:668" id="0:699"><StateTransition stateToId="0:700" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:167" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:669" id="0:700"><StateTransition stateToId="0:701" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:167" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:670" id="0:701"><StateTransition stateToId="0:700" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:167" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Landed" id="0:706">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:703"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:671" id="0:703"><StateTransition stateToId="0:704" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:168" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:672" id="0:704"><StateTransition stateToId="0:705" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:168" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:673" id="0:705"><StateTransition stateToId="0:704" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:168" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Refused" id="0:710">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:707"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:674" id="0:707"><StateTransition stateToId="0:708" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:675" id="0:708"><StateTransition stateToId="0:709" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:676" id="0:709"><StateTransition stateToId="0:708" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:166" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Accepted" id="0:714">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:711"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:677" id="0:711"><StateTransition stateToId="0:712" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:169" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:678" id="0:712"><StateTransition stateToId="0:713" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:169" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:679" id="0:713"><StateTransition stateToId="0:712" duration="0"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:169" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+<StateMachineLayer name="Alarm" id="0:718">
+<ExitState x="400" y="-120"/>
+<AnyState x="200" y="-120"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:715"/></EntryState>
+<AnimationState x="160" y="0" animationId="0:680" id="0:715"><StateTransition stateToId="0:716" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:717" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="360" y="0" animationId="0:681" id="0:716"><StateTransition stateToId="0:715" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:717" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition></AnimationState>
+<AnimationState x="560" y="0" animationId="0:682" id="0:717"><StateTransition stateToId="0:715" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="0"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="0:716" duration="200"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:100-0:103" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition></AnimationState>
+</StateMachineLayer>
+</StateMachine>
+</Artboard>
+
+<ViewModel defaultInstanceId="0:101" name="Room" id="0:100">
+  <ViewModelPropertyNumber name="screen" id="0:102"/>
+  <ViewModelPropertyNumber name="stage" id="0:103"/>
+  <ViewModelPropertyNumber name="barWidth" id="0:104"/>
+  <ViewModelPropertyNumber name="barShown" id="0:105"/>
+  <ViewModelPropertyNumber name="one" id="0:106"/>
+  <ViewModelPropertyNumber name="two" id="0:107"/>
+  <ViewModelPropertyNumber name="lineY" id="0:108"/>
+  <ViewModelPropertyNumber name="otherY" id="0:109"/>
+  <ViewModelPropertyNumber name="textDim" id="0:110"/>
+  <ViewModelPropertyNumber name="line1" id="0:111"/>
+  <ViewModelPropertyNumber name="line2" id="0:112"/>
+  <ViewModelPropertyNumber name="line3" id="0:113"/>
+  <ViewModelPropertyNumber name="head" id="0:114"/>
+  <ViewModelPropertyNumber name="menuY" id="0:115"/>
+  <ViewModelPropertyNumber name="pick" id="0:116"/>
+  <ViewModelPropertyNumber name="nextKey" id="0:117"/>
+  <ViewModelPropertyNumber name="nudge" id="0:118"/>
+  <ViewModelPropertyNumber name="keysA" id="0:119"/>
+  <ViewModelPropertyNumber name="keysB" id="0:120"/>
+  <ViewModelPropertyNumber name="keysC" id="0:121"/>
+  <ViewModelPropertyNumber name="lastKey" id="0:122"/>
+  <ViewModelPropertyNumber name="correct" id="0:123"/>
+  <ViewModelPropertyNumber name="errors" id="0:124"/>
+  <ViewModelPropertyNumber name="ghosts" id="0:125"/>
+  <ViewModelPropertyNumber name="dones" id="0:126"/>
+  <ViewModelPropertyNumber name="streak" id="0:127"/>
+  <ViewModelPropertyNumber name="popX" id="0:128"/>
+  <ViewModelPropertyNumber name="popY" id="0:129"/>
+  <ViewModelPropertyNumber name="chainShown" id="0:130"/>
+  <ViewModelPropertyNumber name="chainHot" id="0:131"/>
+  <ViewModelPropertyNumber name="emergency" id="0:132"/>
+  <ViewModelPropertyNumber name="beacon" id="0:133"/>
+  <ViewModelPropertyNumber name="over" id="0:134"/>
+  <ViewModelPropertyNumber name="warmth" id="0:135"/>
+  <ViewModelPropertyNumber name="screenLight" id="0:136"/>
+  <ViewModelPropertyNumber name="fan" id="0:137"/>
+  <ViewModelPropertyNumber name="fanLight" id="0:138"/>
+  <ViewModelPropertyNumber name="level" id="0:139"/>
+  <ViewModelPropertyNumber name="frost" id="0:140"/>
+  <ViewModelPropertyNumber name="glass" id="0:141"/>
+  <ViewModelPropertyNumber name="chill" id="0:142"/>
+  <ViewModelPropertyNumber name="door" id="0:143"/>
+  <ViewModelPropertyNumber name="back" id="0:144"/>
+  <ViewModelPropertyNumber name="health" id="0:145"/>
+  <ViewModelPropertyNumber name="danger" id="0:146"/>
+  <ViewModelPropertyNumber name="alarm" id="0:147"/>
+  <ViewModelPropertyNumber name="lost" id="0:148"/>
+  <ViewModelPropertyNumber name="cor1" id="0:149"/>
+  <ViewModelPropertyNumber name="cor2" id="0:150"/>
+  <ViewModelPropertyNumber name="cor3" id="0:151"/>
+  <ViewModelPropertyNumber name="cor4" id="0:152"/>
+  <ViewModelPropertyNumber name="yaw" id="0:153"/>
+  <ViewModelPropertyNumber name="pitch" id="0:154"/>
+  <ViewModelPropertyNumber name="zoom" id="0:155"/>
+  <ViewModelPropertyNumber name="lookRate" id="0:156"/>
+  <ViewModelPropertyNumber name="bolt1" id="0:157"/>
+  <ViewModelPropertyNumber name="bolt2" id="0:158"/>
+  <ViewModelPropertyNumber name="open" id="0:159"/>
+  <ViewModelPropertyNumber name="knocks" id="0:160"/>
+  <ViewModelPropertyNumber name="fade" id="0:161"/>
+  <ViewModelPropertyNumber name="card" id="0:162"/>
+  <ViewModelPropertyNumber name="pixelBudget" id="0:163"/>
+  <ViewModelPropertyBoolean name="paused" id="0:164"/>
+  <ViewModelPropertyBoolean name="menu" id="0:165"/>
+  <ViewModelPropertyBoolean name="errorFlip" id="0:166"/>
+  <ViewModelPropertyBoolean name="shakeFlip" id="0:167"/>
+  <ViewModelPropertyBoolean name="okFlip" id="0:168"/>
+  <ViewModelPropertyBoolean name="doneFlip" id="0:169"/>
+  <ViewModelPropertyBoolean name="calm" id="0:170"/>
+  <ViewModelPropertyBoolean name="ready" id="0:171"/>
+  <ViewModelPropertyString name="title" id="0:172"/>
+  <ViewModelPropertyString name="subtitle" id="0:173"/>
+  <ViewModelPropertyString name="instruction" id="0:174"/>
+  <ViewModelPropertyString name="done" id="0:175"/>
+  <ViewModelPropertyString name="next" id="0:176"/>
+  <ViewModelPropertyString name="rest" id="0:177"/>
+  <ViewModelPropertyString name="other" id="0:178"/>
+  <ViewModelPropertyString name="lineOf" id="0:179"/>
+  <ViewModelPropertyString name="left" id="0:200"/>
+  <ViewModelPropertyString name="timeText" id="0:201"/>
+  <ViewModelPropertyString name="timeUnit" id="0:202"/>
+  <ViewModelPropertyString name="hint" id="0:203"/>
+  <ViewModelPropertyString name="message" id="0:204"/>
+  <ViewModelPropertyString name="cursor" id="0:205"/>
+  <ViewModelPropertyString name="text1" id="0:206"/>
+  <ViewModelPropertyString name="text2" id="0:207"/>
+  <ViewModelPropertyString name="text3" id="0:208"/>
+  <ViewModelPropertyString name="fail1" id="0:209"/>
+  <ViewModelPropertyString name="fail2" id="0:210"/>
+  <ViewModelPropertyString name="popText" id="0:211"/>
+  <ViewModelPropertyString name="badText" id="0:212"/>
+  <ViewModelPropertyString name="chain" id="0:213"/>
+  <ViewModelPropertyString name="pick1a" id="0:214"/>
+  <ViewModelPropertyString name="pick1b" id="0:215"/>
+  <ViewModelPropertyString name="pick2a" id="0:216"/>
+  <ViewModelPropertyString name="pick2b" id="0:217"/>
+  <ViewModelPropertyString name="again" id="0:218"/>
+  <ViewModelPropertyString name="refuse" id="0:219"/>
+  <ViewModelPropertyString name="pauseText" id="0:220"/>
+  <ViewModelPropertyString name="foot" id="0:221"/>
+  <ViewModelPropertyString name="headRight" id="0:222"/>
+  <ViewModelPropertyString name="menuTitle" id="0:223"/>
+  <ViewModelPropertyString name="menuLabel" id="0:224"/>
+  <ViewModelPropertyString name="menuValue" id="0:225"/>
+  <ViewModelPropertyString name="row1" id="0:226"/>
+  <ViewModelPropertyString name="val1" id="0:227"/>
+  <ViewModelPropertyString name="row2" id="0:228"/>
+  <ViewModelPropertyString name="val2" id="0:229"/>
+  <ViewModelPropertyString name="row3" id="0:230"/>
+  <ViewModelPropertyString name="val3" id="0:231"/>
+  <ViewModelPropertyString name="row4" id="0:232"/>
+  <ViewModelPropertyString name="val4" id="0:233"/>
+  <ViewModelPropertyString name="row5" id="0:234"/>
+  <ViewModelPropertyString name="val5" id="0:235"/>
+  <ViewModelPropertyString name="row6" id="0:236"/>
+  <ViewModelPropertyString name="val6" id="0:237"/>
+  <ViewModelPropertyString name="row7" id="0:238"/>
+  <ViewModelPropertyString name="val7" id="0:239"/>
+  <ViewModelPropertyString name="row8" id="0:240"/>
+  <ViewModelPropertyString name="val8" id="0:241"/>
+  <ViewModelPropertyString name="cardTop" id="0:242"/>
+  <ViewModelPropertyString name="cardTitle" id="0:243"/>
+  <ViewModelPropertyString name="cardSub" id="0:244"/>
+  <ViewModelPropertyString name="cardA" id="0:245"/>
+  <ViewModelPropertyString name="cardB" id="0:246"/>
+  <ViewModelPropertyString name="cardFoot" id="0:247"/>
+  <ViewModelPropertyColor name="otherColor" id="0:248"/>
+  <ViewModelInstance exports="true" name="Default" id="0:101">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:102"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:103"/>
+    <ViewModelInstanceNumber propertyValue="1160" viewModelPropertyId="0:104"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:105"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:106"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:107"/>
+    <ViewModelInstanceNumber propertyValue="446" viewModelPropertyId="0:108"/>
+    <ViewModelInstanceNumber propertyValue="460" viewModelPropertyId="0:109"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:110"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:111"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:112"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:113"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:114"/>
+    <ViewModelInstanceNumber propertyValue="170" viewModelPropertyId="0:115"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:116"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:117"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:118"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:119"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:120"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:121"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:122"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:123"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:124"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:125"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:126"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:127"/>
+    <ViewModelInstanceNumber propertyValue="640" viewModelPropertyId="0:128"/>
+    <ViewModelInstanceNumber propertyValue="446" viewModelPropertyId="0:129"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:130"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:131"/>
+    <ViewModelInstanceNumber propertyValue="0.42" viewModelPropertyId="0:132"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:133"/>
+    <ViewModelInstanceNumber propertyValue="0.05" viewModelPropertyId="0:134"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:135"/>
+    <ViewModelInstanceNumber propertyValue="0.55" viewModelPropertyId="0:136"/>
+    <ViewModelInstanceNumber propertyValue="0.35" viewModelPropertyId="0:137"/>
+    <ViewModelInstanceNumber propertyValue="0.35" viewModelPropertyId="0:138"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:139"/>
+    <ViewModelInstanceNumber propertyValue="0.1" viewModelPropertyId="0:140"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:141"/>
+    <ViewModelInstanceNumber propertyValue="0.15" viewModelPropertyId="0:142"/>
+    <ViewModelInstanceNumber propertyValue="0.05" viewModelPropertyId="0:143"/>
+    <ViewModelInstanceNumber propertyValue="0.25" viewModelPropertyId="0:144"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:145"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:146"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:147"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:148"/>
+    <ViewModelInstanceNumber propertyValue="0.55" viewModelPropertyId="0:149"/>
+    <ViewModelInstanceNumber propertyValue="0.8" viewModelPropertyId="0:150"/>
+    <ViewModelInstanceNumber propertyValue="0.8" viewModelPropertyId="0:151"/>
+    <ViewModelInstanceNumber propertyValue="0.8" viewModelPropertyId="0:152"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:153"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:154"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:155"/>
+    <ViewModelInstanceNumber propertyValue="0.9" viewModelPropertyId="0:156"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:157"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:158"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:159"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:160"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:161"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:162"/>
+    <ViewModelInstanceNumber propertyValue="3700000" viewModelPropertyId="0:163"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:164"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:165"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:166"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:167"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:168"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:169"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:170"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:171"/>
+    <ViewModelInstanceString propertyValue="LIFE SUPPORT FAILURE" viewModelPropertyId="0:172"/>
+    <ViewModelInstanceString propertyValue="MANUAL OVERRIDE REQUIRED" viewModelPropertyId="0:173"/>
+    <ViewModelInstanceString propertyValue="TYPE COMMAND" viewModelPropertyId="0:174"/>
+    <ViewModelInstanceString propertyValue="REST" viewModelPropertyId="0:175"/>
+    <ViewModelInstanceString propertyValue="O" viewModelPropertyId="0:176"/>
+    <ViewModelInstanceString propertyValue="RE OXYGEN" viewModelPropertyId="0:177"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:178"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:179"/>
+    <ViewModelInstanceString propertyValue="RESERVE LEFT" viewModelPropertyId="0:200"/>
+    <ViewModelInstanceString propertyValue="18.0" viewModelPropertyId="0:201"/>
+    <ViewModelInstanceString propertyValue=" s" viewModelPropertyId="0:202"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:203"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:204"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:205"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:206"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:207"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:208"/>
+    <ViewModelInstanceString propertyValue="LIFE SUPPORT LOST" viewModelPropertyId="0:209"/>
+    <ViewModelInstanceString propertyValue="COMMAND NOT COMPLETED" viewModelPropertyId="0:210"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:211"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:212"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:213"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:214"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:215"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:216"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:217"/>
+    <ViewModelInstanceString propertyValue="PRESS ENTER TO TRY AGAIN" viewModelPropertyId="0:218"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:219"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:220"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:221"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:222"/>
+    <ViewModelInstanceString propertyValue="PAUSED" viewModelPropertyId="0:223"/>
+    <ViewModelInstanceString propertyValue="CONTINUE" viewModelPropertyId="0:224"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:225"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:226"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:227"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:228"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:229"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:230"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:231"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:232"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:233"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:234"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:235"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:236"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:237"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:238"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:239"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:240"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:241"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:242"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:243"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:244"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:245"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:246"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:247"/>
+    <ViewModelInstanceColor propertyValue="FF8A938F" viewModelPropertyId="0:248"/>
+  </ViewModelInstance>
+</ViewModel>
+
+<ScriptAsset file="room.as" name="room" id="0:80"/>
+<ScriptAsset file="game.as" name="game" id="0:81"/>
+<AudioAsset file="audio/hits.flac" exportFlags="1" name="hits" id="0:82"/>
+<AudioAsset file="audio/loops.flac" exportFlags="1" name="loops" id="0:83"/>
+<BlobAsset file="../last_word/assets/room.glb" exportFlags="1" name="room" id="0:85"/>
+<FontAsset file="../last_word/fonts/SairaCondensed-SemiBold.ttf" exportFlags="1" name="SairaCondensed" id="0:90"/>
+<FontAsset file="../last_word/fonts/MartianMono.ttf" exportFlags="1" name="MartianMono" id="0:91"/>
+</Rive>

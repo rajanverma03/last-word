@@ -17,7 +17,9 @@
     "build:scene": "node tools/build-scene.mjs",
     "build:audio": "node tools/build-audio.mjs",
     "stills": "node tools/stills.mjs",
-    "build:rive": "node tools/build-rive.mjs"
+    "build:rive": "node tools/build-rive.mjs",
+    "build:realm": "node tools/build-realm.mjs",
+    "test:realm": "node tools/realm-compare.mjs door && node tools/realm-compare.mjs shut"
   },
   "dependencies": { "@rive-app/webgl2": "2.61.0" },
   "devDependencies": { "typescript": "7.1.2", "vite": "8.4.6" }

@@ -26,6 +26,7 @@ Do not change these without the studio's approval.
 - Story, commands and times are data in `prototype/src/content/`: `awakening.ts`, `deck04.ts`, and `story.ts`, which joins them. `src/core/chapter.ts` plays them. A challenge can lead to two different steps (`to`).
 - `src/ui/progress.ts` saves the place. Pages opened with `?from=` never touch it.
 - Words on screen: `src/presenters/terminal.ts`. Light, machines and camera: `atmosphere.ts`. Sound: `src/audio/mix.ts`. All three are pure and tested in Node.
+- `rive/last_word_realm/` is the whole game inside one Rive file, for Rive Realm: [02](docs/phase-07/02-the-rive-realm-version.md). After changing the story, moods or sounds, run `npm run build:realm` and `npm run test:realm`. Its `scene.rml` is edited by hand.
 - `scene.rml`, `room_data.as`, `room.glb`, `src/generated/` and `public/audio/` are generated. Edit the tools, not the files.
 - `tools/browser/listen.mjs` checks the real sound output, `duration.mjs` the length, `record.mjs` and `tools/trailer/` make the videos.
 - Match typed characters with `event.key`. Move 3D keys with `event.code`.
